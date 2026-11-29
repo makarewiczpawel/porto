@@ -203,7 +203,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
           >
             <div
               className={cx(
-                "text-4xl leading-tight",
+                "text-[42px] leading-tight tracking-[-0.01em]",
                 frontIsPortuguese && "pt",
               )}
             >
@@ -345,13 +345,13 @@ function MultipleChoice({
   return (
     <>
       <div className="flex flex-1 flex-col justify-center">
-        <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+        <div className="text-center text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
           {questionIsPortuguese ? "Co to znaczy?" : "Jak to powiedzieć?"}
         </div>
         <div className="mt-3 flex items-center justify-center gap-3">
           <div
             className={cx(
-              "text-center text-3xl leading-tight",
+              "text-center text-[38px] leading-tight",
               questionIsPortuguese && "pt",
             )}
           >

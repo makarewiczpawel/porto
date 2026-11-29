@@ -2,8 +2,9 @@
 
 Prywatna aplikacja webowa (PWA) do codziennej nauki **portugalskiego europejskiego (PT-PT)**.
 
-Codzienna sesja słówek i zwrotów z harmonogramem powtórek (FSRS), ćwiczenia w wielu formach,
-quizy i wymowa w głosach pt-PT. Aplikacja jest zamknięta — konto zakłada się kodem zaproszenia.
+Fiszki z pojedynczymi słowami, z harmonogramem powtórek (FSRS), ćwiczenia w wielu formach,
+quizy, wymowa w głosach pt-PT i system motywacji: poziomy, odznaki, seria dni. Lekcje i zwroty
+są na innej platformie — Porto robi jedną rzecz: słownictwo. Aplikacja jest zamknięta — konto zakłada się kodem zaproszenia.
 
 **Status: fazy 1–3 gotowe.** Działa codzienna nauka w siedmiu formach ćwiczeń, harmonogram
 FSRS, streak, quizy z historią wyników, słownik z 430 pozycjami, własne słówka i import listy,
@@ -44,28 +45,49 @@ przesuwa żadnej karty. Pomyłki można jednym kliknięciem dorzucić do jutrzej
 
 ## Podejście do nauki
 
-Kolejka zaczyna od **pojedynczych słów**, a ze zwrotów bierze tylko krótkie — do
-trzech słów, jak „quanto custa?” czy „a sério?”. Przez pierwszy miesiąc było
-odwrotnie: zwroty szły pierwsze, bo „quanto custa?” da się powiedzieć obcej
-osobie tego samego dnia. W praktyce okazały się za trudne do zapamiętania —
-zdanie z pięciu słów to pięć słów naraz, a nie jedno.
+Porto uczy **pojedynczych słów**. Zwroty, dialogi i gramatyka są na innej
+platformie, więc tu nie konkurują o uwagę.
 
-Dłuższe zwroty (102 w bazie startowej) nie zniknęły. Przy nastawieniu na słowa
-czekają odłożone: nie przychodzą jako nowe i nie wracają w powtórkach, ale ich
-postęp w FSRS zostaje nietknięty. Po przestawieniu `Ustawienia → Czego się
-uczyć` na „po równo” albo „gotowe zwroty” wracają tam, gdzie były, a ustawienia
-pokazują, ile ich czeka. Jeden warunek (`task_builder.set_aside`) obsługuje
-nowe karty, powtórki i wszystkie liczniki — licznik „powtórek na dziś” mówi
-dokładnie to, co potem dostaje sesja.
+Jeden warunek (`task_builder.is_word`, czyli `Item.type == "word"`) obsługuje
+nowe karty, powtórki, liczniki, listę talii, słownik, quizy i odblokowanie
+kierunku PL→PT — licznik „powtórek na dziś” mówi dokładnie to, co potem dostaje
+sesja. Jednostki słownika z kilku wyrazów („casa de banho”, „fim de semana”) są
+słowami: po polsku to jedno słowo.
 
-Zwroty mają też swoje miejsce poza fiszkami: w **dialogach** (zakładka
-„Lekcje”), gdzie słyszy się je w rozmowie, z rytmem wymiany, i można
-przećwiczyć swoją rolę.
+Zwroty i zdania z dawnej bazy **nie zostały skasowane** — leżą w bazie razem
+z postępem w FSRS, tylko nie wchodzą do nauki. Wspólna talia, w której po ich
+odsianiu zostało mniej niż pięć słów (`MIN_DECK_WORDS`), znika z listy talii;
+jej słowa dalej są w nauce i w słowniku. Nowej pozycji innego typu nie da się już
+dodać: formularz i generator AI przyjmują tylko słowa, a import odkłada zdania
+i zadeklarowane zwroty do raportu z numerem wiersza.
 
-Każdy zwrot niesie trzy rzeczy: co powiedzieć, **kiedy i do kogo** się tego
-używa, oraz **co usłyszysz w odpowiedzi**. Ta ostatnia jest połową umiejętności —
-„Quanto custa?” nic nie daje, jeśli „São dois e cinquenta” odbija się od ucha,
-dlatego odpowiedzi też mają nagraną wymowę.
+### Motywacja
+
+Wszystko liczone na bieżąco z historii nauki (`services/motivation.py`,
+`GET /api/stats/motivation`) — nic nie jest zapisywane osobno, więc punkty
+i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
+
+- **Punkty i poziomy.** 10 punktów za dobrą odpowiedź, 4 za pomyłkę (wysiłek
+  też się liczy — inaczej trudne słowa karałyby za to, że się ich uczysz) i 50
+  za każdy dzień z wykonanym celem. Każdy poziom kosztuje o 100 punktów więcej
+  od poprzedniego. Tytuły rosną od *Turista* przez *Morador* i *Tripeiro*
+  (przezwisko mieszkańców Porto) do *Português de gema*.
+- **Odznaki** w sześciu torach, każdy z kilkoma stopniami: słownictwo, seria
+  (najdłuższa w historii), słowa utrwalone na długo (stabilność ≥ 21 dni),
+  wytrwałość (liczba odpowiedzi), ukończone talie, sesje bez pomyłki (od 10 kart).
+- **Ekran „Dziś”** pokazuje poziom z paskiem punktów, cel dnia, ostatni tydzień
+  (koral z ptaszkiem = cel zrobiony) i najbliższą odznakę z tym, ile brakuje.
+- **Podsumowanie sesji** mówi, ile punktów przyniosła, i gratuluje nowego
+  poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
+  wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
+
+### Wygląd
+
+Azulejo: kobalt glazury na porcelanie, z ochrą na nagrody i koralem na serię.
+Panel z wzorem kafla stoi tylko w jednym miejscu — tam, gdzie rośnie poziom.
+Interfejs w kroju Figtree, portugalski w Literacie (szeryfowy krój do czytania
+z ekranu, z wyraźnymi ã, ç, õ). Oba fonty są w paczce aplikacji, nie z sieci,
+więc działają bez zasięgu. Jasny i ciemny motyw mają te same role kolorów.
 
 ### Kolejność kart w sesji
 
@@ -98,39 +120,6 @@ planu po pięćdziesiąt. Dzień opuszczony lekko podnosi porcję; tydzień prze
 środku nadrabiania zakłada nowy plan, zamiast wystawiać rachunek za cały
 opuszczony tydzień. Nic z tego nie rusza terminów w bazie — FSRS ma prawo
 uważać, że te karty są na dziś, i ma rację; opóźnienie jest częścią odpowiedzi.
-
-### Lekcje — dialogi i gramatyka
-
-Zakładka „Lekcje” ma dwa działy.
-
-**Dialogi** — 10 krótkich rozmów z życia w Portugalii: sąsiadka na klatce,
-kawiarnia, targ, restauracja, pytanie o drogę, dworzec, apteka, umawianie się,
-hotel, poniedziałkowa rozmowa w pracy. Kwestie wyglądają jak rozmowa na
-czacie, każda z nagraniem. „Odtwórz całość” gra kwestię po kwestii, podświetlając
-tę, która brzmi. „Zasłoń moje kwestie” zostawia z kwestii ucznia („Ty”) samo
-polskie znaczenie: najpierw mówisz sam, potem odsłaniasz i porównujesz. Pod
-dialogiem są słówka z rozmowy, wskazówka i kilka pytań o zrozumienie.
-
-**Gramatyka** — 16 lekcji po polsku, od rodzajników po przedrostki, w czterech
-częściach: rzeczowniki i opisywanie, zaimki, czasowniki, budowa zdania i słów.
-Tabele odmiany, przykłady do odsłuchania, wskazówki — pułapki dla Polaka i to,
-czym Portugalia różni się od Brazylii — oraz „Sprawdź się” na koniec.
-
-Treść mieszka w `backend/app/lessons/{dialogi,gramatyka}/*.json`, nie w bazie:
-nikt jej nie edytuje w aplikacji, a każda poprawka i tak przechodzi przez
-przegląd w repozytorium. Pliki walidowane są schematem przy starcie — literówka
-ma zatrzymać aplikację i testy, a nie wyrenderować pół lekcji. W tekście działają
-dwa znaczniki: `{...}` dla wstawki po portugalsku i `**...**` dla wyróżnienia.
-
-Przykłady i kwestie dialogów brzmią głosem wybranym w ustawieniach, tak jak
-fiszki — biblioteka nagrań zna je z tego samego źródła co ekran, więc „Nagraj
-brakujące” obejmuje też lekcje. Brakujące nagrania dogrywają się w tle przy
-pierwszym otwarciu lekcji, a ekran mówi o tym wprost i podmienia głos telefonu
-na właściwy, gdy tylko nagrania są gotowe.
-
-Testy pilnują, że żaden przykład, kwestia ani forma podana jako poprawna nie jest
-brazylijska. Formy brazylijskie wolno pokazać tylko w kolumnie tabeli
-oznaczonej jako kontrast (`br_cols`), wyciszonej na ekranie.
 
 ## Stack
 
@@ -199,6 +188,7 @@ backend/
       lexicon.py       # wspólne reguły dopisywania do słownika (rodzajnik, talia)
       importer.py      # parser CSV: wybaczający format, raport z numerami wierszy
       stats.py         # dzienne agregaty i streak w strefie użytkownika
+      motivation.py    # punkty, poziomy, odznaki, najbliższy cel — z historii
     seed/        # 20 talii PT-PT w JSON + idempotentny loader
   scripts/       # synthesize_all.py — nagrywa całą bazę, wznawialnie
   alembic/       # migracje
@@ -302,7 +292,9 @@ Zwrot uczy się szybciej niż pojedyncze słowo, ale zostawia pytanie, którego 
 było: *co tu właściwie robi każdy wyraz*. „Quanto custa?" wchodzi do głowy jako jeden dźwięk i
 tak zostaje — dopóki nie widać, że „custa" to forma „custar" i wróci w „quanto custam?".
 
-Dlatego przy ocenie i w słowniku każde słowo zwrotu da się stuknąć. Chmurka podaje znaczenie
+Dlatego przy ocenie i w słowniku każde słowo zwrotu da się stuknąć. Odkąd Porto uczy samych
+słów, chmurka pracuje na zdaniach przykładowych (ćwiczenie „luka w zdaniu”) i na jednostkach
+słownika z kilku wyrazów, jak „casa de banho”. Chmurka podaje znaczenie
 w tym konkretnym zdaniu, formę podstawową (przy czasowniku — bezokolicznik), opis formy
 i dosłowne tłumaczenie całości.
 

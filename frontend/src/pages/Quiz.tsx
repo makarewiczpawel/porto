@@ -52,7 +52,7 @@ export function QuizzesPage() {
 
   return (
     <div className="px-4 pt-4">
-      <h1 className="pt mb-3 text-2xl">Quizy</h1>
+      <h1 className="pt mb-3 text-[28px] font-medium">Quizy</h1>
 
       <div className="grid gap-3">
         {message && <ErrorNote>{message}</ErrorNote>}

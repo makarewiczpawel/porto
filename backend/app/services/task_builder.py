@@ -5,7 +5,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from sqlalchemy import and_, case, func, literal, or_, select
+from sqlalchemy import and_, func, literal, or_, select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -44,33 +44,18 @@ SLOW_SPEED = voice_library.SLOW_SPEED
 # Typy pozycji, które są gotowym zwrotem do powiedzenia, a nie cegiełką do
 # zbudowania zdania. Decydują o doborze trybów i o kolejności nowego materiału.
 SPEAKABLE_TYPES = ("phrase", "sentence")
-# Najdłuższy zwrot, który przy nastawieniu na słowa jeszcze wchodzi do nauki.
-# Trzy słowa mieszczą „quanto custa?” i „a sério?”; od czterech zaczyna się już
-# zdanie do ułożenia, a nie coś do zapamiętania — i właśnie takie zwroty
-# okazały się za trudne, gdy kolejka podawała je jako pierwsze.
-SHORT_PHRASE_MAX_WORDS = 3
+# Porto uczy pojedynczych słów — zwroty i lekcje są na innej platformie.
+# Pozycje innych typów zostają w bazie razem z postępem w FSRS (nic nie jest
+# kasowane), ale nie wchodzą do kolejki, liczników, talii ani słownika.
+STUDIED_TYPE = "word"
 
 
-def word_count():
-    """Liczba słów pozycji, policzona w bazie — po odstępach w portugalskiej stronie.
-
-    Myślnik nie dzieli: „chamo-me” to jedno słowo, tak jak w rozbiorze zwrotu.
-    """
-    return func.array_length(func.regexp_split_to_array(func.trim(Item.pt), r"\s+"), 1)
+def is_word():
+    """Warunek „to jest słowo" — jeden dla wszystkich zapytań, żeby licznik
+    „powtórek na dziś" mówił dokładnie to, co potem dostaje sesja."""
+    return Item.type == STUDIED_TYPE
 
 
-def set_aside(focus: str):
-    """Warunek na pozycje odłożone przy tym nastawieniu — albo None, gdy nic nie jest.
-
-    Przy nastawieniu na słowa dłuższe zwroty schodzą z kolejki całkiem: nie
-    przychodzą jako nowe i nie wracają w powtórkach. Nic nie jest kasowane —
-    postęp w FSRS zostaje, a po przełączeniu na „po równo” albo „zwroty” karty
-    wracają tam, gdzie były. Jeden warunek dla wszystkich zapytań, żeby licznik
-    „powtórek na dziś” mówił dokładnie to, co potem dostaje sesja.
-    """
-    if focus == "words":
-        return word_count() > SHORT_PHRASE_MAX_WORDS
-    return None
 # Co w aplikacji brzmi — definicja mieszka przy bibliotece nagrań, żeby
 # odtwarzanie i lista „do nagrania" nie mogły się rozejść.
 spoken_texts = voice_library.spoken_texts
@@ -176,7 +161,7 @@ def _distractors(db: Session, item: Item, count: int, deck_ids: list[uuid.UUID] 
     the right answer is the only one that fits the question and the exercise
     tests nothing.
     """
-    base = select(Item).where(Item.id != item.id, Item.verified.is_(True))
+    base = select(Item).where(Item.id != item.id, Item.verified.is_(True), is_word())
 
     tiers = []
     if deck_ids:
@@ -318,11 +303,8 @@ def supports(mode: str, item: Item, has_audio: bool = False) -> bool:
     if mode == "translate_ai":
         # Ocenę wystawia model, więc bez klucza tryb po prostu nie istnieje —
         # zamiast pytania bez oceny użytkownik dostaje zwykłe ćwiczenie.
-        return (
-            item.type in SPEAKABLE_TYPES
-            and translation_pair(item) is not None
-            and ai.is_configured()
-        )
+        # Słowo tłumaczy się przez jego zdanie przykładowe.
+        return translation_pair(item) is not None and ai.is_configured()
     return True
 
 
@@ -530,9 +512,7 @@ def due_states(
             Item.verified.is_(True),
         )
     )
-    hidden = set_aside(user.settings.content_focus)
-    if hidden is not None:
-        query = query.where(~hidden)
+    query = query.where(is_word())
     if deck_ids:
         query = query.join(DeckItem, DeckItem.item_id == Item.id).where(DeckItem.deck_id.in_(deck_ids))
     query = query.order_by(UserItemState.due.asc()).limit(limit)
@@ -544,16 +524,11 @@ def new_items(
     user: User,
     limit: int,
     deck_ids: list[uuid.UUID] | None,
-    focus: str = "phrases",
 ) -> list[Item]:
-    """Items the user has never seen. Only recognition cards are created for
-    them — production unlocks later, so the daily load grows gently.
+    """Słowa, których użytkownik jeszcze nie widział — w kolejności talii.
 
-    `focus` decyduje, czym kolejka karmi się w pierwszej kolejności. Przy
-    „phrases" idą całe zwroty: „quanto custa?" da się powiedzieć obcej osobie
-    jeszcze tego samego dnia, a „cena" nie da się użyć do niczego, dopóki nie
-    obrośnie zdaniem. Pojedyncze słowa dochodzą dopiero, gdy zwroty się skończą
-    — nie znikają z bazy, po prostu czekają w kolejce dalej.
+    Dla nowych powstaje tylko karta rozpoznawania; produkcja odblokowuje się
+    później, więc dzienne obciążenie rośnie łagodnie.
     """
     if limit <= 0:
         return []
@@ -564,6 +539,7 @@ def new_items(
         .join(Deck, Deck.id == DeckItem.deck_id)
         .where(
             Item.verified.is_(True),
+            is_word(),
             Item.id.not_in(seen),
             or_(Deck.is_shared.is_(True), Deck.owner_id == user.id),
         )
@@ -571,20 +547,7 @@ def new_items(
     if deck_ids:
         query = query.where(DeckItem.deck_id.in_(deck_ids))
 
-    hidden = set_aside(focus)
-    if hidden is not None:
-        query = query.where(~hidden)
-
-    if focus == "phrases":
-        speakable_first = case((Item.type.in_(SPEAKABLE_TYPES), 0), else_=1)
-    elif focus == "words":
-        speakable_first = case((Item.type.in_(SPEAKABLE_TYPES), 1), else_=0)
-    else:
-        speakable_first = literal(0)
-
-    query = query.order_by(
-        speakable_first, Deck.position.asc(), DeckItem.position.asc()
-    ).limit(limit * 3)
+    query = query.order_by(Deck.position.asc(), DeckItem.position.asc()).limit(limit * 3)
 
     out: list[Item] = []
     seen_ids: set[uuid.UUID] = set()
@@ -722,6 +685,7 @@ def unlock_production(db: Session, user: User, now: datetime) -> int:
         UserItemState.direction == "recognition",
         UserItemState.correct_reps >= PRODUCTION_UNLOCK_AT,
         UserItemState.suspended.is_(False),
+        UserItemState.item_id.in_(select(Item.id).where(is_word())),
     )
     existing = {
         row
@@ -790,7 +754,7 @@ def build_session(
     unlock_production(db, user, now)
 
     states = due_states(db, user, now, review_cap, resolved_decks)
-    fresh = new_items(db, user, new_cap, resolved_decks, user_settings.content_focus)
+    fresh = new_items(db, user, new_cap, resolved_decks)
 
     # Wybór kart jest już zrobiony — zostaje kolejność wykładania. Obie listy
     # przychodzą tu posortowane tematycznie: nowe po pozycji w talii, powtórki
@@ -900,23 +864,14 @@ def queue_counts(
             or_(Deck.is_shared.is_(True), Deck.owner_id == user.id),
         )
     )
-    hidden = set_aside(user.settings.content_focus)
-    put_aside = 0
-    if hidden is not None:
-        due_q = due_q.where(~hidden)
-        new_q = new_q.where(~hidden)
-        # Ile znanych już pozycji czeka odłożonych — żeby ustawienia mogły
-        # powiedzieć wprost, że zwroty nie zniknęły, tylko poczekają.
-        put_aside = db.execute(
-            select(func.count(func.distinct(UserItemState.item_id)))
-            .join(Item, Item.id == UserItemState.item_id)
-            .where(UserItemState.user_id == user.id, UserItemState.suspended.is_(False), hidden)
-        ).scalar_one()
+    due_q = due_q.where(is_word())
+    new_q = new_q.where(is_word())
     next_due = db.execute(
         select(func.min(UserItemState.due)).where(
             UserItemState.user_id == user.id,
             UserItemState.suspended.is_(False),
             UserItemState.due > now,
+            UserItemState.item_id.in_(select(Item.id).where(is_word())),
         )
     ).scalar_one_or_none()
 
@@ -924,7 +879,6 @@ def queue_counts(
     return {
         "due": due_count,
         "new_available": db.execute(new_q).scalar_one(),
-        "set_aside": put_aside,
         "next_due_at": next_due,
         # Dzień liczony w strefie użytkownika, tak samo jak seria i dzienny cel:
         # plan nadrabiania ma się domykać wtedy, kiedy dla niego kończy się dzień.
@@ -934,62 +888,60 @@ def queue_counts(
     }
 
 
+# Wspólna talia, w której po odsianiu zwrotów zostało mniej słów, nie jest już
+# tematem do nauki, tylko resztką — „W pracy" z jednym słowem wyglądało na
+# zepsutą talię. Takie talie nie trafiają na listę; ich słowa nadal są w nauce
+# i w słowniku.
+MIN_DECK_WORDS = 5
+
+
+def deck_listed(deck: Deck, counts: dict) -> bool:
+    """Czy talia ma sens na liście talii. Własna zawsze — nawet pusta czeka
+    dopiero na pierwsze słowa."""
+    if not deck.is_shared:
+        return True
+    return counts.get("total", 0) >= MIN_DECK_WORDS
+
+
 def deck_counts(db: Session, user: User, now: datetime) -> dict[uuid.UUID, dict]:
-    """Per-deck totals in one query each, rather than N+1 over the deck list."""
-    totals = dict(
+    """Per-deck totals in one query each, rather than N+1 over the deck list.
+
+    Liczone są tylko słowa. `items` to wszystkie pozycje talii — po nim widać
+    talię złożoną z samych zwrotów, której lista talii już nie pokazuje.
+    """
+
+    def per_deck(*conditions) -> dict:
+        query = (
+            select(DeckItem.deck_id, func.count(func.distinct(DeckItem.item_id)))
+            .join(Item, Item.id == DeckItem.item_id)
+            .where(is_word())
+            .group_by(DeckItem.deck_id)
+        )
+        if conditions:
+            query = query.join(
+                UserItemState,
+                and_(
+                    UserItemState.item_id == DeckItem.item_id,
+                    UserItemState.user_id == user.id,
+                    *conditions,
+                ),
+            )
+        return dict(db.execute(query).all())
+
+    items = dict(
         db.execute(
             select(DeckItem.deck_id, func.count(func.distinct(DeckItem.item_id))).group_by(DeckItem.deck_id)
         ).all()
     )
-    due_q = (
-        select(DeckItem.deck_id, func.count(func.distinct(DeckItem.item_id)))
-        .join(
-            UserItemState,
-            and_(
-                UserItemState.item_id == DeckItem.item_id,
-                UserItemState.user_id == user.id,
-                UserItemState.suspended.is_(False),
-                UserItemState.due <= now,
-            ),
-        )
-        .join(Item, Item.id == DeckItem.item_id)
-        .group_by(DeckItem.deck_id)
-    )
-    hidden = set_aside(user.settings.content_focus)
-    if hidden is not None:
-        due_q = due_q.where(~hidden)
-    due = dict(db.execute(due_q).all())
-    learned = dict(
-        db.execute(
-            select(DeckItem.deck_id, func.count(func.distinct(DeckItem.item_id)))
-            .join(
-                UserItemState,
-                and_(
-                    UserItemState.item_id == DeckItem.item_id,
-                    UserItemState.user_id == user.id,
-                    UserItemState.direction == "recognition",
-                    UserItemState.state == "review",
-                ),
-            )
-            .group_by(DeckItem.deck_id)
-        ).all()
-    )
-    started = dict(
-        db.execute(
-            select(DeckItem.deck_id, func.count(func.distinct(DeckItem.item_id)))
-            .join(
-                UserItemState,
-                and_(
-                    UserItemState.item_id == DeckItem.item_id,
-                    UserItemState.user_id == user.id,
-                ),
-            )
-            .group_by(DeckItem.deck_id)
-        ).all()
-    )
+    totals = per_deck()
+    due = per_deck(UserItemState.suspended.is_(False), UserItemState.due <= now)
+    learned = per_deck(UserItemState.direction == "recognition", UserItemState.state == "review")
+    started = per_deck(literal(True))
     out: dict[uuid.UUID, dict] = {}
-    for deck_id, total in totals.items():
+    for deck_id, count in items.items():
+        total = totals.get(deck_id, 0)
         out[deck_id] = {
+            "items": count,
             "total": total,
             "due": due.get(deck_id, 0),
             "learned": learned.get(deck_id, 0),
@@ -1017,7 +969,7 @@ def build_quiz(
     if not allowed:
         allowed = ["mcq_pt_pl"]
 
-    base = select(Item).where(Item.verified.is_(True))
+    base = select(Item).where(Item.verified.is_(True), is_word())
     if level:
         base = base.where(Item.cefr_level == level.upper())
     if deck_ids:

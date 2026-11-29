@@ -27,8 +27,6 @@ export interface Settings {
   tts_speed: number;
   autoplay_audio: boolean;
   accent_strict: boolean;
-  /** Czym kolejka karmi się przy nowym materiale. */
-  content_focus: "phrases" | "mixed" | "words";
 }
 
 export interface AuthResponse {
@@ -138,8 +136,6 @@ export interface CatchUp {
 export interface QueueSummary {
   due: number;
   new_available: number;
-  /** Znane już dłuższe zwroty odłożone przy nauce słów — nie liczą się do `due`. */
-  set_aside: number;
   done_today: number;
   goal: number;
   streak: number;
@@ -237,6 +233,8 @@ export interface SessionSummary {
   done_today: number;
   goal: number;
   next_due_count: number;
+  /** Punkty za tę sesję; brak przy podsumowaniu policzonym bez sieci. */
+  xp_gained?: number;
   mistakes: Mistake[];
   /** Policzone lokalnie, bo serwer był nieosiągalny — część pól jest nieznana. */
   offline?: boolean;
@@ -461,4 +459,47 @@ export interface PlacementResult {
   suggested_level: string;
   by_level: Record<string, number>;
   score: number;
+}
+
+// ── motywacja ────────────────────────────────────────────────────────────
+export interface Badge {
+  id: "words" | "streak" | "mastered" | "answers" | "decks" | "perfect";
+  name: string;
+  unit: string;
+  value: number;
+  tiers: number[];
+  /** Ile stopni już zdobytych (0 = żaden). */
+  tier: number;
+  tier_count: number;
+  /** Nazwa ostatniego zdobytego stopnia. */
+  title: string | null;
+  next: number | null;
+  next_title: string | null;
+  /** Postęp od ostatniego stopnia do następnego, 0–1. */
+  progress: number;
+}
+
+export interface Motivation {
+  xp: {
+    total: number;
+    today: number;
+    level: number;
+    title: string;
+    subtitle: string;
+    level_start: number;
+    next_level_at: number;
+    progress: number;
+  };
+  streak: number;
+  best_streak: number;
+  words: { known: number; mastered: number; total: number };
+  badges: Badge[];
+  next_goal: {
+    badge: Badge["id"];
+    title: string;
+    missing: number;
+    unit: string;
+    target: number;
+  } | null;
+  week: { date: string; reviews: number; xp: number; goal_met: boolean }[];
 }

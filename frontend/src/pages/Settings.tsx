@@ -8,13 +8,12 @@ import type {
   AudioCoverage,
   AudioUsage,
   Mode,
-  QueueSummary,
   Settings,
   SynthesizeBatch,
   Voice,
 } from "@/api/types";
 import { playRecording, unlockAudio } from "@/api/speech";
-import { Button, Card, Label, Spinner, plural } from "@/components/ui";
+import { Button, Card, Label, Spinner } from "@/components/ui";
 import { useAuth } from "@/store/auth";
 
 /** Every mode the app can ask a question in, with what it actually drills. */
@@ -24,7 +23,6 @@ const MODES: { id: Mode; label: string; hint: string }[] = [
   { id: "mcq_pl_pt", label: "Wybór PL→PT", hint: "produkcja z podpowiedzią" },
   { id: "typing", label: "Wpisywanie z pamięci", hint: "produkcja bez podpowiedzi" },
   { id: "cloze", label: "Luka w zdaniu", hint: "słowo w kontekście" },
-  { id: "word_bank", label: "Rozsypanka", hint: "szyk zdania" },
   { id: "matching", label: "Dopasowywanie par", hint: "rozgrzewka na start sesji" },
   { id: "listening", label: "Ze słuchu", hint: "wymaga nagrania — bez niego pomijany" },
   {
@@ -39,11 +37,6 @@ export function SettingsPage() {
   const queryClient = useQueryClient();
 
   const query = useQuery({ queryKey: ["settings"], queryFn: () => api.get<Settings>("/api/settings") });
-  const summary = useQuery({
-    queryKey: ["queue-summary"],
-    queryFn: () => api.get<QueueSummary>("/api/study/queue/summary"),
-  });
-  const setAside = summary.data?.set_aside ?? 0;
 
   async function patch(body: Partial<Settings>) {
     await api.patch<Settings>("/api/settings", body);
@@ -60,7 +53,7 @@ export function SettingsPage() {
       <Link to="/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Dziś
       </Link>
-      <h1 className="pt mb-4 text-2xl">Ustawienia</h1>
+      <h1 className="pt mb-4 text-[28px] font-medium">Ustawienia</h1>
 
       <Label className="mb-2">Nauka</Label>
       <Card className="grid gap-0 py-1">
@@ -74,7 +67,7 @@ export function SettingsPage() {
           onChange={(daily_goal) => patch({ daily_goal })}
         />
         <Stepper
-          label="Nowe pozycje dziennie"
+          label="Nowe słowa dziennie"
           hint="liczone jako słowa, nie karty"
           value={settings.new_per_day}
           step={5}
@@ -102,59 +95,6 @@ export function SettingsPage() {
           onChange={(desired_retention) => patch({ desired_retention: Number(desired_retention.toFixed(2)) })}
           last
         />
-      </Card>
-
-      <Label className="mb-2 mt-5">Czego się uczyć</Label>
-      <Card className="grid gap-2">
-        <p className="text-[12.5px] text-ink-2">
-          Kolejka dobiera materiał według tego ustawienia. Nic nie znika z bazy ani z Twojego
-          postępu — zmienia się tylko to, co trafia do nauki.
-        </p>
-        <div className="grid gap-2">
-          {(
-            [
-              ["words", "Pojedyncze słowa", "słowa i krótkie zwroty do trzech słów; dłuższe czekają odłożone"],
-              ["mixed", "Po równo", "słowa i wszystkie zwroty w kolejności talii"],
-              ["phrases", "Gotowe zwroty", "najpierw całe zdania do powiedzenia od razu"],
-            ] as const
-          ).map(([id, title, hint]) => {
-            const on = settings.content_focus === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => void patch({ content_focus: id })}
-                className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition ${
-                  on ? "border-accent bg-accent-soft" : "border-line bg-surface"
-                }`}
-              >
-                <span
-                  className={`grid h-[18px] w-[18px] flex-none place-content-center rounded-full border-2 ${
-                    on ? "border-accent" : "border-line-strong"
-                  }`}
-                >
-                  {on && <span className="h-[8px] w-[8px] rounded-full bg-accent" />}
-                </span>
-                <span className="min-w-0">
-                  <span className={`block text-[14px] font-semibold ${on ? "text-accent" : ""}`}>
-                    {title}
-                  </span>
-                  <span className="block text-[11.5px] text-ink-3">{hint}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {settings.content_focus === "words" && setAside > 0 && (
-          // Odłożone zwroty nie mogą wyglądać na skasowane. Po miesiącu nauki
-          // to kilkaset kart z postępem — warto wiedzieć, że czekają.
-          <p className="text-[12px] text-ink-3">
-            Odłożone na później: <b className="text-ink-2 tnum">{setAside}</b>{" "}
-            {plural(setAside, "dłuższy zwrot", "dłuższe zwroty", "dłuższych zwrotów")} z Twoim postępem.
-            Wrócą po wybraniu „Po równo” albo „Gotowe zwroty”.
-          </p>
-        )}
       </Card>
 
       <Label className="mb-2 mt-5">Tryby ćwiczeń</Label>

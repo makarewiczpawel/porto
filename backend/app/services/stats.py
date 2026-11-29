@@ -127,9 +127,12 @@ def forecast(db: Session, user: User, now: datetime, days: int = 14) -> list[dic
     horizon = today + timedelta(days=days - 1)
 
     rows = db.execute(
-        select(UserItemState.due).where(
+        select(UserItemState.due)
+        .join(Item, Item.id == UserItemState.item_id)
+        .where(
             UserItemState.user_id == user.id,
             UserItemState.suspended.is_(False),
+            Item.type == "word",
             UserItemState.due < datetime.combine(
                 horizon + timedelta(days=1), datetime.min.time(), tzinfo=zone
             ),
@@ -184,7 +187,7 @@ def hardest(db: Session, user: User, limit: int = 10, min_reviews: int = 3) -> l
             func.max(Review.reviewed_at).label("last_seen"),
         )
         .join(Review, Review.item_id == Item.id)
-        .where(Review.user_id == user.id, Review.mode != "flashcard")
+        .where(Review.user_id == user.id, Review.mode != "flashcard", Item.type == "word")
         .group_by(Item.id)
         .having(attempts >= min_reviews)
         .having(misses > 0)

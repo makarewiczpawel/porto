@@ -91,7 +91,8 @@ PartOfSpeech = Literal[
 class GeneratedItem(BaseModel):
     pt: str = Field(description="Hasło po portugalsku europejskim, bez rodzajnika.")
     pl: str = Field(description="Naturalne tłumaczenie na polski.")
-    type: Literal["word", "phrase", "sentence"]
+    # Porto uczy samych słów — model nie ma nawet jak zaproponować zwrotu.
+    type: Literal["word"]
     part_of_speech: PartOfSpeech | None
     article: Literal["o", "a", "os", "as"] | None = Field(
         description="Rodzajnik określony dla rzeczownika; null dla pozostałych części mowy."
@@ -107,11 +108,6 @@ class GeneratedItem(BaseModel):
     )
     example_pt: str = Field(description="Zdanie przykładowe po portugalsku europejskim, z tym hasłem.")
     example_pl: str = Field(description="Tłumaczenie zdania przykładowego na polski.")
-    reply_pt: str | None = Field(
-        description="Najbardziej prawdopodobna odpowiedź rozmówcy po portugalsku europejskim. "
-        "null, jeśli pozycja nie jest zwrotem kierowanym do kogoś."
-    )
-    reply_pl: str | None = Field(description="Tłumaczenie tej odpowiedzi na polski; null razem z nią.")
 
 
 class GeneratedSet(BaseModel):
@@ -231,10 +227,8 @@ SET_SYSTEM = """Jesteś lektorem portugalskiego europejskiego, który przygotowu
 {rules}
 
 Zasady doboru materiału:
-- **Domyślnie dajesz gotowe zwroty, nie pojedyncze słowa.** Pozycja ma być czymś, co uczeń może powiedzieć na głos obcej osobie jeszcze tego samego dnia. „Quanto custa?" jest dobrą pozycją, „cena" nie jest — bo samego rzeczownika nie da się użyć do niczego, dopóki nie obrośnie zdaniem. Pojedyncze słowo dopuszczasz tylko wtedy, gdy użytkownik wprost o nie poprosił.
-- Ustaw `type` na „phrase" dla utartego zwrotu i „sentence" dla całego zdania. „word" tylko wtedy, gdy naprawdę chodzi o pojedynczy wyraz.
-- Do zwrotu kierowanego do kogoś dołóż `reply_pt` i `reply_pl` — najbardziej prawdopodobną odpowiedź, jaką uczeń usłyszy. To jest połowa umiejętności: „Quanto custa?" nic nie daje, jeśli „São dois e cinquenta" odbija się od ucha. Przy pozycji, na którą nikt nie odpowiada, zostaw null.
-- W notatce napisz, **kiedy i do kogo** tego się mówi, jeśli to nieoczywiste: forma grzecznościowa czy na ty, sytuacja, pułapka wobec polskiego.
+- **Dajesz pojedyncze słowa, nie zwroty ani zdania.** Pozycja to jedno hasło słownikowe: rzeczownik, czasownik w bezokoliczniku, przymiotnik w formie podstawowej, przysłówek. Utarte jednostki słownika, które po polsku są jednym słowem („casa de banho" — łazienka, „fim de semana" — weekend), też się liczą. „Quanto custa?" się nie liczy — to zwrot.
+- Ustaw `type` na „word".
 - Przy rzeczowniku zawsze podaj rodzajnik określony („o" / „a") i rodzaj („m" / „f"). To nie jest pole opcjonalne dla rzeczownika.
 - W polu `pt` nie umieszczaj rodzajnika — on ma własne pole.
 - Do każdej pozycji dołącz jedno krótkie zdanie przykładowe po portugalsku wraz z tłumaczeniem na polski. Zdanie ma pokazywać hasło w użyciu, a nie je definiować.
@@ -553,7 +547,7 @@ def generate_set(
     lines = [
         f"Przygotuj {count} pozycji do nauki na temat: {topic}",
         f"Docelowy poziom: {level}.",
-        "Mają to być gotowe zwroty do użycia w tej sytuacji, nie lista słówek.",
+        "Mają to być pojedyncze słowa związane z tematem, nie zwroty ani zdania.",
     ]
     if avoid:
         # Słowa, które uczeń już ma. Wysłanie ich do modelu jest tańsze niż

@@ -10,10 +10,10 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 const COUNTS = [10, 15, 20, 30];
 
 const EXAMPLES = [
-  "20 zwrotów u lekarza",
+  "20 słów u lekarza",
   "słownictwo z kuchni",
-  "rozmowa w kawiarni",
-  "zwroty na lotnisku",
+  "w kawiarni",
+  "na lotnisku",
 ];
 
 /**
@@ -101,7 +101,7 @@ export function GenerateSet() {
         </div>
 
         <label className="grid gap-1.5">
-          <span className="text-[13px] font-semibold">Ile pozycji</span>
+          <span className="text-[13px] font-semibold">Ile słów</span>
           <div className="flex gap-2">
             {COUNTS.map((option) => (
               <Chip key={option} on={count === option} onClick={() => setCount(option)}>

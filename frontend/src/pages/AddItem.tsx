@@ -18,7 +18,7 @@ export function AddItemPage() {
       <Link to="/slownik" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Słownik
       </Link>
-      <h1 className="pt mb-4 text-2xl">Dodaj słówka</h1>
+      <h1 className="pt mb-4 text-[28px] font-medium">Dodaj słówka</h1>
 
       <div className="mb-4 grid grid-cols-3 gap-2">
         {(
