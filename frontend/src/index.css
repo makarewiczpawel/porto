@@ -142,6 +142,12 @@
   color-scheme: dark;
 }
 
+/* Znacznik „arkusz stylów się wczytał” — sprawdza go `healMissingStyles`
+   w main.tsx. Bez niego aplikacja wie, że dostała zły plik, i naprawia się sama. */
+:root {
+  --porto-css: 1;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
