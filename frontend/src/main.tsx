@@ -46,6 +46,49 @@ import { AuthProvider, useAuth } from "@/store/auth";
 import { watchConnection } from "@/store/session";
 import "./index.css";
 
+/**
+ * Samonaprawa po wdrożeniu, które zostawiło aplikację bez stylów.
+ *
+ * Tak wyglądało wydanie z 29.11: telefon pokazał nowy kod, ale zamiast arkusza
+ * stylów dostał stronę HTML — wszystko gołe, z wielką ikoną zębatki na pół
+ * ekranu. Service worker zapisuje pliki z wdrożenia na stałe (adres zawiera
+ * skrót treści, więc nigdy ich nie odświeża), więc jedna zła odpowiedź w chwili
+ * instalacji psuła wygląd aż do kolejnego wydania.
+ *
+ * Arkusz ustawia znacznik `--porto-css`. Gdy go nie ma, czyścimy pliki aplikacji
+ * (bez nagrań wymowy, które są w porządku), wyrejestrowujemy service workera
+ * i przeładowujemy raz — z sieci. Flaga w sessionStorage pilnuje, żeby przy
+ * naprawdę zepsutym serwerze nie wpaść w pętlę przeładowań.
+ */
+function healMissingStyles() {
+  const marker = getComputedStyle(document.documentElement).getPropertyValue("--porto-css").trim();
+  if (marker) return;
+  let tried = false;
+  try {
+    tried = sessionStorage.getItem("porto-css-heal") === "1";
+    sessionStorage.setItem("porto-css-heal", "1");
+  } catch {
+    // Bez sessionStorage nie da się zabezpieczyć przed pętlą — nie próbujemy.
+    return;
+  }
+  if (tried) return;
+  void (async () => {
+    try {
+      if (typeof caches !== "undefined") {
+        const names = await caches.keys();
+        await Promise.all(names.filter((name) => !name.startsWith("porto-audio")).map((name) => caches.delete(name)));
+      }
+      const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    } finally {
+      window.location.reload();
+    }
+  })();
+}
+
+if (document.readyState === "complete") healMissingStyles();
+else window.addEventListener("load", healMissingStyles, { once: true });
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 },
