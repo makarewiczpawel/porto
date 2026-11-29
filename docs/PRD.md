@@ -428,6 +428,7 @@ Kody: `400` błędne żądanie, `401` brak/wygasły token, `403` cudzy zasób, `
 | GET | `/api/stats/forecast` | Prognoza liczby powtórek na najbliższe 30 dni — ostrzega przed nawisem po urlopie | ✓ |
 | GET | `/api/stats/leeches` | Pozycje z `lapses >= 6` — kandydaci do przeformułowania lub zawieszenia | ✓ |
 | GET | `/api/stats/weakest` | Najniższa skuteczność ostatnich 30 dni (min. 5 powtórek) | ✓ |
+| GET | `/api/stats/motivation` | Poziom z punktami, odznaki (6 torów ze stopniami), najbliższy cel, ostatnie 7 dni — liczone z historii, bez osobnego zapisu | ✓ |
 
 ### Audio (TTS)
 | Method | Endpoint | Opis | Auth |
@@ -444,8 +445,6 @@ Kody: `400` błędne żądanie, `401` brak/wygasły token, `403` cudzy zasób, `
 | POST | `/api/ai/jobs/{id}/approve` | `{accepted_items: [...], deck_name?}` → tworzy pozycje i talię, kolejkuje audio | ✓ |
 | POST | `/api/ai/jobs/{id}/reject` | Odrzuca job | ✓ |
 | POST | `/api/ai/examples` | `{item_id, count}` → zdania przykładowe PT-PT dla istniejącej pozycji | ✓ |
-| GET | `/api/lessons` | Spis lekcji — dialogi, potem gramatyka — w kolejności kursu | ✓ |
-| GET | `/api/lessons/{slug}` | Lekcja z adresami nagrań przykładów i kwestii dla głosu użytkownika; `audio_pending`, gdy brakujące dogrywają się w tle | ✓ |
 | POST | `/api/ai/breakdown` | `{item_id, text}` → rozbiór zwrotu na słowa: znaczenie w kontekście, forma podstawowa, opis formy, dosłowne tłumaczenie całości. `text` musi należeć do pozycji | ✓ |
 | POST | `/api/ai/explain` | `{item_id, user_answer}` → krótkie wyjaśnienie po polsku, dlaczego odpowiedź jest błędna | ✓ |
 | POST | `/api/ai/grade-translation` | `{example_id, user_answer}` → `{score 0-100, feedback, corrected}` dla tłumaczenia zdania PL→PT | ✓ |

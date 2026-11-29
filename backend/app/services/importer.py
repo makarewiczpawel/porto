@@ -203,7 +203,19 @@ def parse(text: str) -> Parsed:
 
         kind = declared_type
         if kind not in TYPES:
-            kind = _guess_type(pt)
+            # Bez deklaracji wielowyrazowa pozycja to zwykle jednostka słownika
+            # („casa de banho”), a nie zwrot — za zdanie uznajemy tylko to, co
+            # wygląda jak zdanie.
+            kind = "sentence" if _guess_type(pt) == "sentence" else "word"
+        if kind != "word":
+            result.problems.append(
+                Problem(
+                    line=line,
+                    reason="Porto uczy pojedynczych słów — zwroty i zdania pomijamy.",
+                    raw=raw,
+                )
+            )
+            continue
 
         gender = (cell(row, "gender") or "").lower() or None
         if gender is not None and gender not in GENDERS:

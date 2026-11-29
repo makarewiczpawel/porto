@@ -25,9 +25,16 @@ def test_first_row_is_data_when_it_is_not_a_header():
     assert len(parsed.rows) == 2, "wiersz danych nie może zniknąć wzięty za nagłówek"
 
 
-def test_type_is_guessed_from_the_shape_of_the_text():
-    parsed = importer.parse("casa,dom\nbom dia,dzień dobry\nNão tenho tempo.,Nie mam czasu")
-    assert [row.type for row in parsed.rows] == ["word", "phrase", "sentence"]
+def test_only_words_are_imported():
+    """Porto uczy słów. Wielowyrazowa jednostka słownika przechodzi jako słowo,
+    zdanie i zadeklarowany zwrot trafiają do raportu, a nie po cichu do bazy."""
+    parsed = importer.parse(
+        "casa,dom\ncasa de banho,łazienka\nNão tenho tempo.,Nie mam czasu\nbom dia,dzień dobry,phrase"
+    )
+    assert [row.pt for row in parsed.rows] == ["casa", "casa de banho"]
+    assert [row.type for row in parsed.rows] == ["word", "word"]
+    assert [problem.line for problem in parsed.problems] == [3, 4]
+    assert "słów" in parsed.problems[0].reason
 
 
 def test_broken_row_reports_its_line_and_does_not_stop_the_rest():
@@ -182,19 +189,19 @@ def test_columns_after_the_first_two_are_read_by_content_not_position():
     """Ludzie piszą listy w dowolnej kolejności kolumn. Sztywne „trzecia to
     typ" znaczyło, że poziom A2 w trzeciej kolumnie po cichu znikał."""
     parsed = importer.parse(
-        "uma toalha; ręcznik; A2\nbom dia; dzień dobry; phrase; B1; potocznie"
+        "uma toalha; ręcznik; A2\nmorango; truskawka; word; B1; latem"
     )
-    towel, greeting = parsed.rows
+    towel, strawberry = parsed.rows
 
     assert towel.cefr_level == "A2"
-    assert greeting.cefr_level == "B1"
-    assert greeting.type == "phrase"
-    assert greeting.notes == "potocznie"
+    assert strawberry.cefr_level == "B1"
+    assert strawberry.type == "word"
+    assert strawberry.notes == "latem"
 
 
 def test_article_does_not_make_a_word_into_a_phrase():
-    parsed = importer.parse("uma toalha,ręcznik\na casa,dom\nbom dia,dzień dobry")
-    assert [row.type for row in parsed.rows] == ["word", "word", "phrase"]
+    parsed = importer.parse("uma toalha,ręcznik\na casa,dom")
+    assert [row.type for row in parsed.rows] == ["word", "word"]
 
 
 def test_article_typed_into_the_word_is_not_doubled(client, registered):

@@ -7,7 +7,7 @@ import type { ItemDetail, Page, Item } from "@/api/types";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TappableText } from "@/components/WordBubble";
 import { countWords } from "@/api/words";
-import { Button, Card, EmptyState, Label, Pill, Spinner, cx } from "@/components/ui";
+import { Button, Card, EmptyState, Label, Pill, Spinner, cx, plural } from "@/components/ui";
 
 const LEVELS = ["A1", "A2", "B1"];
 
@@ -34,7 +34,7 @@ export function DictionaryPage() {
   return (
     <div className="px-4 pt-4">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h1 className="pt text-2xl">Słownik</h1>
+        <h1 className="pt text-[28px] font-medium">Słownik</h1>
         <Link
           to="/slownik/dodaj"
           className="rounded-full border border-accent-line bg-accent-soft px-3 py-1.5 text-[13px] font-semibold text-accent"
@@ -78,7 +78,9 @@ export function DictionaryPage() {
         <EmptyState title="Nic nie znaleziono" hint="Spróbuj innego słowa albo zdejmij filtr poziomu." />
       ) : (
         <>
-          <Label className="mb-2 mt-4">{query.data.total} pozycji</Label>
+          <Label className="mb-2 mt-4">
+            {query.data.total} {plural(query.data.total, "słowo", "słowa", "słów")}
+          </Label>
           <div className="grid gap-2">
             {query.data.items.map((item) => (
               <ItemRow key={item.id} item={item} />
@@ -248,7 +250,7 @@ export function ItemDetailPage() {
         <Label className="mb-2">Twoje powtórki</Label>
         <Card>
           {item.cards.length === 0 ? (
-            <p className="text-[13.5px] text-ink-2">Jeszcze nie uczyłeś się tej pozycji.</p>
+            <p className="text-[13.5px] text-ink-2">Tego słowa jeszcze nie było w nauce.</p>
           ) : (
             <div className="grid gap-2.5">
               {item.cards.map((card) => (

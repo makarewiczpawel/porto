@@ -33,7 +33,6 @@ class SettingsOut(ORMModel):
     tts_speed: float
     autoplay_audio: bool
     accent_strict: bool
-    content_focus: str
 
 
 class SettingsPatch(BaseModel):
@@ -46,7 +45,6 @@ class SettingsPatch(BaseModel):
     tts_speed: float | None = Field(default=None, ge=0.5, le=2.0)
     autoplay_audio: bool | None = None
     accent_strict: bool | None = None
-    content_focus: str | None = Field(default=None, pattern="^(phrases|mixed|words)$")
 
 
 class UserOut(ORMModel):
@@ -119,7 +117,8 @@ class ItemDetailOut(ItemOut):
 class ItemCreateIn(BaseModel):
     pt: str = Field(min_length=1, max_length=200)
     pl: str = Field(min_length=1, max_length=200)
-    type: Literal["word", "phrase", "sentence"] = "word"
+    # Porto uczy samych słów — innego typu nie da się już dodać.
+    type: Literal["word"] = "word"
     article: str | None = Field(default=None, max_length=8)
     gender: Literal["m", "f", "mf"] | None = None
     part_of_speech: str | None = Field(default=None, max_length=16)
@@ -222,9 +221,6 @@ class CatchUpOut(BaseModel):
 class QueueSummaryOut(BaseModel):
     due: int
     new_available: int
-    # Znane już pozycje odłożone przy obecnym nastawieniu — dłuższe zwroty przy
-    # nauce słów. Nie liczą się do „due”, ale nie zniknęły.
-    set_aside: int = 0
     done_today: int
     goal: int
     streak: int
@@ -308,6 +304,9 @@ class SessionSummaryOut(BaseModel):
     done_today: int
     goal: int
     next_due_count: int
+    # Punkty za tę sesję, liczone tak samo jak w poziomie: za odpowiedzi i, gdy
+    # to ta sesja domknęła dzienny cel, premia za dzień.
+    xp_gained: int = 0
     mistakes: list[MistakeOut]
 
 

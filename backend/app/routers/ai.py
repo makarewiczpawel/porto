@@ -262,8 +262,6 @@ def generate(
                 notes=entry.notes,
                 example_pt=entry.example_pt,
                 example_pl=entry.example_pl,
-                reply_pt=entry.reply_pt,
-                reply_pl=entry.reply_pl,
             )
         )
 
@@ -369,7 +367,7 @@ def accept(
             item = Item(
                 pt=pt,
                 pl=pl,
-                type=entry.type,
+                type="word",
                 article=article,
                 gender=entry.gender,
                 part_of_speech=entry.part_of_speech,

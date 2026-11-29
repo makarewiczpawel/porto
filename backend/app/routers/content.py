@@ -31,7 +31,7 @@ from app.schemas import (
 )
 from app.services import importer
 from app.services.lexicon import DEFAULT_DECK_NAME, default_deck, slugify, split_article
-from app.services.task_builder import audio_index, deck_counts
+from app.services.task_builder import audio_index, deck_counts, deck_listed, is_word
 
 router = APIRouter(prefix="/api", tags=["content"])
 
@@ -85,7 +85,9 @@ def list_items(
     query = select(Item)
     count_query = select(func.count(func.distinct(Item.id))).select_from(Item)
 
-    filters = []
+    # Słownik pokazuje to, czego się tu uczy — słowa. Zwroty zostały w bazie,
+    # ale nie wracają ani w nauce, ani tutaj.
+    filters = [is_word()]
     if search:
         needle = f"%{search.strip().lower()}%"
         filters.append(or_(func.lower(Item.pt).like(needle), func.lower(Item.pl).like(needle)))
@@ -280,6 +282,8 @@ def list_decks(user: User = Depends(get_current_user), db: Session = Depends(get
     for deck in decks:
         data = DeckOut.model_validate(deck)
         stats = counts.get(deck.id, {})
+        if not deck_listed(deck, stats):
+            continue
         data.total = stats.get("total", 0)
         data.due = stats.get("due", 0)
         data.learned = stats.get("learned", 0)
@@ -308,7 +312,7 @@ def get_deck(
         db.execute(
             select(Item)
             .join(DeckItem, DeckItem.item_id == Item.id)
-            .where(DeckItem.deck_id == deck_id)
+            .where(DeckItem.deck_id == deck_id, is_word())
             .order_by(DeckItem.position.asc())
             .offset((page - 1) * per_page)
             .limit(per_page)

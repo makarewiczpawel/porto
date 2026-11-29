@@ -456,6 +456,25 @@ Słowa zostają w bazie — zmienia się to, co kolejka podaje jako pierwsze.
 
 ---
 
+## Faza 7 — same słowa, nowy wygląd, motywacja
+
+Lekcje i zwroty przeszły na inną platformę; Porto zostaje przy fiszkach ze słowami.
+
+- [x] Nauka, liczniki, talie, słownik, quizy i odblokowanie PL→PT biorą tylko
+      `type = "word"` (jeden warunek `task_builder.is_word`). Zwroty i zdania
+      zostają w bazie z postępem — nic nie jest kasowane
+- [x] Wspólne talie z mniej niż 5 słowami znikają z listy (`MIN_DECK_WORDS`)
+- [x] Usunięte lekcje (dialogi, gramatyka): backend, endpointy, nagrania, zakładka
+- [x] Usunięte ustawienie „Czego się uczyć” (`content_focus` zostaje w bazie
+      nieużywane — bez migracji kasującej dane)
+- [x] Formularz, generator AI i import przyjmują tylko słowa
+- [x] Motywacja: punkty, poziomy z tytułami, 6 torów odznak, najbliższy cel,
+      tydzień na ekranie „Dziś”, punkty i gratulacje w podsumowaniu sesji
+- [x] Nowy wygląd: panel azulejo, Figtree + Literata w paczce (offline),
+      ochra dla nagród, koral dla serii, jasny i ciemny motyw
+
+---
+
 ## Szacunek całości
 
 | Faza | Zakres | Czas |

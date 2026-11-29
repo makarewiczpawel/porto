@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 
 import { api } from "@/api/client";
 import type { Forecast, HardItem, Heatmap, HeatmapDay, Overview, QueueSummary } from "@/api/types";
-import { Card, Label, Spinner, plural } from "@/components/ui";
+import type { Badge } from "@/api/types";
+import { BADGE_HINTS, BadgeMedal, LevelMedal, XpBar, useMotivation } from "@/components/motivation";
+import { Card, Label, Spinner, cx, plural } from "@/components/ui";
 
 const STATE_LABELS: Record<string, string> = {
   new: "nowe",
   learning: "w nauce",
-  review: "opanowane",
+  review: "znane",
   relearning: "do poprawy",
 };
 
@@ -29,11 +31,13 @@ export function ProgressPage() {
 
   return (
     <div className="px-4 pt-4">
-      <h1 className="pt mb-4 text-2xl">Postęp</h1>
+      <h1 className="pt mb-4 text-[28px] font-medium">Postęp</h1>
 
-      <div className="grid grid-cols-3 gap-2">
+      <LevelAndBadges />
+
+      <div className="mt-5 grid grid-cols-3 gap-2">
         <Tile value={data.streak} label="dni z rzędu" tone="text-warm" />
-        <Tile value={states.review ?? 0} label="opanowanych" tone="text-good" />
+        <Tile value={states.review ?? 0} label="znanych słów" tone="text-good" />
         {/* Retencja, nie skuteczność od początku świata: liczy ostatni miesiąc
             i tylko karty powtarzane, więc mówi, czy materiał zostaje w głowie
             teraz. Brak danych to „—", bo zero procent to zupełnie co innego. */}
@@ -51,7 +55,7 @@ export function ProgressPage() {
         <Label className="mb-3">Twoje karty</Label>
         {totalCards === 0 ? (
           <p className="text-[13.5px] text-ink-2">
-            Jeszcze nie zacząłeś. Pierwsza sesja utworzy karty powtórek.
+            Jeszcze nic tu nie ma. Pierwsza sesja utworzy karty powtórek.
           </p>
         ) : (
           <div className="grid gap-2.5">
@@ -84,14 +88,98 @@ export function ProgressPage() {
       <Card className="mt-3">
         <Label className="mb-2">Baza</Label>
         <div className="grid gap-1.5 text-[13.5px]">
-          <Row label="Pozycji w słowniku" value={data.items_total} />
+          <Row label="Słów w słowniku" value={data.items_total} />
           <Row label="Wszystkich powtórek" value={data.reviews_total} />
           <Row label="Czas nauki" value={formatDuration(data.seconds_total)} />
           <Row label="Powtórek czekających" value={summary.data?.due ?? 0} />
-          <Row label="Nietkniętych pozycji" value={summary.data?.new_available ?? 0} />
+          <Row label="Słów jeszcze nieruszonych" value={summary.data?.new_available ?? 0} />
         </div>
       </Card>
     </div>
+  );
+}
+
+/**
+ * Poziom i odznaki — to, co rośnie z każdą sesją, na samej górze postępu.
+ * Odznaka niezdobyta nie jest ukryta: widać, czego brakuje i ile.
+ */
+function LevelAndBadges() {
+  const motivation = useMotivation();
+  const data = motivation.data;
+  if (!data) return null;
+  const { xp } = data;
+  return (
+    <>
+      <section className="azulejo rounded-3xl px-4 py-4" aria-label="Poziom">
+        <div className="flex items-center gap-3">
+          <LevelMedal level={xp.level} />
+          <div className="min-w-0 flex-1">
+            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">Poziom {xp.level}</div>
+            <div className="pt text-[21px] leading-tight">{xp.title}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-[20px] font-extrabold leading-none tnum">{xp.total}</div>
+            <div className="text-[11px] text-white/70">XP łącznie</div>
+          </div>
+        </div>
+        <div className="mt-3.5">
+          <XpBar xp={xp} onGlaze />
+        </div>
+        <p className="mt-3 text-[12px] leading-snug text-white/70">
+          10 punktów za dobrą odpowiedź, 4 za pomyłkę — wysiłek też się liczy — i 50 za każdy dzień z
+          wykonanym celem.
+        </p>
+      </section>
+
+      <div className="mt-5 mb-2 flex items-baseline justify-between">
+        <Label>Odznaki</Label>
+        <span className="text-[12px] text-ink-3 tnum">
+          {data.badges.reduce((sum, badge) => sum + badge.tier, 0)} z{" "}
+          {data.badges.reduce((sum, badge) => sum + badge.tier_count, 0)} stopni
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {data.badges.map((badge) => (
+          <BadgeCard key={badge.id} badge={badge} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function BadgeCard({ badge }: { badge: Badge }) {
+  const pct = Math.round(badge.progress * 100);
+  return (
+    <article className="grid gap-2 rounded-2xl border border-line bg-surface p-3 shadow-card">
+      <div className="flex items-center gap-2.5">
+        <BadgeMedal badge={badge} size={44} />
+        <div className="min-w-0">
+          <h3 className="text-[14px] font-bold leading-tight">{badge.name}</h3>
+          <div className={cx("text-[12px] leading-tight", badge.title ? "text-gold font-semibold" : "text-ink-3")}>
+            {badge.title ?? `0 z ${badge.tier_count} stopni`}
+          </div>
+        </div>
+      </div>
+      <p className="text-[11.5px] leading-snug text-ink-3">{BADGE_HINTS[badge.id]}</p>
+      <div>
+        <div className="flex justify-between text-[11.5px] tnum">
+          <span className="font-semibold">{badge.value}</span>
+          <span className="text-ink-3">{badge.next === null ? "wszystkie stopnie" : `następny: ${badge.next}`}</span>
+        </div>
+        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface-3">
+          <div className="h-full rounded-full bg-gold" style={{ width: `${Math.max(pct, badge.value ? 3 : 0)}%` }} />
+        </div>
+        {/* Stopnie jako kropki: ile z ilu, bez czytania liczb. */}
+        <div className="mt-1.5 flex gap-1" aria-label={`${badge.tier} z ${badge.tier_count} stopni`}>
+          {badge.tiers.map((tier, index) => (
+            <span
+              key={tier}
+              className={cx("h-1 flex-1 rounded-full", index < badge.tier ? "bg-gold" : "bg-surface-3")}
+            />
+          ))}
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -275,9 +363,9 @@ function HardestWords() {
 
 function Tile({ value, label, tone }: { value: number | string; label: string; tone: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface-2 px-2 py-3 text-center">
-      <div className={`text-xl font-bold tnum ${tone}`}>{value}</div>
-      <div className="text-[10.5px] text-ink-3">{label}</div>
+    <div className="rounded-2xl border border-line bg-surface px-2 py-3 text-center shadow-card">
+      <div className={`text-[22px] font-extrabold tnum ${tone}`}>{value}</div>
+      <div className="text-[11.5px] text-ink-3">{label}</div>
     </div>
   );
 }

@@ -23,6 +23,7 @@ from app.schemas import (
     SessionSummaryOut,
 )
 from app.services import grader
+from app.services import motivation
 from app.services import scheduler as sched
 from app.services import stats as stats_service
 from app.services import voice_library
@@ -52,7 +53,6 @@ def queue_summary(user: User = Depends(get_current_user), db: Session = Depends(
     return QueueSummaryOut(
         due=counts["due"],
         new_available=counts["new_available"],
-        set_aside=counts["set_aside"],
         done_today=today.reviews_count if today else 0,
         goal=user.settings.daily_goal,
         goal_met=bool(today and today.goal_met),
@@ -459,6 +459,15 @@ def finish_session(
         done_today=today.reviews_count if today else 0,
         goal=user.settings.daily_goal,
         next_due_count=counts["due"],
+        xp_gained=motivation.session_xp(
+            completed,
+            correct,
+            goal_reached_now=bool(
+                today
+                and today.goal_met
+                and today.reviews_count - completed < user.settings.daily_goal
+            ),
+        ),
         mistakes=mistakes,
     )
 

@@ -13,14 +13,12 @@ dogranie ich nie wymagało konsoli.
 
 from __future__ import annotations
 
-import threading
 import uuid
 from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from app import lessons
 from app.db import SessionLocal
 from app.models import Item
 from app.services import tts
@@ -93,7 +91,11 @@ def planned(db: Session) -> list[tuple[str, float]]:
     seen: set[tuple[str, float]] = set()
 
     items = (
-        db.execute(select(Item).options(selectinload(Item.examples)).where(Item.verified.is_(True)))
+        db.execute(select(Item)
+            .options(selectinload(Item.examples))
+            # Nagrywamy to, czego się tu uczy: słowa. Zwroty mają swoje
+            # nagrania z dawnych czasów i te zostają, ale nowych nie zamawiamy.
+            .where(Item.verified.is_(True), Item.type == "word"))
         .scalars()
         .unique()
         .all()
@@ -105,14 +107,6 @@ def planned(db: Session) -> list[tuple[str, float]]:
                 continue
             seen.add((clean, speed))
             wanted.append((clean, speed))
-    # Zdania z lekcji — przykłady gramatyki i kwestie dialogów. Tylko w zwykłym
-    # tempie: wolniejsze podejście jest pod przytrzymanie głośnika przy haśle,
-    # a tu nie ma hasła.
-    for text in lessons.spoken_texts():
-        clean = tts.normalize_text(text)
-        if clean and (clean, 1.0) not in seen:
-            seen.add((clean, 1.0))
-            wanted.append((clean, 1.0))
     return wanted
 
 
@@ -245,33 +239,3 @@ def synthesize_for_items(item_ids: list[uuid.UUID], voice: str, limit: int = TOP
         return _record_missing(db, pairs, voice, limit)
     finally:
         db.close()
-
-
-# Które partie nagrań właśnie się robią. Ekran lekcji dopytuje co kilka sekund,
-# czy nagrania już są — bez tej listy każde dopytanie odpalałoby kolejną,
-# równoległą partię tych samych zdań, a dwie partie ścigałyby się o zapis
-# tego samego nagrania. Jedna instancja aplikacji, więc pamięć procesu wystarcza.
-_in_flight: set[str] = set()
-_in_flight_lock = threading.Lock()
-
-
-def synthesize_texts(batch: str, texts: list[str], voice: str, limit: int = TOP_UP_LIMIT) -> int:
-    """Dogrywa brakujące nagrania dla gotowych zdań — w tle, najwyżej raz naraz.
-
-    `batch` nazywa partię (np. lekcję), żeby ta sama partia dla tego samego
-    głosu nie ruszyła drugi raz, zanim pierwsza skończy.
-    """
-    if not texts or not tts.is_configured():
-        return 0
-    key = f"{batch}|{voice}"
-    with _in_flight_lock:
-        if key in _in_flight:
-            return 0
-        _in_flight.add(key)
-    db = SessionLocal()
-    try:
-        return _record_missing(db, [(text, 1.0) for text in texts], voice, limit)
-    finally:
-        db.close()
-        with _in_flight_lock:
-            _in_flight.discard(key)

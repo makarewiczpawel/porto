@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import Item, Review, User, UserItemState
+from app.services import motivation
 from app.services import stats as stats_service
 
 router = APIRouter(prefix="/api/stats", tags=["stats"])
@@ -30,12 +31,13 @@ def overview(user: User = Depends(get_current_user), db: Session = Depends(get_d
     by_state = dict(
         db.execute(
             select(UserItemState.state, func.count())
-            .where(UserItemState.user_id == user.id)
+            .join(Item, Item.id == UserItemState.item_id)
+            .where(UserItemState.user_id == user.id, Item.type == "word")
             .group_by(UserItemState.state)
         ).all()
     )
     total_items = db.execute(
-        select(func.count()).select_from(Item).where(Item.verified.is_(True))
+        select(func.count()).select_from(Item).where(Item.verified.is_(True), Item.type == "word")
     ).scalar_one()
     reviews_total, correct_total, seconds_total = db.execute(
         select(
@@ -91,3 +93,10 @@ def hardest(
     db: Session = Depends(get_db),
 ) -> dict:
     return {"items": stats_service.hardest(db, user, limit)}
+
+
+@router.get("/motivation")
+def motivation_overview(user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict:
+    """Poziom, odznaki, najbliższy cel i ostatni tydzień — wszystko liczone na
+    bieżąco z historii nauki."""
+    return motivation.overview(db, user, datetime.now(timezone.utc))

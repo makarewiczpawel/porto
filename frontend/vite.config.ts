@@ -33,6 +33,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // Fonty przychodzą w zestawach znaków na różne alfabety. Polskiemu
+        // i portugalskiemu wystarczy łacina — cyrylica, greka i wietnamski
+        // tylko zajmowałyby miejsce w pamięci telefonu.
+        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols}-*.woff2"],
         // Bez tego wejście na /nauka po zamknięciu aplikacji w trybie offline
         // kończy się błędem przeglądarki zamiast wznowieniem sesji.
         navigateFallback: "index.html",
@@ -63,21 +67,6 @@ export default defineConfig({
               // i ciszę do końca życia pamięci podręcznej.
               cacheableResponse: { statuses: [200] },
               rangeRequests: true,
-            },
-          },
-          {
-            // Lekcje — gramatyka i dialogi — to ściąga, do której wraca się w
-            // drodze, także bez zasięgu. Najpierw sieć, bo odpowiedź niesie
-            // adresy nagrań, które dogrywają się w tle; pamięć podręczna jest
-            // tylko na wypadek, gdy sieci nie ma. Odwrotna kolejność zamroziłaby
-            // lekcję na pierwszej wersji, z głosem telefonu zamiast nagrań.
-            urlPattern: ({ url }) => /^\/api\/lessons(\/[a-z0-9-]+)?$/.test(url.pathname),
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "porto-lessons-v1",
-              networkTimeoutSeconds: 4,
-              expiration: { maxEntries: 40 },
-              cacheableResponse: { statuses: [200] },
             },
           },
         ],

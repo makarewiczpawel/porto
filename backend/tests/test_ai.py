@@ -519,10 +519,12 @@ def test_server_records_the_models_verdict(client, db, user, monkeypatch):
     """Zdanie da się powiedzieć poprawnie na kilka sposobów, więc serwer nie
     porównuje znak po znaku — zapisuje ocenę, którą wystawił model, i to, co
     uczeń faktycznie napisał."""
-    sentence = Item(pt="Estou a comer.", pl="Jem.", type="sentence", cefr_level="A2", source="seed")
+    # Słowo tłumaczy się przez jego zdanie przykładowe.
+    sentence = Item(pt="comer", pl="jeść", type="word", cefr_level="A2", source="seed")
     deck = Deck(slug=f"zdania-{uuid.uuid4().hex[:6]}", name="Zdania", is_shared=True, position=1)
     db.add_all([sentence, deck])
     db.flush()
+    db.add(Example(item_id=sentence.id, pt="Estou a comer.", pl="Jem."))
     db.add(DeckItem(deck_id=deck.id, item_id=sentence.id, position=0))
     db.add(
         UserItemState(
