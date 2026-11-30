@@ -57,10 +57,10 @@ const BADGE_GLYPHS: Record<Badge["id"], ReactNode> = {
   ),
 };
 
-/** Medal odznaki. Zdobyta świeci ochrą, niezdobyta jest szkicem do wypełnienia. */
+/** Znak odznaki. Zdobyta jest wypełniona atramentem, niezdobyta to sam kontur. */
 export function BadgeMedal({
   badge,
-  size = 52,
+  size = 44,
   className,
 }: {
   badge: Pick<Badge, "id" | "tier">;
@@ -72,89 +72,49 @@ export function BadgeMedal({
     <span
       className={cx(
         "relative grid flex-none place-items-center rounded-full",
-        earned
-          ? "bg-[radial-gradient(circle_at_30%_25%,var(--color-gold-bright),var(--color-gold)_75%)] text-white shadow-[0_6px_14px_-6px_var(--color-gold)]"
-          : "border-2 border-dashed border-line-strong bg-surface-2 text-ink-3",
+        earned ? "bg-ink text-ground" : "border border-line-strong text-ink-3",
         className,
       )}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      {earned && <span className="absolute inset-[3px] rounded-full border border-white/45" />}
       <svg
         viewBox="0 0 24 24"
         style={{ width: size * 0.5, height: size * 0.5 }}
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.9"
+        strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       >
         {BADGE_GLYPHS[badge.id]}
       </svg>
-      {badge.tier > 1 && (
-        <span className="absolute -right-1 -bottom-1 grid h-[19px] min-w-[19px] place-items-center rounded-full border-2 border-surface bg-ink px-1 text-[10px] font-bold text-surface tnum">
-          {badge.tier}
-        </span>
-      )}
     </span>
   );
 }
 
 // ── poziom ───────────────────────────────────────────────────────────────
-export function LevelMedal({ level, className }: { level: number; className?: string }) {
-  return (
-    <span
-      className={cx(
-        "grid h-12 w-12 flex-none place-items-center rounded-2xl bg-[linear-gradient(150deg,var(--color-gold-bright),var(--color-gold))] text-[20px] font-extrabold text-[#2a1a02] shadow-[0_8px_18px_-8px_rgb(0_0_0/0.6)] tnum",
-        className,
-      )}
-      aria-hidden="true"
-    >
-      {level}
-    </span>
-  );
-}
-
-/** Pasek punktów do następnego poziomu. `onGlaze` — na kobaltowym panelu. */
-export function XpBar({
-  xp,
-  onGlaze = false,
-}: {
-  xp: Motivation["xp"];
-  onGlaze?: boolean;
-}) {
+/** Cienka linia punktów do następnego poziomu. */
+export function XpBar({ xp }: { xp: Motivation["xp"] }) {
   const toGo = xp.next_level_at - xp.total;
   const pct = Math.round(xp.progress * 100);
   return (
     <div>
       <div
-        className={cx("h-2.5 overflow-hidden rounded-full", onGlaze ? "bg-white/15" : "bg-surface-3")}
+        className="h-[3px] overflow-hidden rounded-full bg-surface-3"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={`Postęp do poziomu ${xp.level + 1}`}
       >
-        <div
-          className="animate-fill h-full rounded-full bg-[linear-gradient(90deg,var(--color-gold),var(--color-gold-bright))]"
-          style={{ width: `${Math.max(pct, 2)}%` }}
-        />
+        <div className="animate-fill h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, 1)}%` }} />
       </div>
-      <div
-        className={cx(
-          "mt-1.5 flex justify-between gap-2 text-[12px] tnum",
-          onGlaze ? "text-white/75" : "text-ink-3",
-        )}
-      >
+      <div className="mt-2 flex justify-between gap-2 text-[13px] text-ink-3 tnum">
         <span>
           {toGo} {points(toGo)} do poziomu {xp.level + 1}
         </span>
-        {xp.today > 0 && (
-          <span className={cx("font-semibold", onGlaze ? "text-gold-bright" : "text-gold")}>
-            +{xp.today} dziś
-          </span>
-        )}
+        {xp.today > 0 && <span className="text-ink-2">+{xp.today} dziś</span>}
       </div>
     </div>
   );
@@ -163,8 +123,8 @@ export function XpBar({
 // ── tydzień ──────────────────────────────────────────────────────────────
 const WEEKDAYS = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"];
 
-/** Siedem ostatnich dni: koral z ptaszkiem — cel zrobiony; obwódka — była
- *  nauka, ale za mało; pusty — przerwa. Dziś ma podpis pogrubiony. */
+/** Siedem ostatnich dni: pełne kółko — cel zrobiony; kontur — była nauka,
+ *  ale za mało; kropka — przerwa. Dziś ma podpis w atramencie. */
 export function WeekStrip({ week }: { week: Motivation["week"] }) {
   return (
     <ol className="grid grid-cols-7 gap-1" aria-label="Ostatnie 7 dni">
@@ -173,27 +133,21 @@ export function WeekStrip({ week }: { week: Motivation["week"] }) {
         const weekday = WEEKDAYS[new Date(`${day.date}T12:00:00`).getDay()];
         const state = day.goal_met ? "cel zrobiony" : day.reviews > 0 ? `${day.reviews} kart` : "przerwa";
         return (
-          <li key={day.date} className="grid justify-items-center gap-1" aria-label={`${weekday}: ${state}`}>
-            <span
-              className={cx(
-                "grid h-9 w-9 place-items-center rounded-full text-[11px] font-bold",
-                day.goal_met
-                  ? "bg-warm text-white"
-                  : day.reviews > 0
-                    ? "border-2 border-warm/60 text-warm"
-                    : "border-2 border-dashed border-line-strong text-ink-3",
-                today && "ring-2 ring-accent ring-offset-2 ring-offset-surface",
-              )}
-            >
+          <li key={day.date} className="grid justify-items-center gap-2" aria-label={`${weekday}: ${state}`}>
+            <span className="grid h-8 w-8 place-items-center">
               {day.goal_met ? (
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m5.5 12.5 4 4 9-9.5" />
-                </svg>
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-ground">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 12.5 4 4 8-9" />
+                  </svg>
+                </span>
               ) : day.reviews > 0 ? (
-                <span className="tnum">{day.reviews}</span>
-              ) : null}
+                <span className="h-8 w-8 rounded-full border-[1.5px] border-ink" />
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
+              )}
             </span>
-            <span className={cx("text-[11px]", today ? "font-bold text-ink" : "text-ink-3")}>{weekday}</span>
+            <span className={cx("text-[12px]", today ? "font-semibold text-ink" : "text-ink-3")}>{weekday}</span>
           </li>
         );
       })}
@@ -212,16 +166,16 @@ export function NextGoal({ motivation }: { motivation: Motivation }) {
   const pct = Math.round(((current - below) / Math.max(goal.target - below, 1)) * 100);
 
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-gold-line bg-gold-soft px-4 py-3.5">
-      <BadgeMedal badge={{ id: goal.badge, tier: 0 }} size={46} className="border-gold/50 text-gold" />
+    <div className="flex items-center gap-4">
+      <BadgeMedal badge={{ id: goal.badge, tier: 0 }} size={44} />
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-gold">Następna odznaka</div>
-        <div className="text-[15.5px] font-semibold leading-tight">„{goal.title}”</div>
-        <div className="mt-0.5 text-[12.5px] text-ink-2">
-          jeszcze <b className="tnum">{goal.missing}</b> {missingUnit(goal.badge, goal.missing)}
+        <div className="text-[13px] text-ink-3">Następna odznaka</div>
+        <div className="text-[16px] font-medium leading-snug">„{goal.title}”</div>
+        <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-3">
+          <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, 1)}%` }} />
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gold/20">
-          <div className="h-full rounded-full bg-gold" style={{ width: `${Math.max(pct, 3)}%` }} />
+        <div className="mt-1.5 text-[13px] text-ink-3">
+          jeszcze <span className="text-ink-2 tnum">{goal.missing}</span> {missingUnit(goal.badge, goal.missing)}
         </div>
       </div>
     </div>

@@ -65,7 +65,7 @@ export function AppLayout() {
         <Outlet />
       </main>
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-[560px] grid-cols-5 border-t border-line bg-surface/92 px-2 pt-1.5 backdrop-blur-md"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-[560px] grid-cols-5 border-t border-line bg-ground/90 px-2 pt-1 backdrop-blur-md"
         aria-label="Nawigacja główna"
       >
         {TABS.map((tab) => {
@@ -76,31 +76,22 @@ export function AppLayout() {
               to={tab.to}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "grid min-w-0 justify-items-center gap-0.5 py-1 text-[11px] font-semibold",
-                active ? "text-accent" : "text-ink-3",
+                "grid min-w-0 justify-items-center gap-1 py-1.5 text-[11px]",
+                active ? "font-semibold text-ink" : "font-medium text-ink-3",
               )}
             >
-              {/* Aktywna zakładka dostaje pigułkę pod ikoną — sam kolor ikony
-                  był za słabym sygnałem w słońcu. */}
-              <span
-                className={cx(
-                  "grid h-8 w-14 place-items-center rounded-full transition-colors",
-                  active && "bg-accent-soft",
-                )}
+              <svg
+                viewBox="0 0 24 24"
+                className="h-[22px] w-[22px]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={active ? 1.9 : 1.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-[21px] w-[21px]"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={active ? 2 : 1.7}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  {tab.icon}
-                </svg>
-              </span>
+                {tab.icon}
+              </svg>
               {tab.label}
             </NavLink>
           );

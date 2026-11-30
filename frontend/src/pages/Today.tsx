@@ -4,15 +4,8 @@ import { Link } from "react-router-dom";
 
 import { ApiError, api } from "@/api/client";
 import type { CatchUp, QueueSummary, StudySession } from "@/api/types";
-import {
-  FlameIcon,
-  LevelMedal,
-  NextGoal,
-  WeekStrip,
-  XpBar,
-  useMotivation,
-} from "@/components/motivation";
-import { Button, Card, ErrorNote, Spinner, cx, plural } from "@/components/ui";
+import { FlameIcon, NextGoal, WeekStrip, XpBar, useMotivation } from "@/components/motivation";
+import { Button, Card, ErrorNote, Label, Spinner, cx, plural } from "@/components/ui";
 import { useAuth } from "@/store/auth";
 import { useSession } from "@/store/session";
 
@@ -85,265 +78,192 @@ export function TodayPage() {
       : null;
 
   const left = Math.max(data.goal - data.done_today, 0);
+  const goalPct = data.goal > 0 ? Math.min(data.done_today / data.goal, 1) : 0;
 
   return (
-    <div>
-      <Hero name={user?.display_name ?? ""} />
-
-      <div className="relative -mt-7 grid gap-3 px-4">
-        {unsent > 0 && (
-          <div className="rounded-xl border border-warm/40 bg-warm-soft px-3 py-2 text-[12.5px] text-ink-2">
-            {unsent} {unsent === 1 ? "odpowiedź czeka" : "odpowiedzi czeka"} na wysłanie — dolecą same,
-            gdy wróci połączenie.
-          </div>
-        )}
-
-        {/* Cel dnia: pierścień, co zostało i jeden przycisk. To jest powód,
-            dla którego otwiera się aplikację — stoi najwyżej i najmocniej. */}
-        <section className="rounded-3xl border border-line bg-surface p-4 shadow-card" aria-label="Cel dnia">
-          <div className="flex items-center gap-4">
-            <GoalRing value={data.done_today} max={data.goal} />
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-3">Cel dnia</div>
-              <div className="mt-0.5 text-[17px] font-bold leading-snug">
-                {data.goal_met ? "Zrobione na dziś" : `Jeszcze ${left} ${plural(left, "karta", "karty", "kart")}`}
-              </div>
-              <div className="mt-1 text-[13px] text-ink-2">
-                {data.goal_met
-                  ? "Seria przedłużona. Każda kolejna karta to dalej punkty."
-                  : `Za domknięcie celu +50 punktów i dzień serii.`}
-              </div>
-              {data.streak > 0 && (
-                <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-warm-soft px-2.5 py-1 text-[12px] font-bold text-warm">
-                  <FlameIcon className="h-3.5 w-3.5" />
-                  {data.streak} {plural(data.streak, "dzień", "dni", "dni")} z rzędu
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Stat value={data.due} label="do powtórki" tone="text-accent" />
-            <Stat value={data.new_available} label="nowych słów w bazie" />
-          </div>
-
-          {startError && (
-            <div className="mt-3">
-              <ErrorNote>{startError}</ErrorNote>
-            </div>
-          )}
-
-          <div className="mt-3">
-            {nothingToDo ? (
-              <div className="rounded-2xl bg-good-soft px-4 py-3 text-center">
-                <div className="text-[15px] font-semibold text-good">Kolejka na teraz pusta ✓</div>
-                <p className="mt-0.5 text-[13px] text-ink-2">
-                  {data.next_due_at
-                    ? `Następne powtórki ${new Date(data.next_due_at).toLocaleString("pl-PL", {
-                        weekday: "long",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}.`
-                    : "Dodaj nowe słowa albo wróć jutro."}
-                </p>
-              </div>
-            ) : (
-              <Button onClick={() => start.mutate()} disabled={start.isPending}>
-                {start.isPending ? "Przygotowuję…" : resumable ? "Wróć do sesji" : "Ucz się"}
-                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </Button>
-            )}
-            {resumable && (
-              <p className="mt-2 text-center text-xs text-ink-3">
-                Przerwana sesja: zostało {resumable.tasks.length} z {resumable.planned_count} kart.
-              </p>
-            )}
-          </div>
-        </section>
-
-        {data.catch_up && <CatchUpCard plan={data.catch_up} />}
-
-        <WeekCard />
-
-        <div className="mt-1 grid grid-cols-3 gap-2">
-          <Shortcut to="/talie" label="Talie" hint="wybierz temat">
-            <rect x="3" y="6" width="13" height="14" rx="2" />
-            <path d="M8 3h11a2 2 0 0 1 2 2v11" />
-          </Shortcut>
-          <Shortcut to="/quizy" label="Quiz" hint="sprawdź się">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7v.4" />
-            <circle cx="12" cy="17.4" r="0.6" fill="currentColor" />
-          </Shortcut>
-          <Shortcut to="/slownik" label="Słownik" hint="szukaj, dodawaj">
-            <path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" />
-            <path d="M8 7h7M8 11h7" />
-          </Shortcut>
+    <div className="safe-top-lg px-5">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-[13px] text-ink-3 first-letter:uppercase">{today()}</div>
+          <h1 className="display mt-1 text-[40px]">{greeting(user?.display_name ?? "")}</h1>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Panel z kafelkiem: powitanie, poziom i punkty. Jedyne miejsce w aplikacji
- * na kobaltowym tle — tu stoi to, co rośnie z każdą sesją.
- */
-function Hero({ name }: { name: string }) {
-  const motivation = useMotivation();
-  const xp = motivation.data?.xp;
-  return (
-    <header className="azulejo safe-top-lg rounded-b-[28px] px-5 pb-12">
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="pt text-[26px] font-medium leading-tight">{greeting(name)}</h1>
         <Link
           to="/ustawienia"
           aria-label="Ustawienia"
-          className="grid h-9 w-9 flex-none place-items-center rounded-full bg-white/12 text-white/90"
+          className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full text-ink-2 hover:bg-surface-2"
         >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
           </svg>
         </Link>
-      </div>
+      </header>
 
-      {xp ? (
-        <Link to="/postep" className="mt-4 block" aria-label={`Poziom ${xp.level}, ${xp.title}. Zobacz odznaki`}>
-          <div className="flex items-center gap-3">
-            <LevelMedal level={xp.level} />
-            <div className="min-w-0 flex-1">
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/70">
-                Poziom {xp.level}
-              </div>
-              <div className="pt text-[21px] leading-tight">{xp.title}</div>
-              <div className="text-[12.5px] text-white/70">{xp.subtitle}</div>
-            </div>
-            <div className="text-right">
-              <div className="text-[20px] font-extrabold leading-none tnum">{xp.total}</div>
-              <div className="text-[11px] text-white/70">XP</div>
-            </div>
-          </div>
-          <div className="mt-3.5">
-            <XpBar xp={xp} onGlaze />
-          </div>
-        </Link>
-      ) : (
-        // Miejsce trzymane na poziom, żeby karta celu nie skakała po wczytaniu.
-        <div className="mt-4 h-[92px]" aria-hidden="true" />
+      {unsent > 0 && (
+        <p className="mt-4 text-[13px] text-ink-2">
+          {unsent} {unsent === 1 ? "odpowiedź czeka" : "odpowiedzi czeka"} na wysłanie — dolecą same, gdy wróci
+          połączenie.
+        </p>
       )}
-    </header>
+
+      {/* Cel dnia: dwie duże liczby i jedna cienka linia. To jest powód,
+          dla którego otwiera się aplikację, więc stoi najwyżej. */}
+      <section className="mt-9" aria-label="Cel dnia">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <div className="text-[56px] font-light leading-none tracking-[-0.04em] tnum">
+              {data.done_today}
+              <span className="text-ink-3">/{data.goal}</span>
+            </div>
+            <div className="mt-2 text-[14px] text-ink-2">
+              {data.goal_met
+                ? "Cel dnia zrobiony"
+                : `kart dziś · jeszcze ${left} do celu`}
+            </div>
+          </div>
+          {data.streak > 0 && (
+            <div className="text-right">
+              <div className="flex items-center justify-end gap-1 text-[28px] font-light leading-none tracking-[-0.03em] tnum">
+                <FlameIcon className="h-[18px] w-[18px] text-warm" />
+                {data.streak}
+              </div>
+              <div className="mt-2 text-[14px] text-ink-2">
+                {plural(data.streak, "dzień", "dni", "dni")} z rzędu
+              </div>
+            </div>
+          )}
+        </div>
+        <div
+          className="mt-5 h-[3px] overflow-hidden rounded-full bg-surface-3"
+          role="progressbar"
+          aria-valuenow={Math.round(goalPct * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Postęp celu dnia"
+        >
+          <div
+            className={cx("h-full rounded-full transition-[width] duration-700", data.goal_met ? "bg-good" : "bg-ink")}
+            style={{ width: `${Math.max(goalPct * 100, 1)}%` }}
+          />
+        </div>
+      </section>
+
+      <section className="mt-8" aria-label="Kolejka">
+        <dl className="grid grid-cols-2 gap-4">
+          <div>
+            <dt className="text-[13px] text-ink-3">Do powtórki</dt>
+            <dd className="mt-0.5 text-[24px] font-normal tracking-[-0.02em] tnum">{data.due}</dd>
+          </div>
+          <div>
+            <dt className="text-[13px] text-ink-3">Nowe słowa w bazie</dt>
+            <dd className="mt-0.5 text-[24px] font-normal tracking-[-0.02em] tnum">{data.new_available}</dd>
+          </div>
+        </dl>
+
+        {startError && (
+          <div className="mt-4">
+            <ErrorNote>{startError}</ErrorNote>
+          </div>
+        )}
+
+        <div className="mt-6">
+          {nothingToDo ? (
+            <p className="text-[15px] text-ink-2">
+              Kolejka na teraz pusta.{" "}
+              {data.next_due_at
+                ? `Następne powtórki ${new Date(data.next_due_at).toLocaleString("pl-PL", {
+                    weekday: "long",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}.`
+                : "Dodaj nowe słowa albo wróć jutro."}
+            </p>
+          ) : (
+            <Button onClick={() => start.mutate()} disabled={start.isPending}>
+              {start.isPending ? "Przygotowuję…" : resumable ? "Wróć do sesji" : "Ucz się"}
+            </Button>
+          )}
+          {resumable && (
+            <p className="mt-2 text-center text-[13px] text-ink-3">
+              Przerwana sesja: zostało {resumable.tasks.length} z {resumable.planned_count} kart.
+            </p>
+          )}
+        </div>
+      </section>
+
+      {data.catch_up && (
+        <div className="mt-8">
+          <CatchUpCard plan={data.catch_up} />
+        </div>
+      )}
+
+      <Motivation />
+
+      <nav className="mt-10 border-t border-line" aria-label="Skróty">
+        <Shortcut to="/talie" label="Talie" hint="ucz się jednego tematu" />
+        <Shortcut to="/quizy" label="Quiz" hint="sprawdź się bez wpływu na powtórki" />
+        <Shortcut to="/slownik" label="Słownik" hint="szukaj, dodawaj, słuchaj" />
+      </nav>
+    </div>
   );
 }
 
-function WeekCard() {
+function today() {
+  return new Date().toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+}
+
+/**
+ * Tydzień, poziom i najbliższa odznaka — trzy spokojne wiersze zamiast
+ * kolorowych kafli. Wszystko z `/api/stats/motivation`.
+ */
+function Motivation() {
   const motivation = useMotivation();
   const data = motivation.data;
   if (!data) return null;
+  const { xp } = data;
   return (
     <>
-      <section className="rounded-3xl border border-line bg-surface p-4 shadow-card" aria-label="Ostatni tydzień">
-        <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 className="text-[15px] font-bold">Twój tydzień</h2>
-          <span className="text-[12px] text-ink-3 tnum">
-            rekord serii: {data.best_streak} {plural(data.best_streak, "dzień", "dni", "dni")}
+      <section className="mt-10" aria-label="Ostatni tydzień">
+        <div className="mb-4 flex items-baseline justify-between gap-2">
+          <Label>Tydzień</Label>
+          <span className="text-[13px] text-ink-3 tnum">
+            rekord serii {data.best_streak} {plural(data.best_streak, "dzień", "dni", "dni")}
           </span>
         </div>
         <WeekStrip week={data.week} />
       </section>
-      <Link to="/postep" className="block" aria-label="Zobacz wszystkie odznaki">
+
+      <Link to="/postep" className="mt-10 block" aria-label={`Poziom ${xp.level}, ${xp.title}. Zobacz odznaki`}>
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <Label>Poziom {xp.level}</Label>
+          <span className="text-[13px] text-ink-3 tnum">{xp.total} XP</span>
+        </div>
+        <div className="display text-[30px]">{xp.title}</div>
+        <div className="mt-3">
+          <XpBar xp={xp} />
+        </div>
+      </Link>
+
+      <Link to="/postep" className="mt-8 block" aria-label="Zobacz wszystkie odznaki">
         <NextGoal motivation={data} />
       </Link>
     </>
   );
 }
 
-function Stat({ value, label, tone }: { value: number; label: string; tone?: string }) {
+function Shortcut({ to, label, hint }: { to: string; label: string; hint: string }) {
   return (
-    <div className="rounded-2xl bg-surface-2 px-3.5 py-2.5">
-      <div className={cx("text-[22px] font-bold leading-tight tnum", tone)}>{value}</div>
-      <div className="text-[12px] text-ink-2">{label}</div>
-    </div>
-  );
-}
-
-function GoalRing({ value, max }: { value: number; max: number }) {
-  const radius = 40;
-  const circumference = 2 * Math.PI * radius;
-  const ratio = max > 0 ? Math.min(value / max, 1) : 0;
-  const done = value >= max;
-  return (
-    <div className="relative h-[104px] w-[104px] flex-none">
-      <svg width="104" height="104" viewBox="0 0 104 104" className="-rotate-90" aria-hidden="true">
-        <circle cx="52" cy="52" r={radius} fill="none" stroke="var(--color-surface-3)" strokeWidth="9" />
-        <circle
-          cx="52"
-          cy="52"
-          r={radius}
-          fill="none"
-          stroke={done ? "var(--color-good)" : "var(--color-accent)"}
-          strokeWidth="11"
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - ratio)}
-          className="transition-[stroke-dashoffset] duration-700"
-        />
+    <Link to={to} className="flex items-center gap-3 border-b border-line py-4 hover:opacity-80">
+      <span className="min-w-0 flex-1">
+        <span className="block text-[16px] font-medium">{label}</span>
+        <span className="block text-[13px] text-ink-3">{hint}</span>
+      </span>
+      <svg viewBox="0 0 24 24" className="h-4 w-4 flex-none text-ink-3" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" />
       </svg>
-      <div className="absolute inset-0 grid place-content-center text-center" aria-label={`${value} z ${max} kart`}>
-        <div className="text-[26px] font-extrabold leading-none tracking-[-0.02em] tnum">{value}</div>
-        <div className="text-[11.5px] font-semibold text-ink-3 tnum">z {max}</div>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Wiersz skrótu z ikoną i podpisem.
- *
- * Wcześniej trzy skróty wyglądały jak trzy puste prostokąty z drobną strzałką
- * — na telefonie nie do rozróżnienia jednym spojrzeniem. Ikona daje im
- * tożsamość, a druga linijka mówi, po co się tam wchodzi.
- */
-function Shortcut({
-  to,
-  label,
-  hint,
-  children,
-}: {
-  to: string;
-  label: string;
-  hint: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      to={to}
-      className="grid justify-items-start gap-2 rounded-2xl border border-line bg-surface px-3 py-3 shadow-card transition active:scale-[0.98] hover:border-accent-line"
-    >
-      <span className="grid h-9 w-9 place-content-center rounded-xl bg-accent-soft text-accent">
-        <svg
-          viewBox="0 0 24 24"
-          className="h-[18px] w-[18px]"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          {children}
-        </svg>
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[14px] font-bold leading-tight">{label}</span>
-        <span className="block text-[11.5px] text-ink-3">{hint}</span>
-      </span>
     </Link>
   );
 }
-
 
 /**
  * Nadrabianie po przerwie — kafelek, który zmienia się w miarę nadrabiania.
@@ -360,8 +280,8 @@ function Shortcut({
 function CatchUpCard({ plan }: { plan: CatchUp }) {
   if (plan.finished) {
     return (
-      <Card className="border-good-line bg-good-soft">
-        <div className="text-[14px] font-semibold text-good">Nadrobione ✓</div>
+      <Card>
+        <div className="text-[15px] font-medium text-good">Nadrobione ✓</div>
         <p className="mt-1 text-[13px] text-ink-2">
           Z <b>{plan.started_from}</b>{" "}
           {plural(plan.started_from, "zaległej powtórki", "zaległych powtórek", "zaległych powtórek")}{" "}
@@ -374,9 +294,9 @@ function CatchUpCard({ plan }: { plan: CatchUp }) {
   const pace = Math.min(Math.round((plan.done / Math.max(plan.started_from, 1)) * 100), 100);
 
   return (
-    <Card className="border-warm/40 bg-warm-soft">
+    <Card className="bg-surface">
       <div className="flex items-baseline justify-between gap-2">
-        <div className="text-[14px] font-semibold text-warm">
+        <div className="text-[15px] font-medium">
           {plan.last_day ? "Ostatnia porcja" : "Nadrabianie po przerwie"}
         </div>
         {!plan.last_day && (
@@ -409,7 +329,7 @@ function CatchUpCard({ plan }: { plan: CatchUp }) {
 
       {plan.done > 0 && !plan.last_day && (
         <div
-          className="mt-2.5 h-[6px] overflow-hidden rounded-full bg-warm/25"
+          className="mt-3 h-[3px] overflow-hidden rounded-full bg-surface-3"
           role="progressbar"
           aria-valuenow={pace}
           aria-valuemin={0}
@@ -417,7 +337,7 @@ function CatchUpCard({ plan }: { plan: CatchUp }) {
           aria-label="Postęp nadrabiania"
         >
           <div
-            className="h-full rounded-full bg-warm transition-[width] duration-500"
+            className="h-full rounded-full bg-ink transition-[width] duration-500"
             style={{ width: `${Math.max(pace, 3)}%` }}
           />
         </div>

@@ -49,11 +49,11 @@ export function SettingsPage() {
   const settings = query.data;
 
   return (
-    <div className="px-4 pt-4">
+    <div className="safe-top-lg px-5">
       <Link to="/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Dziś
       </Link>
-      <h1 className="pt mb-4 text-[28px] font-medium">Ustawienia</h1>
+      <h1 className="display mb-6 text-[40px]">Ustawienia</h1>
 
       <Label className="mb-2">Nauka</Label>
       <Card className="grid gap-0 py-1">

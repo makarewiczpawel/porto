@@ -83,11 +83,14 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
 
 ### Wygląd
 
-Azulejo: kobalt glazury na porcelanie, z ochrą na nagrody i koralem na serię.
-Panel z wzorem kafla stoi tylko w jednym miejscu — tam, gdzie rośnie poziom.
-Interfejs w kroju Figtree, portugalski w Literacie (szeryfowy krój do czytania
-z ekranu, z wyraźnymi ã, ç, õ). Oba fonty są w paczce aplikacji, nie z sieci,
-więc działają bez zasięgu. Jasny i ciemny motyw mają te same role kolorów.
+Minimalizm: papier i atrament. Jasne tło, prawie czarny tekst, a akcentem jest
+ten sam atrament — przycisk główny, aktywna zakładka, paski postępu. Kolor
+pojawia się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
+odpowiedzi, pomarańczowy płomień przy serii. Bez cieni i bez kolorowych kafli —
+grupy oddziela powietrze i włosowa linia, a hierarchię niesie typografia:
+Instrument Serif (duże słowa, nagłówki, portugalski) i Geist (interfejs,
+liczby). Oba fonty są w paczce aplikacji, więc działają bez zasięgu. Jasny
+i ciemny motyw mają te same role.
 
 ### Kolejność kart w sesji
 
