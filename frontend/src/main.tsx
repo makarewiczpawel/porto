@@ -1,4 +1,4 @@
-import { StrictMode, Suspense, lazy, useEffect } from "react";
+import { Component, StrictMode, Suspense, lazy, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
@@ -89,6 +89,90 @@ function healMissingStyles() {
 if (document.readyState === "complete") healMissingStyles();
 else window.addEventListener("load", healMissingStyles, { once: true });
 
+/**
+ * Zakładka z poprzedniej wersji po wdrożeniu nowej.
+ *
+ * Kod każdej zakładki doczytuje się dopiero przy pierwszym wejściu. Aplikacja
+ * otwarta przed wdrożeniem prosi o plik ze starym skrótem w nazwie, a serwer
+ * ma już tylko nowe — import pada i bez tej obsługi cały ekran gasł do
+ * czarnego, aż do ubicia aplikacji. Jedno przeładowanie wczytuje nową wersję,
+ * w której pliki się zgadzają. Znacznik czasu w sessionStorage pilnuje, żeby
+ * przy naprawdę brakującym pliku nie kręcić się w kółko — wtedy przejmuje
+ * `CrashScreen` z przyciskiem.
+ */
+const RELOAD_KEY = "porto-stale-reload";
+
+function reloadOnce(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    if (Date.now() - last < 15_000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+  } catch {
+    return false;
+  }
+  window.location.reload();
+  return true;
+}
+
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
+
+/** Twarde odświeżenie: bez plików aplikacji w pamięci i bez service workera. */
+async function hardReload() {
+  try {
+    if (typeof caches !== "undefined") {
+      const names = await caches.keys();
+      await Promise.all(names.filter((name) => !name.startsWith("porto-audio")).map((name) => caches.delete(name)));
+    }
+    const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+  } finally {
+    window.location.reload();
+  }
+}
+
+/**
+ * Zamiast pustego ekranu: co się stało i jeden przycisk, który to naprawia.
+ * Postęp nauki jest na serwerze i w kolejce na urządzeniu — odświeżenie
+ * niczego nie kasuje.
+ */
+class CrashScreen extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    const message = error instanceof Error ? error.message : String(error);
+    // Nieudany import zakładki — spróbuj raz po cichu, zanim pokażesz ekran.
+    if (/dynamically imported module|Importing a module script failed|error loading dynamically/i.test(message)) {
+      reloadOnce();
+    }
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="safe-top-lg grid min-h-dvh content-center gap-4 bg-ground px-6 text-ink">
+        <h1 className="display text-[36px]">Coś się nie wczytało</h1>
+        <p className="text-[15px] text-ink-2">
+          Najpewniej aplikacja dostała właśnie nową wersję. Odśwież ją — postęp nauki jest zapisany
+          i nic nie zginie.
+        </p>
+        <button
+          type="button"
+          onClick={() => void hardReload()}
+          className="mt-2 w-full rounded-full bg-accent px-5 py-[15px] text-[16px] font-medium text-accent-ink"
+        >
+          Odśwież aplikację
+        </button>
+      </div>
+    );
+  }
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 15_000 },
@@ -130,28 +214,30 @@ function Shell() {
   if (!user) return <LoginPage />;
 
   return (
-    <Suspense fallback={<Spinner />}>
-      <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<TodayPage />} />
-        <Route path="/slownik" element={<DictionaryPage />} />
-        <Route path="/slownik/dodaj" element={<AddItemPage />} />
-        <Route path="/slownik/:itemId" element={<ItemDetailPage />} />
-        <Route path="/talie" element={<DecksPage />} />
-        <Route path="/talie/:deckId" element={<DeckDetailPage />} />
-        <Route path="/quizy" element={<QuizzesPage />} />
-        <Route path="/postep" element={<ProgressPage />} />
-        <Route path="/ustawienia" element={<SettingsPage />} />
-      </Route>
-      <Route element={<FullScreenLayout />}>
-        <Route path="/nauka" element={<StudyPage />} />
-        <Route path="/podsumowanie" element={<SummaryPage />} />
-        <Route path="/quizy/:attemptId" element={<QuizAttemptPage />} />
-        <Route path="/quizy/:attemptId/wynik" element={<QuizResultPage />} />
-      </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+    <CrashScreen>
+      <Suspense fallback={<Spinner />}>
+        <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<TodayPage />} />
+          <Route path="/slownik" element={<DictionaryPage />} />
+          <Route path="/slownik/dodaj" element={<AddItemPage />} />
+          <Route path="/slownik/:itemId" element={<ItemDetailPage />} />
+          <Route path="/talie" element={<DecksPage />} />
+          <Route path="/talie/:deckId" element={<DeckDetailPage />} />
+          <Route path="/quizy" element={<QuizzesPage />} />
+          <Route path="/postep" element={<ProgressPage />} />
+          <Route path="/ustawienia" element={<SettingsPage />} />
+        </Route>
+        <Route element={<FullScreenLayout />}>
+          <Route path="/nauka" element={<StudyPage />} />
+          <Route path="/podsumowanie" element={<SummaryPage />} />
+          <Route path="/quizy/:attemptId" element={<QuizAttemptPage />} />
+          <Route path="/quizy/:attemptId/wynik" element={<QuizResultPage />} />
+        </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </CrashScreen>
   );
 }
 
