@@ -41,7 +41,7 @@ export function WordBank({
   return (
     <>
       <div className="flex flex-1 flex-col justify-center">
-        <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">Ułóż zdanie</div>
+        <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">Ułóż zdanie</div>
         <p className="mt-2 text-lg font-semibold">{task.question}</p>
       </div>
 

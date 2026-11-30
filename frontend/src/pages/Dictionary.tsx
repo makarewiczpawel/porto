@@ -112,7 +112,7 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       className={cx(
-        "flex-none rounded-full border px-3 py-1.5 text-[12.5px] font-semibold",
+        "flex-none rounded-full border px-3 py-1.5 text-[13.5px] font-semibold",
         active ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-ink-2",
       )}
     >
@@ -135,7 +135,7 @@ export function ItemRow({ item, showLevel = true }: { item: Item; showLevel?: bo
       <Link to={`/slownik/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3.5">
         <div className="min-w-0">
           <div className="pt truncate text-[17px] leading-tight">{item.display_pt}</div>
-          <div className="truncate text-[12.5px] text-ink-2">{item.pl}</div>
+          <div className="truncate text-[13.5px] text-ink-2">{item.pl}</div>
         </div>
         {showLevel && (
           <div className="ml-auto flex-none">
@@ -194,7 +194,7 @@ export function ItemDetailPage() {
           <Pill tone="accent">{item.cefr_level}</Pill>
           {item.plural && <Pill>lm. {item.plural}</Pill>}
         </div>
-        {item.ipa && <div className="mt-2 text-[11.5px] text-ink-3">{item.ipa}</div>}
+        {item.ipa && <div className="mt-2 text-[12.5px] text-ink-3">{item.ipa}</div>}
         <div className="mt-3 flex justify-center">
           <SpeakButton text={item.display_pt} url={item.audio_url} size="lg" />
         </div>
@@ -210,7 +210,7 @@ export function ItemDetailPage() {
                 text={item.reply_pt}
                 className="pt text-[16px] leading-relaxed"
               />
-              <div className="mt-0.5 text-[12.5px] text-ink-2">{item.reply_pl}</div>
+              <div className="mt-0.5 text-[13.5px] text-ink-2">{item.reply_pl}</div>
             </div>
             <SpeakButton text={item.reply_pt} url={item.reply_audio_url} size="sm" />
           </div>
@@ -236,7 +236,7 @@ export function ItemDetailPage() {
                     text={example.pt}
                     className="pt text-[16px] leading-relaxed"
                   />
-                  <div className="mt-0.5 text-[12.5px] text-ink-2">{example.pl}</div>
+                  <div className="mt-0.5 text-[13.5px] text-ink-2">{example.pl}</div>
                 </div>
                 <SpeakButton text={example.pt} url={example.audio_url} size="sm" />
               </div>
@@ -359,7 +359,7 @@ function MoreExamples({ item, onSaved }: { item: ItemDetail; onSaved: () => void
       {(found ?? []).map((example) => (
         <Card key={example.pt} className="border-dashed">
           <div className="pt text-[16px]">{example.pt}</div>
-          <div className="mt-0.5 text-[12.5px] text-ink-2">{example.pl}</div>
+          <div className="mt-0.5 text-[13.5px] text-ink-2">{example.pl}</div>
           <div className="mt-2 flex gap-2">
             <Button size="sm" onClick={() => void keep(example)}>
               Dodaj
@@ -374,7 +374,7 @@ function MoreExamples({ item, onSaved }: { item: ItemDetail; onSaved: () => void
           </div>
         </Card>
       ))}
-      {note && <p className="text-[12px] text-bad">{note}</p>}
+      {note && <p className="text-[13px] text-bad">{note}</p>}
       <Button variant="ghost" size="sm" onClick={() => void ask()} disabled={state === "loading"}>
         {state === "loading"
           ? "Układam zdania…"

@@ -10,8 +10,9 @@
    odpowiedzi, pomarańcz płomienia przy serii.
 
    Bez cieni i bez wypełnionych kafli — grupy oddziela powietrze
-   i włosowa linia. Hierarchię niesie typografia: Instrument Serif
-   (duże słowa i nagłówki, portugalski) i Geist (interfejs, liczby).
+   i włosowa linia. Hierarchię niesie typografia: Instrument Serif tylko
+   w dużych nagłówkach, Geist we wszystkim, co się czyta — także
+   w portugalskich słówkach, tylko grubszy.
    Oba fonty są w paczce, więc działają bez zasięgu.
    ───────────────────────────────────────────────────────────── */
 @theme {
@@ -20,8 +21,8 @@
   --color-surface-2: #f1f1ef;
   --color-surface-3: #e7e7e4;
   --color-ink: #17171a;
-  --color-ink-2: #55555c;
-  --color-ink-3: #8a8a91;
+  --color-ink-2: #44444a;
+  --color-ink-3: #6b6b72;
   --color-line: #e4e4e1;
   --color-line-strong: #cfcfcb;
 
@@ -68,7 +69,7 @@ body {
   background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
@@ -88,13 +89,14 @@ h3 {
    interfejsu wokół niego. Instrument Serif jest wąski, więc o krok
    większy niż tekst obok. */
 @layer components {
-  /* W warstwie komponentów, żeby rozmiar z klas (`text-[38px]`) wygrywał
-     z tym domyślnym powiększeniem — inaczej słowo na fiszce kurczyło się do
-     rozmiaru tekstu obok. */
+  /* Portugalski w tym samym czytelnym kroju co interfejs, tylko grubszy —
+     wyraźne ã, ç, õ w każdym rozmiarze. Wcześniej był tu wąski szeryf
+     (Instrument Serif), ładny w nagłówku, ale męczący przy czytaniu słówek.
+     Warstwa komponentów, żeby rozmiar i grubość z klas wygrywały. */
   .pt {
-    font-family: var(--font-pt);
-    font-weight: 400;
-    font-size: 1.08em;
+    font-family: var(--font-ui);
+    font-weight: 500;
+    letter-spacing: -0.01em;
   }
 }
 

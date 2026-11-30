@@ -300,7 +300,7 @@ function CatchUpCard({ plan }: { plan: CatchUp }) {
           {plan.last_day ? "Ostatnia porcja" : "Nadrabianie po przerwie"}
         </div>
         {!plan.last_day && (
-          <div className="text-[12px] font-semibold text-ink-3 tnum">
+          <div className="text-[13px] font-semibold text-ink-3 tnum">
             {plan.days_left} {plural(plan.days_left, "dzień", "dni", "dni")}
           </div>
         )}

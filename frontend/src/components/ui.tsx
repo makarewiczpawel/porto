@@ -40,7 +40,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
 
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("text-[12px] font-medium uppercase tracking-[0.08em] text-ink-3", className)}>
+    <div className={cx("text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3", className)}>
       {children}
     </div>
   );
@@ -61,7 +61,7 @@ export function Pill({
     warm: "bg-warm-soft text-warm border-warm/35",
   }[tone];
   return (
-    <span className={cx("inline-block rounded-full border px-2 py-0.5 text-[11px] font-semibold", tones)}>
+    <span className={cx("inline-block rounded-full border px-2 py-0.5 text-[12px] font-semibold", tones)}>
       {children}
     </span>
   );

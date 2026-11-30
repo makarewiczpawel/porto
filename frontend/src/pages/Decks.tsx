@@ -149,7 +149,7 @@ export function DeckDetailPage() {
         <div className="mt-3">
           <DeckBar deck={deck} />
         </div>
-        <div className="mt-2 text-[11px] text-ink-3 tnum">
+        <div className="mt-2 text-[12px] text-ink-3 tnum">
           {deck.learned} znanych · {deck.due} na dziś · {deck.untouched} jeszcze nieruszonych
         </div>
       </Card>

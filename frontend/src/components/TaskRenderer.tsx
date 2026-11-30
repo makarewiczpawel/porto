@@ -285,7 +285,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                 )}
               >
                 {rating.label}
-                <small className="text-[10px] font-normal text-ink-3">
+                <small className="text-[12px] font-normal text-ink-3">
                   {task.intervals?.[String(rating.value)] ?? ""}
                 </small>
               </button>
@@ -345,7 +345,7 @@ function MultipleChoice({
   return (
     <>
       <div className="flex flex-1 flex-col justify-center">
-        <div className="text-center text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+        <div className="text-center text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
           {questionIsPortuguese ? "Co to znaczy?" : "Jak to powiedzieć?"}
         </div>
         <div className="mt-3 flex items-center justify-center gap-3">
@@ -410,7 +410,7 @@ function Typing({ task, locked, accentStrict, localGrading, onAnswer }: Props) {
       resetKey={task.index}
       prompt={
         <>
-          <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
             Napisz po portugalsku
           </div>
           {/* Pytanie jest bohaterem tego ekranu — przy poprzednim rozmiarze
@@ -449,7 +449,7 @@ function Cloze({ task, locked, accentStrict, localGrading, onAnswer }: Props) {
       placeholder="brakujące słowo"
       prompt={
         <>
-          <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
             Uzupełnij lukę
           </div>
           <p className="pt mt-4 text-center text-[23px] leading-relaxed">
@@ -635,7 +635,7 @@ export function Feedback({
             .
           </>
         )}
-        {note && <div className="mt-1 text-[12.5px] text-ink-3">{note}</div>}
+        {note && <div className="mt-1 text-[13.5px] text-ink-3">{note}</div>}
       </div>
 
       {breakdown && countWords(breakdown.text) > 1 && (
@@ -643,7 +643,7 @@ export function Feedback({
         // widać, z czego jest złożony. Moment oceny jest na to najlepszy:
         // poprawna wersja i tak stoi już na ekranie, a nauka nie czeka.
         <div className="rounded-xl border border-line bg-surface px-3 py-2">
-          <div className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-3">
+          <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
             Stuknij w słowo
           </div>
           <TappableText
@@ -659,7 +659,7 @@ export function Feedback({
         // daje, jeśli „São dois e cinquenta" odbija się od ucha. Pokazujemy ją
         // dopiero przy ocenie, gdy poprawna wersja i tak jest już na ekranie.
         <div className="rounded-xl border border-line bg-surface px-3 py-2">
-          <div className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-3">
+          <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
             Usłyszysz w odpowiedzi
           </div>
           {breakdown ? (
@@ -671,7 +671,7 @@ export function Feedback({
           ) : (
             <div className="pt mt-0.5 text-[15px]">{reply.pt}</div>
           )}
-          <div className="text-[12px] text-ink-2">{reply.pl}</div>
+          <div className="text-[13px] text-ink-2">{reply.pl}</div>
         </div>
       )}
 
@@ -735,7 +735,7 @@ function WhyWrong({
       type="button"
       onClick={() => void ask()}
       disabled={state === "loading"}
-      className="justify-self-start rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 disabled:opacity-50"
+      className="justify-self-start rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[13.5px] font-semibold text-ink-2 disabled:opacity-50"
     >
       {state === "loading" ? "Pytam…" : "Dlaczego źle?"}
     </button>

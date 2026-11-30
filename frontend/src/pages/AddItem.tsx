@@ -131,7 +131,7 @@ function SingleItemForm() {
                 key={level}
                 type="button"
                 onClick={() => setForm({ ...form, cefr_level: level })}
-                className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold ${
+                className={`rounded-full border px-3 py-1.5 text-[13.5px] font-semibold ${
                   form.cefr_level === level
                     ? "border-accent bg-accent-soft text-accent"
                     : "border-line bg-surface text-ink-2"
@@ -238,7 +238,7 @@ function ImportForm() {
       <Card className="grid gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold">Lista słówek</span>
-          <span className="text-[11.5px] text-ink-3">
+          <span className="text-[12.5px] text-ink-3">
             Jedna pozycja w wierszu: portugalski, potem polski. Przecinki, średniki albo
             tabulatory — obojętne. Dalej możesz dopisać poziom (A1–C1) i notatkę, w dowolnej
             kolejności; typ rozpoznaje się sam.
@@ -259,7 +259,7 @@ function ImportForm() {
         {/* Wgranie pliku to ta sama droga co wklejenie — plik trafia do tego
             samego pola, więc widać, co się zaraz zaimportuje, i da się to
             jeszcze poprawić przed zatwierdzeniem. */}
-        <label className="flex items-center gap-2 text-[12.5px] text-ink-2">
+        <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
           <span className="cursor-pointer rounded-xl border border-line-strong bg-surface-2 px-3 py-2 font-semibold">
             Wgraj plik
             <input
@@ -286,7 +286,7 @@ function ImportForm() {
             placeholder="np. Wakacje"
             className="rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-[14px]"
           />
-          <span className="text-[11.5px] text-ink-3">
+          <span className="text-[12.5px] text-ink-3">
             Puste — pozycje trafią do talii „Moje słówka".
           </span>
         </label>
@@ -315,19 +315,19 @@ function ImportForm() {
                 <span className="pt">{row.pt}</span>
                 <span className="text-ink-3">→</span>
                 <span className="text-ink-2">{row.pl}</span>
-                <span className="ml-auto text-[11px] text-ink-3">{row.cefr_level}</span>
+                <span className="ml-auto text-[12px] text-ink-3">{row.cefr_level}</span>
               </div>
             ))}
           </div>
           {preview.errors.length > 0 && (
             <div className="mt-1 grid gap-1 rounded-xl border border-bad-line bg-bad-soft px-3 py-2">
               {preview.errors.slice(0, 5).map((problem) => (
-                <div key={problem.line} className="text-[12px] text-bad">
+                <div key={problem.line} className="text-[13px] text-bad">
                   wiersz {problem.line}: {problem.reason}
                 </div>
               ))}
               {preview.errors.length > 5 && (
-                <div className="text-[12px] text-bad">…i {preview.errors.length - 5} więcej</div>
+                <div className="text-[13px] text-bad">…i {preview.errors.length - 5} więcej</div>
               )}
             </div>
           )}
@@ -363,7 +363,7 @@ function Field({
   return (
     <label className="grid gap-1.5">
       <span className="text-[13px] font-semibold">{label}</span>
-      {hint && <span className="text-[11.5px] text-ink-3">{hint}</span>}
+      {hint && <span className="text-[12.5px] text-ink-3">{hint}</span>}
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}
