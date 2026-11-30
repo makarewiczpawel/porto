@@ -208,7 +208,7 @@ function ActivityHeatmap() {
     <Card className="mt-3">
       <div className="mb-3 flex items-baseline justify-between">
         <Label>Aktywność</Label>
-        <span className="text-[11.5px] text-ink-3">
+        <span className="text-[12.5px] text-ink-3">
           {query.data.active_days} {plural(query.data.active_days, "dzień", "dni", "dni")} nauki
         </span>
       </div>
@@ -235,7 +235,7 @@ function ActivityHeatmap() {
           </div>
         ))}
       </div>
-      <div aria-hidden="true" className="mt-2 flex items-center gap-1.5 text-[10.5px] text-ink-3">
+      <div aria-hidden="true" className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-3">
         mniej
         <span className="h-[9px] w-[9px] rounded-[2px] bg-surface-3" />
         <span className="h-[9px] w-[9px] rounded-[2px] bg-accent/30" />
@@ -277,7 +277,7 @@ function ReviewForecast() {
     <Card className="mt-3">
       <div className="mb-3 flex items-baseline justify-between">
         <Label>Powtórki na najbliższe dni</Label>
-        <span className="text-[11.5px] text-ink-3 tnum">{query.data.total} łącznie</span>
+        <span className="text-[12.5px] text-ink-3 tnum">{query.data.total} łącznie</span>
       </div>
       {/* Wysokość słupka w pikselach, nie w procentach: procent potrzebuje
           rodzica o znanej wysokości, a w kolumnie elastycznej takiego nie ma —
@@ -327,7 +327,7 @@ function HardestWords() {
           >
             <div className="min-w-0 flex-1">
               <div className="pt truncate text-[16px] leading-tight">{item.pt}</div>
-              <div className="truncate text-[12.5px] text-ink-2">{item.pl}</div>
+              <div className="truncate text-[13.5px] text-ink-2">{item.pl}</div>
             </div>
             <div className="flex-none text-right">
               <div
@@ -337,14 +337,14 @@ function HardestWords() {
               >
                 {item.accuracy}%
               </div>
-              <div className="text-[10.5px] text-ink-3 tnum">
+              <div className="text-[12px] text-ink-3 tnum">
                 {item.misses} z {item.attempts}
               </div>
             </div>
           </Link>
         ))}
       </div>
-      <p className="mt-2 text-[11.5px] text-ink-3">
+      <p className="mt-2 text-[12.5px] text-ink-3">
         Wejdź w pozycję, żeby ją zawiesić albo zacząć jej naukę od zera.
       </p>
     </div>

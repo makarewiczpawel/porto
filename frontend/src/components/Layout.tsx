@@ -57,7 +57,7 @@ export function AppLayout() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col bg-ground">
       {!online && (
-        <div role="status" className="safe-top bg-warm-soft px-4 pb-2 text-center text-[12px] text-ink-2">
+        <div role="status" className="safe-top bg-warm-soft px-4 pb-2 text-center text-[13px] text-ink-2">
           Brak połączenia — postęp zapisuje się na urządzeniu i doleci później.
         </div>
       )}
@@ -76,7 +76,7 @@ export function AppLayout() {
               to={tab.to}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "grid min-w-0 justify-items-center gap-1 py-1.5 text-[11px]",
+                "grid min-w-0 justify-items-center gap-1 py-1.5 text-[12px]",
                 active ? "font-semibold text-ink" : "font-medium text-ink-3",
               )}
             >

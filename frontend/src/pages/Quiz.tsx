@@ -84,7 +84,7 @@ export function QuizzesPage() {
               z nim — czy słowo przychodzi do głowy od razu. Domyślnie wyłączony,
               bo presja czasu przy nauce od zera bardziej przeszkadza niż uczy. */}
           <div className="mb-3 flex items-center gap-2">
-            <span className="text-[12.5px] text-ink-2">Na czas:</span>
+            <span className="text-[13.5px] text-ink-2">Na czas:</span>
             {[
               [null, "bez limitu"],
               [60, "1 min"],
@@ -96,7 +96,7 @@ export function QuizzesPage() {
                 onClick={() => setLimit(value as number | null)}
                 aria-pressed={limit === value}
                 className={cx(
-                  "rounded-full border px-2.5 py-1 text-[11.5px] font-semibold",
+                  "rounded-full border px-2.5 py-1 text-[12.5px] font-semibold",
                   limit === value
                     ? "border-accent bg-accent text-accent-ink"
                     : "border-line bg-surface text-ink-2",
@@ -143,7 +143,7 @@ export function QuizzesPage() {
                 >
                   <div className="min-w-0">
                     <div className="truncate text-[14.5px] font-semibold">{quiz.name}</div>
-                    <div className="text-[12.5px] text-ink-2">
+                    <div className="text-[13.5px] text-ink-2">
                       {quiz.config.count ?? 10} pytań
                       {quiz.config.cefr_level ? ` · ${quiz.config.cefr_level}` : ""}
                     </div>
@@ -301,7 +301,7 @@ export function QuizAttemptPage() {
       </div>
 
       <div className="flex flex-1 flex-col px-4 pb-4">
-        <span className="mb-3 self-start rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink-3">
+        <span className="mb-3 self-start rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
           {attempt.name}
         </span>
         {/* No feedback between questions — a test tells you the score at the end. */}
@@ -366,11 +366,11 @@ export function QuizResultPage() {
         <div className="grid grid-cols-2 gap-2">
           <div className="rounded-2xl border border-line bg-surface-2 px-2 py-3 text-center">
             <div className="tnum text-xl font-bold text-good">{result.correct}</div>
-            <div className="text-[10.5px] text-ink-3">poprawnych</div>
+            <div className="text-[12px] text-ink-3">poprawnych</div>
           </div>
           <div className="rounded-2xl border border-line bg-surface-2 px-2 py-3 text-center">
             <div className="tnum text-xl font-bold text-bad">{result.total - result.correct}</div>
-            <div className="text-[10.5px] text-ink-3">błędów</div>
+            <div className="text-[12px] text-ink-3">błędów</div>
           </div>
         </div>
 
@@ -445,7 +445,7 @@ function ScoreChart({ entries }: { entries: QuizHistoryEntry[] }) {
           </div>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-ink-3">Ostatnie podejścia, od najstarszego.</p>
+      <p className="mt-1 text-[12px] text-ink-3">Ostatnie podejścia, od najstarszego.</p>
     </Card>
   );
 }
@@ -481,7 +481,7 @@ function PlacementSummary({ placement }: { placement: PlacementResult }) {
             className="flex-1 rounded-xl border border-line bg-surface px-2 py-2 text-center"
           >
             <div className="text-[13px] font-bold tnum">{score}%</div>
-            <div className="text-[10.5px] text-ink-3">{level}</div>
+            <div className="text-[12px] text-ink-3">{level}</div>
           </div>
         ))}
       </div>

@@ -147,7 +147,7 @@ export function WeekStrip({ week }: { week: Motivation["week"] }) {
                 <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
               )}
             </span>
-            <span className={cx("text-[12px]", today ? "font-semibold text-ink" : "text-ink-3")}>{weekday}</span>
+            <span className={cx("text-[13px]", today ? "font-semibold text-ink" : "text-ink-3")}>{weekday}</span>
           </li>
         );
       })}

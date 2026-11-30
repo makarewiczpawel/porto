@@ -67,7 +67,7 @@ export function Listening({
   return (
     <>
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">Co słyszysz?</div>
+        <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">Co słyszysz?</div>
 
         <button
           type="button"
@@ -85,12 +85,12 @@ export function Listening({
         <button
           type="button"
           onClick={() => replay(true)}
-          className="rounded-full border border-line px-3 py-1.5 text-[12.5px] font-semibold text-ink-2 hover:text-ink"
+          className="rounded-full border border-line px-3 py-1.5 text-[13.5px] font-semibold text-ink-2 hover:text-ink"
         >
           Wolniej
         </button>
 
-        {plays > 0 && <div className="text-[11.5px] text-ink-3">Odsłuchane {plays + 1}×</div>}
+        {plays > 0 && <div className="text-[12.5px] text-ink-3">Odsłuchane {plays + 1}×</div>}
       </div>
 
       <div className="grid grid-cols-2 gap-2.5">

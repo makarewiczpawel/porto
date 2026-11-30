@@ -111,7 +111,7 @@ export function SummaryPage() {
                   <div className="pt text-[20px] leading-snug">{mistake.pt}</div>
                   <div className="mt-0.5 text-[13.5px] text-ink-2">{mistake.pl}</div>
                   {mistake.user_answer && (
-                    <div className="mt-1.5 text-[12px] text-ink-3">
+                    <div className="mt-1.5 text-[13px] text-ink-3">
                       twoja odpowiedź:{" "}
                       <span className="text-bad line-through decoration-bad/50">
                         {mistake.user_answer}

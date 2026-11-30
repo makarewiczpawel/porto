@@ -79,11 +79,11 @@ export function Translate({
       resetKey={task.index}
       prompt={
         <div className="grid gap-2">
-          <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
             Przetłumacz na portugalski
           </div>
           <div className="text-[22px] leading-snug">{task.question ?? task.pl}</div>
-          {checking && <div className="text-[12.5px] text-ink-3">Sprawdzam…</div>}
+          {checking && <div className="text-[13.5px] text-ink-3">Sprawdzam…</div>}
         </div>
       }
       placeholder="całe zdanie po portugalsku"

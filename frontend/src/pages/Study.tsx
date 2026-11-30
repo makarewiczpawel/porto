@@ -160,7 +160,7 @@ export function StudyPage() {
       <div className="flex flex-1 flex-col px-4 pb-4">
         {task && (
           <>
-            <span className="mb-3 self-start rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-accent">
+            <span className="mb-3 self-start rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-accent">
               {MODE_LABELS[task.mode] ??
                 (task.is_new
                   ? "Nowe słowo"

@@ -37,7 +37,7 @@ export function LoginPage() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-[460px] flex-col justify-center gap-7 px-5 py-10">
       <header>
-        <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">
           Português europeu
         </div>
         <h1 className="pt mt-2 text-6xl leading-none">Porto</h1>

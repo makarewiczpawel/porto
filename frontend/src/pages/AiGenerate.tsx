@@ -76,7 +76,7 @@ export function GenerateSet() {
       <Card className="grid gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold">O czym mają być słówka</span>
-          <span className="text-[11.5px] text-ink-3">
+          <span className="text-[12.5px] text-ink-3">
             Zwykłym zdaniem, po polsku. Im konkretniej, tym lepszy zestaw.
           </span>
           <input
@@ -93,7 +93,7 @@ export function GenerateSet() {
               key={example}
               type="button"
               onClick={() => setTopic(example)}
-              className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11.5px] text-ink-2"
+              className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12.5px] text-ink-2"
             >
               {example}
             </button>
@@ -135,7 +135,7 @@ export function GenerateSet() {
         {run.isPending ? "Układam zestaw…" : "Wygeneruj propozycje"}
       </Button>
 
-      <p className="text-center text-[11.5px] text-ink-3">
+      <p className="text-center text-[12.5px] text-ink-3">
         {run.isPending
           ? "To trwa kilkanaście sekund — model sprawdza każdą pozycję pod kątem wariantu europejskiego."
           : "Nic nie trafi do słownika, dopóki tego nie zatwierdzisz."}
@@ -224,12 +224,12 @@ function Review({ generation, onBack }: { generation: AiGeneration; onBack: () =
       <Card className="grid gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <Label>Do przejrzenia</Label>
-          <span className="text-[11.5px] text-ink-3">
+          <span className="text-[12.5px] text-ink-3">
             zaznaczone: <b className="text-ink-2 tnum">{chosen.size}</b> z {items.length}
           </span>
         </div>
         {generation.skipped_duplicates > 0 && (
-          <p className="text-[11.5px] text-ink-3">
+          <p className="text-[12.5px] text-ink-3">
             Pominięto {generation.skipped_duplicates}{" "}
             {plural(generation.skipped_duplicates, "pozycję, którą", "pozycje, które", "pozycji, które")}{" "}
             już masz.
@@ -284,10 +284,10 @@ function Review({ generation, onBack }: { generation: AiGeneration; onBack: () =
                   </span>
                   <span className="text-[13px] text-ink-2">{entry.pl}</span>
                   {entry.example_pt && !expanded && (
-                    <span className="pt truncate text-[12px] text-ink-3">{entry.example_pt}</span>
+                    <span className="pt truncate text-[13px] text-ink-3">{entry.example_pt}</span>
                   )}
                 </button>
-                <span className="flex-none text-[11px] text-ink-3">{entry.cefr_level}</span>
+                <span className="flex-none text-[12px] text-ink-3">{entry.cefr_level}</span>
               </div>
 
               {expanded && (
@@ -353,7 +353,7 @@ function Budget({ usage }: { usage: AiUsage }) {
   const ratio = usage.budget_usd > 0 ? Math.min(usage.spent_usd / usage.budget_usd, 1) : 0;
   return (
     <div className="grid gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-      <div className="flex items-baseline justify-between text-[11.5px] text-ink-3">
+      <div className="flex items-baseline justify-between text-[12.5px] text-ink-3">
         <span>Budżet AI w tym miesiącu</span>
         <span className="tnum">
           {usage.spent_usd.toFixed(2)} / {usage.budget_usd.toFixed(2)} USD
@@ -382,7 +382,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-[12.5px] font-semibold ${
+      className={`rounded-full border px-3 py-1.5 text-[13.5px] font-semibold ${
         on ? "border-accent bg-accent-soft text-accent" : "border-line bg-surface text-ink-2"
       }`}
     >
@@ -404,7 +404,7 @@ function Inline({
 }) {
   return (
     <label className="grid gap-1">
-      <span className="text-[11.5px] font-semibold text-ink-3">{label}</span>
+      <span className="text-[12.5px] font-semibold text-ink-3">{label}</span>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}

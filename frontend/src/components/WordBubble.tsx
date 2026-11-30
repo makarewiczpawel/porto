@@ -275,22 +275,22 @@ function Bubble({
     <>
       <span className="flex items-baseline gap-2">
         <span className="pt text-[17px] leading-tight">{word}</span>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
           {gloss.pos}
         </span>
       </span>
       <span className="mt-0.5 block text-[14px] font-medium">{gloss.pl}</span>
       {showBase && (
-        <span className="mt-1.5 block text-[12.5px] text-ink-2">
+        <span className="mt-1.5 block text-[13.5px] text-ink-2">
           {isVerb ? "bezokolicznik" : "forma podstawowa"}:{" "}
           <b className="pt font-normal text-ink">{base}</b>
         </span>
       )}
       {gloss.form && (
-        <span className="block text-[12.5px] text-ink-2">{gloss.form}</span>
+        <span className="block text-[13.5px] text-ink-2">{gloss.form}</span>
       )}
       {gloss.note && (
-        <span className="mt-1.5 block border-t border-line pt-1.5 text-[12.5px] text-ink-2">
+        <span className="mt-1.5 block border-t border-line pt-1.5 text-[13.5px] text-ink-2">
           {gloss.note}
         </span>
       )}
@@ -299,7 +299,7 @@ function Bubble({
         // zwrotem: tam wchodziło między portugalski a polski i czytało się
         // jak druga, gorsza wersja tłumaczenia. W chmurce jest tym, czym ma
         // być — puentą, po której „faz favor" wreszcie się składa.
-        <span className="mt-1.5 block border-t border-line pt-1.5 text-[11.5px] text-ink-3">
+        <span className="mt-1.5 block border-t border-line pt-1.5 text-[12.5px] text-ink-3">
           cały zwrot dosłownie: {literal}
         </span>
       )}
