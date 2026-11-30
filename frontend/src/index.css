@@ -1,144 +1,102 @@
 @import "tailwindcss";
 
-/* ─────────────────────────────────────────────────────────────
-   Porto — azulejo blue on glazed porcelain.
-   One accent (cobalt) means "interactive". Green and rust are
-   reserved for answer outcomes, amber only for the streak.
-   ───────────────────────────────────────────────────────────── */
-@import "@fontsource-variable/figtree/wght.css";
-@import "@fontsource-variable/literata/wght.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource/instrument-serif/400.css";
 
 /* ─────────────────────────────────────────────────────────────
-   Porto — azulejo: kobalt glazury na porcelanie, z ochrą, którą
-   w kafelkach maluje się obok błękitu.
+   Porto — minimalizm. Papier i atrament: jasne tło, prawie czarny
+   tekst, jeden akcent, który jest tym samym atramentem. Kolor pojawia
+   się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
+   odpowiedzi, pomarańcz płomienia przy serii.
 
-   Role kolorów są sztywne, bo na nich opiera się czytelność:
-   - kobalt (accent) = „to się klika” i główny kolor marki,
-   - ochra (gold)    = nagrody: punkty, poziom, odznaki,
-   - koral (warm)    = seria dni,
-   - zieleń i rdza   = tylko wynik odpowiedzi.
-
-   Krój: Figtree do interfejsu (szeroki, spokojny, dobrze czyta się
-   małe cyfry), Literata do portugalskiego — szeryfowy krój stworzony
-   do czytania z ekranu, z wyraźnymi ã, ç, õ nawet w małym stopniu.
-   Oba są w paczce, a nie z sieci: aplikacja działa w metrze.
+   Bez cieni i bez wypełnionych kafli — grupy oddziela powietrze
+   i włosowa linia. Hierarchię niesie typografia: Instrument Serif
+   (duże słowa i nagłówki, portugalski) i Geist (interfejs, liczby).
+   Oba fonty są w paczce, więc działają bez zasięgu.
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-ground: #eef1f7;
-  --color-surface: #ffffff;
-  --color-surface-2: #f3f5fa;
-  --color-surface-3: #e4e9f2;
-  --color-ink: #0e1726;
-  --color-ink-2: #46536b;
-  --color-ink-3: #66728a;
-  --color-line: #dde3ee;
-  --color-line-strong: #c3cddd;
+  --color-ground: #fafaf9;
+  --color-surface: #fafaf9;
+  --color-surface-2: #f1f1ef;
+  --color-surface-3: #e7e7e4;
+  --color-ink: #17171a;
+  --color-ink-2: #55555c;
+  --color-ink-3: #8a8a91;
+  --color-line: #e4e4e1;
+  --color-line-strong: #cfcfcb;
 
-  --color-accent: #1d4fb4;
-  --color-accent-ink: #ffffff;
-  --color-accent-soft: #e3ebfb;
-  --color-accent-line: #adc3ef;
-  /* Głęboki kobalt pod panel z kafelkiem — tło, na którym stoi biały tekst. */
-  --color-glaze: #163f93;
-  --color-glaze-2: #0f2f72;
+  /* Akcent to atrament: przycisk główny, aktywna zakładka, postęp. */
+  --color-accent: #17171a;
+  --color-accent-ink: #fafaf9;
+  --color-accent-soft: #ececea;
+  --color-accent-line: #cfcfcb;
 
-  --color-gold: #a86a0c;
-  --color-gold-bright: #f2b84b;
-  --color-gold-soft: #fbefd6;
-  --color-gold-line: #ecd09a;
+  --color-good: #1f7a4d;
+  --color-good-soft: #e6f2eb;
+  --color-good-line: #b9dcc8;
+  --color-bad: #b3362b;
+  --color-bad-soft: #f8e6e3;
+  --color-bad-line: #ecbcb5;
+  --color-warm: #e0622a;
+  --color-warm-soft: #f1f1ef;
 
-  --color-good: #0d7355;
-  --color-good-soft: #d9f0e6;
-  --color-good-line: #9bd0bc;
-  --color-bad: #ae3a30;
-  --color-bad-soft: #f8e1de;
-  --color-bad-line: #e7b2ac;
-  --color-warm: #c4562a;
-  --color-warm-soft: #fbe5da;
+  --shadow-pop: 0 10px 30px -12px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.06);
 
-  --shadow-pop: 0 10px 30px -10px rgb(16 24 40 / 0.28), 0 2px 6px rgb(16 24 40 / 0.08);
-  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.05), 0 4px 14px -6px rgb(16 24 40 / 0.1);
-  --shadow-cta: 0 10px 24px -10px rgb(29 79 180 / 0.6);
-
-  --font-ui: "Figtree Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-pt: "Literata Variable", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-ui: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-pt: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
-/* Ciemny motyw: te same role, rozjaśniony kobalt i ochra, żeby dalej
-   czytały się jako „klikalne” i „nagroda”. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-ground: #070c15;
-    --color-surface: #111a29;
-    --color-surface-2: #172235;
-    --color-surface-3: #212e45;
-    --color-ink: #eaf0f9;
-    --color-ink-2: #a7b3c8;
-    --color-ink-3: #8794ab;
-    --color-line: #233049;
-    --color-line-strong: #33425e;
-
-    --color-accent: #7fa7ff;
-    --color-accent-ink: #061024;
-    --color-accent-soft: #172a52;
-    --color-accent-line: #2d4679;
-    --color-glaze: #15336f;
-    --color-glaze-2: #0c214d;
-
-    --color-gold: #f0b54c;
-    --color-gold-bright: #f6c766;
-    --color-gold-soft: #33260f;
-    --color-gold-line: #5d4518;
-
-    --color-good: #4fcfa3;
-    --color-good-soft: #103328;
-    --color-good-line: #1e5b48;
-    --color-bad: #ff8b7e;
-    --color-bad-soft: #38191a;
-    --color-bad-line: #613230;
-    --color-warm: #f08a5a;
-    --color-warm-soft: #3a1e14;
-    --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.7);
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 6px 18px -10px rgb(0 0 0 / 0.7);
-    --shadow-cta: 0 10px 24px -12px rgb(127 167 255 / 0.45);
+    --color-ground: #111112;
+    --color-surface: #111112;
+    --color-surface-2: #1b1b1d;
+    --color-surface-3: #27272a;
+    --color-ink: #ededeb;
+    --color-ink-2: #a9a9ae;
+    --color-ink-3: #77777e;
+    --color-line: #26262a;
+    --color-line-strong: #3a3a3f;
+    --color-accent: #ededeb;
+    --color-accent-ink: #111112;
+    --color-accent-soft: #232326;
+    --color-accent-line: #3a3a3f;
+    --color-good: #5cc48f;
+    --color-good-soft: #142a1e;
+    --color-good-line: #24573b;
+    --color-bad: #f08a7e;
+    --color-bad-soft: #321816;
+    --color-bad-line: #5e2c27;
+    --color-warm: #f0814d;
+    --color-warm-soft: #1b1b1d;
+    --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.75);
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --color-ground: #070c15;
-  --color-surface: #111a29;
-  --color-surface-2: #172235;
-  --color-surface-3: #212e45;
-  --color-ink: #eaf0f9;
-  --color-ink-2: #a7b3c8;
-  --color-ink-3: #8794ab;
-  --color-line: #233049;
-  --color-line-strong: #33425e;
-
-  --color-accent: #7fa7ff;
-  --color-accent-ink: #061024;
-  --color-accent-soft: #172a52;
-  --color-accent-line: #2d4679;
-  --color-glaze: #15336f;
-  --color-glaze-2: #0c214d;
-
-  --color-gold: #f0b54c;
-  --color-gold-bright: #f6c766;
-  --color-gold-soft: #33260f;
-  --color-gold-line: #5d4518;
-
-  --color-good: #4fcfa3;
-  --color-good-soft: #103328;
-  --color-good-line: #1e5b48;
-  --color-bad: #ff8b7e;
-  --color-bad-soft: #38191a;
-  --color-bad-line: #613230;
-  --color-warm: #f08a5a;
-  --color-warm-soft: #3a1e14;
-  --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.7);
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 6px 18px -10px rgb(0 0 0 / 0.7);
-  --shadow-cta: 0 10px 24px -12px rgb(127 167 255 / 0.45);
+  --color-ground: #111112;
+  --color-surface: #111112;
+  --color-surface-2: #1b1b1d;
+  --color-surface-3: #27272a;
+  --color-ink: #ededeb;
+  --color-ink-2: #a9a9ae;
+  --color-ink-3: #77777e;
+  --color-line: #26262a;
+  --color-line-strong: #3a3a3f;
+  --color-accent: #ededeb;
+  --color-accent-ink: #111112;
+  --color-accent-soft: #232326;
+  --color-accent-line: #3a3a3f;
+  --color-good: #5cc48f;
+  --color-good-soft: #142a1e;
+  --color-good-line: #24573b;
+  --color-bad: #f08a7e;
+  --color-bad-soft: #321816;
+  --color-bad-line: #5e2c27;
+  --color-warm: #f0814d;
+  --color-warm-soft: #1b1b1d;
+  --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.75);
   color-scheme: dark;
 }
 
@@ -158,7 +116,8 @@ body {
   color: var(--color-ink);
   font-family: var(--font-ui);
   font-size: 15px;
-  line-height: 1.45;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }
@@ -172,9 +131,18 @@ h3 {
 /* Portuguese text is always set in the serif — it separates the material
    being learned from the interface around it, and renders diacritics
    (ã, ç, õ) clearly at small sizes. */
-.pt {
-  font-family: var(--font-pt);
-  font-optical-sizing: auto;
+/* Portugalski zawsze w szeryfie — oddziela materiał do nauczenia od
+   interfejsu wokół niego. Instrument Serif jest wąski, więc o krok
+   większy niż tekst obok. */
+@layer components {
+  /* W warstwie komponentów, żeby rozmiar z klas (`text-[38px]`) wygrywał
+     z tym domyślnym powiększeniem — inaczej słowo na fiszce kurczyło się do
+     rozmiaru tekstu obok. */
+  .pt {
+    font-family: var(--font-pt);
+    font-weight: 400;
+    font-size: 1.08em;
+  }
 }
 
 .tnum {
@@ -233,24 +201,21 @@ input:focus-visible {
   box-shadow: var(--shadow-pop);
 }
 
-.shadow-card {
-  box-shadow: var(--shadow-card);
-}
+/* Klasy zostają jako puste, żeby stare miejsca nie wymagały zmian:
+   w minimalizmie nic nie unosi się nad tłem. */
+.shadow-card,
 .shadow-cta {
-  box-shadow: var(--shadow-cta);
+  box-shadow: none;
 }
 
-/* Panel z kafelkiem azulejo. Wzór to jeden kafel 56×56 — koło wpisane
-   w romb, z ćwiartkami kół w narożnikach, które na styku czterech kafli
-   składają się w kolejne koło. Rysowany białą, prawie przezroczystą linią,
-   więc ten sam działa na obu motywach: tło panelu to zawsze ciemny kobalt. */
-.azulejo {
-  background-color: var(--color-glaze);
-  background-image:
-    radial-gradient(120% 90% at 100% 0%, rgb(255 255 255 / 0.1), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.13' stroke-width='1.2'%3E%3Cpath d='M28 4 52 28 28 52 4 28Z'/%3E%3Ccircle cx='28' cy='28' r='11'/%3E%3Ccircle cx='28' cy='28' r='3'/%3E%3Cpath d='M0 10a10 10 0 0 0 10-10M46 0a10 10 0 0 0 10 10M56 46a10 10 0 0 0-10 10M10 56A10 10 0 0 0 0 46'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(160deg, var(--color-glaze), var(--color-glaze-2));
-  color: #ffffff;
+/* Duży, spokojny nagłówek w szeryfie. */
+@layer components {
+  .display {
+    font-family: var(--font-pt);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
 }
 
 @keyframes pop-in {
