@@ -46,58 +46,11 @@
   --font-pt: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-ground: #111112;
-    --color-surface: #111112;
-    --color-surface-2: #1b1b1d;
-    --color-surface-3: #27272a;
-    --color-ink: #ededeb;
-    --color-ink-2: #a9a9ae;
-    --color-ink-3: #77777e;
-    --color-line: #26262a;
-    --color-line-strong: #3a3a3f;
-    --color-accent: #ededeb;
-    --color-accent-ink: #111112;
-    --color-accent-soft: #232326;
-    --color-accent-line: #3a3a3f;
-    --color-good: #5cc48f;
-    --color-good-soft: #142a1e;
-    --color-good-line: #24573b;
-    --color-bad: #f08a7e;
-    --color-bad-soft: #321816;
-    --color-bad-line: #5e2c27;
-    --color-warm: #f0814d;
-    --color-warm-soft: #1b1b1d;
-    --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.75);
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --color-ground: #111112;
-  --color-surface: #111112;
-  --color-surface-2: #1b1b1d;
-  --color-surface-3: #27272a;
-  --color-ink: #ededeb;
-  --color-ink-2: #a9a9ae;
-  --color-ink-3: #77777e;
-  --color-line: #26262a;
-  --color-line-strong: #3a3a3f;
-  --color-accent: #ededeb;
-  --color-accent-ink: #111112;
-  --color-accent-soft: #232326;
-  --color-accent-line: #3a3a3f;
-  --color-good: #5cc48f;
-  --color-good-soft: #142a1e;
-  --color-good-line: #24573b;
-  --color-bad: #f08a7e;
-  --color-bad-soft: #321816;
-  --color-bad-line: #5e2c27;
-  --color-warm: #f0814d;
-  --color-warm-soft: #1b1b1d;
-  --shadow-pop: 0 12px 34px -8px rgb(0 0 0 / 0.75);
-  color-scheme: dark;
+/* Zawsze jasno, także przy trybie ciemnym w telefonie — na jasnym tle
+   czyta się lepiej, a aplikacja służy do czytania. Formularze i paski
+   przewijania też zostają jasne. */
+:root {
+  color-scheme: light;
 }
 
 /* Znacznik „arkusz stylów się wczytał” — sprawdza go `healMissingStyles`

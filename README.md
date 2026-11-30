@@ -89,8 +89,8 @@ pojawia się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
 odpowiedzi, pomarańczowy płomień przy serii. Bez cieni i bez kolorowych kafli —
 grupy oddziela powietrze i włosowa linia, a hierarchię niesie typografia:
 Instrument Serif (duże słowa, nagłówki, portugalski) i Geist (interfejs,
-liczby). Oba fonty są w paczce aplikacji, więc działają bez zasięgu. Jasny
-i ciemny motyw mają te same role.
+liczby). Oba fonty są w paczce aplikacji, więc działają bez zasięgu. Tło jest
+zawsze jasne, także przy trybie ciemnym w telefonie — na jasnym czyta się lepiej.
 
 ### Kolejność kart w sesji
 
