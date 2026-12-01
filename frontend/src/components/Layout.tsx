@@ -105,7 +105,7 @@ export function AppLayout() {
  *  question on screen. */
 export function FullScreenLayout() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col bg-surface">
+    <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col bg-ground">
       <Outlet />
     </div>
   );
