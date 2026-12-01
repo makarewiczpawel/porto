@@ -83,7 +83,7 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
 
 ### Wygląd
 
-Minimalizm: papier i atrament. Jasne tło, prawie czarny tekst, a akcentem jest
+Minimalizm: papier i atrament. Tło w jasnej szałwii zamiast bieli, prawie czarny tekst, a akcentem jest
 ten sam atrament — przycisk główny, aktywna zakładka, paski postępu. Kolor
 pojawia się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
 odpowiedzi, pomarańczowy płomień przy serii. Bez cieni i bez kolorowych kafli —
@@ -92,6 +92,7 @@ Instrument Serif tylko w dużych nagłówkach, Geist we wszystkim, co się czyta
 (interfejs, liczby, portugalskie słówka — te grubszym krojem, z wyraźnymi
 ã, ç, õ; wąski szeryf okazał się przy nich mało czytelny). Oba fonty są
 w paczce aplikacji, więc działają bez zasięgu. Tło jest zawsze jasne, także przy trybie ciemnym w telefonie — na jasnym czyta się lepiej.
+Ikona: dwie fiszki z literą „ã” na tej samej szałwii.
 
 ### Kolejność kart w sesji
 

@@ -4,7 +4,8 @@
 @import "@fontsource/instrument-serif/400.css";
 
 /* ─────────────────────────────────────────────────────────────
-   Porto — minimalizm. Papier i atrament: jasne tło, prawie czarny
+   Porto — minimalizm. Papier i atrament: jasna szałwia zamiast bieli
+   (spokojniejsza dla oczu przy dłuższej nauce), prawie czarny
    tekst, jeden akcent, który jest tym samym atramentem. Kolor pojawia
    się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
    odpowiedzi, pomarańcz płomienia przy serii.
@@ -16,30 +17,30 @@
    Oba fonty są w paczce, więc działają bez zasięgu.
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-ground: #fafaf9;
-  --color-surface: #fafaf9;
-  --color-surface-2: #f1f1ef;
-  --color-surface-3: #e7e7e4;
-  --color-ink: #17171a;
-  --color-ink-2: #44444a;
-  --color-ink-3: #6b6b72;
-  --color-line: #e4e4e1;
-  --color-line-strong: #cfcfcb;
+  --color-ground: #eef2eb;
+  --color-surface: #f6f8f3;
+  --color-surface-2: #e4eadf;
+  --color-surface-3: #d9e1d3;
+  --color-ink: #161d18;
+  --color-ink-2: #3f4a42;
+  --color-ink-3: #5f6b62;
+  --color-line: #d6ddd0;
+  --color-line-strong: #bcc7b4;
 
   /* Akcent to atrament: przycisk główny, aktywna zakładka, postęp. */
-  --color-accent: #17171a;
-  --color-accent-ink: #fafaf9;
-  --color-accent-soft: #ececea;
-  --color-accent-line: #cfcfcb;
+  --color-accent: #161d18;
+  --color-accent-ink: #f6f8f3;
+  --color-accent-soft: #e1e8dc;
+  --color-accent-line: #bcc7b4;
 
   --color-good: #1f7a4d;
-  --color-good-soft: #e6f2eb;
+  --color-good-soft: #dcebe0;
   --color-good-line: #b9dcc8;
   --color-bad: #b3362b;
   --color-bad-soft: #f8e6e3;
   --color-bad-line: #ecbcb5;
   --color-warm: #e0622a;
-  --color-warm-soft: #f1f1ef;
+  --color-warm-soft: #e4eadf;
 
   --shadow-pop: 0 10px 30px -12px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.06);
 
