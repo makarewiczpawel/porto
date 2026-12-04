@@ -122,7 +122,7 @@ function LevelAndBadges() {
         </div>
         <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
           10 punktów za dobrą odpowiedź, 4 za pomyłkę — wysiłek też się liczy — i 50 za każdy dzień z
-          wykonanym celem.
+          wykonanym celem. W „Mów na głos”: 10 za „dobrze”, 7 za „prawie”, 4 za „źle”.
         </p>
       </section>
 

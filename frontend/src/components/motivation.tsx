@@ -55,6 +55,13 @@ const BADGE_GLYPHS: Record<Badge["id"], ReactNode> = {
       <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
     </>
   ),
+  // Mikrofon — „Mów na głos”.
+  speaking: (
+    <>
+      <rect x="9.5" y="4" width="5" height="10" rx="2.5" />
+      <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3" />
+    </>
+  ),
 };
 
 /** Znak odznaki. Zdobyta jest wypełniona atramentem, niezdobyta to sam kontur. */
@@ -197,6 +204,8 @@ export function missingUnit(id: Badge["id"], count: number): string {
       return plural(count, "talia do ukończenia", "talie do ukończenia", "talii do ukończenia");
     case "perfect":
       return plural(count, "sesja bez błędu", "sesje bez błędu", "sesji bez błędu");
+    case "speaking":
+      return plural(count, "zdanie na głos", "zdania na głos", "zdań na głos");
   }
 }
 
@@ -208,6 +217,7 @@ export const BADGE_HINTS: Record<Badge["id"], string> = {
   answers: "wszystkie odpowiedzi w sesjach",
   decks: "talie, w których znasz każde słowo",
   perfect: "sesje od 10 kart w górę bez jednej pomyłki",
+  speaking: "odpowiedzi w „Mów na głos”",
 };
 
 // ── nowe odznaki od ostatniego razu ──────────────────────────────────────

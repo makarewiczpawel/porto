@@ -463,7 +463,7 @@ export interface PlacementResult {
 
 // ── motywacja ────────────────────────────────────────────────────────────
 export interface Badge {
-  id: "words" | "streak" | "mastered" | "answers" | "decks" | "perfect";
+  id: "words" | "streak" | "mastered" | "answers" | "decks" | "perfect" | "speaking";
   name: string;
   unit: string;
   value: number;
@@ -507,7 +507,7 @@ export interface Motivation {
 // ── „Mów na głos” (prototyp) ─────────────────────────────────────────────
 export interface SpeakingDrill {
   id: string;
-  pattern: "isto" | "verbo" | "contas";
+  pattern: "isto" | "presente" | "verbo" | "ter" | "onde" | "horas" | "contas";
   /** Co stoi na ekranie przed pytaniem: „To jest” + „stół”, „Odpowiedz” + „tak”. */
   cue_label: string;
   cue: string;

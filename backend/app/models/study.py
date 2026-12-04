@@ -133,3 +133,28 @@ class DailyStat(Base):
     correct_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     time_spent_s: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     goal_met: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+
+class SpeakingRound(Base):
+    """Jeden zestaw „Mów na głos” — ile odpowiedzi poszło dobrze, prawie i źle.
+
+    Osobno od powtórek: mówienie zdaniami to inna umiejętność niż rozpoznanie
+    słowa, a samoocena jest zbyt miękka, żeby przesuwać na niej terminy FSRS.
+    Liczy się do punktów i do odznaki „Na głos”.
+
+    `id` nadaje urządzenie — wysłanie tego samego zestawu drugi raz (słaby
+    zasięg, ponowna próba) nie liczy się podwójnie.
+    """
+
+    __tablename__ = "speaking_rounds"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    # Dzień w strefie użytkownika — tak samo jak w dziennych podsumowaniach.
+    date: Mapped[date] = mapped_column(Date, nullable=False)
+    good: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    almost: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    bad: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = created_at_col()

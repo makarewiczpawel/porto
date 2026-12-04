@@ -18,13 +18,18 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Deck, DeckItem, DailyStat, Item, StudySession, User, UserItemState
+from app.models import Deck, DeckItem, DailyStat, Item, SpeakingRound, StudySession, User, UserItemState
 from app.services import stats as stats_service
 from app.services.task_builder import MIN_DECK_WORDS
 
 XP_CORRECT = 10
 XP_WRONG = 4
 XP_GOAL_DAY = 50
+# „Mów na głos”: dobra odpowiedź jak dobra fiszka, „prawie” pomiędzy,
+# pomyłka jak pomyłka — wysiłek też się liczy.
+XP_SPOKEN_GOOD = 10
+XP_SPOKEN_ALMOST = 7
+XP_SPOKEN_BAD = 4
 
 # Słowo „opanowane" to takie, które wraca rzadziej niż raz na trzy tygodnie —
 # wtedy pamięć jest już długoterminowa, a nie wczorajsza.
@@ -72,6 +77,10 @@ def title_for(level: int) -> tuple[str, str]:
 def xp_of(stat: DailyStat) -> int:
     wrong = max(stat.reviews_count - stat.correct_count, 0)
     return stat.correct_count * XP_CORRECT + wrong * XP_WRONG + (XP_GOAL_DAY if stat.goal_met else 0)
+
+
+def speaking_xp(good: int, almost: int, bad: int) -> int:
+    return good * XP_SPOKEN_GOOD + almost * XP_SPOKEN_ALMOST + bad * XP_SPOKEN_BAD
 
 
 def session_xp(completed: int, correct: int, goal_reached_now: bool) -> int:
@@ -144,6 +153,13 @@ TRACKS: list[Track] = [
         (1, 5, 20, 50),
         ("Czysta karta", "Pewna ręka", "Precyzja", "Mistrz"),
     ),
+    Track(
+        "speaking",
+        "Na głos",
+        "zdań powiedzianych na głos",
+        (25, 100, 300, 1000, 3000),
+        ("Pierwsze zdania", "Setka na głos", "Rozgadanie", "Tysiąc zdań", "Trzy tysiące zdań"),
+    ),
 ]
 
 
@@ -170,10 +186,16 @@ def _badge(track: Track, value: int) -> dict:
 def overview(db: Session, user: User, now: datetime) -> dict:
     today = stats_service.local_day(user, now)
     daily = list(db.execute(select(DailyStat).where(DailyStat.user_id == user.id)).scalars())
+    # Punkty z „Mów na głos”, dzień po dniu.
+    spoken_xp: dict[date, int] = {}
+    spoken = 0
+    for row in db.execute(select(SpeakingRound).where(SpeakingRound.user_id == user.id)).scalars():
+        spoken_xp[row.date] = spoken_xp.get(row.date, 0) + speaking_xp(row.good, row.almost, row.bad)
+        spoken += row.good + row.almost + row.bad
 
-    xp_total = sum(xp_of(stat) for stat in daily)
+    xp_total = sum(xp_of(stat) for stat in daily) + sum(spoken_xp.values())
     today_row = next((stat for stat in daily if stat.date == today), None)
-    xp_today = xp_of(today_row) if today_row else 0
+    xp_today = (xp_of(today_row) if today_row else 0) + spoken_xp.get(today, 0)
     answers = sum(stat.reviews_count for stat in daily)
     goal_days = {stat.date for stat in daily if stat.goal_met}
 
@@ -264,6 +286,7 @@ def overview(db: Session, user: User, now: datetime) -> dict:
         "answers": answers,
         "decks": decks_done,
         "perfect": perfect,
+        "speaking": spoken,
     }
     badges = [_badge(track, values[track.id]) for track in TRACKS]
 
@@ -303,7 +326,7 @@ def overview(db: Session, user: User, now: datetime) -> dict:
             {
                 "date": day.isoformat(),
                 "reviews": row.reviews_count if row else 0,
-                "xp": xp_of(row) if row else 0,
+                "xp": (xp_of(row) if row else 0) + spoken_xp.get(day, 0),
                 "goal_met": bool(row and row.goal_met),
             }
         )
