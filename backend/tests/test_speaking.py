@@ -6,7 +6,8 @@ from datetime import datetime, timezone
 import pytest
 
 from app.models import Deck, DeckItem, Item, User, UserItemState
-from app.services import speaking
+from app.services import speaking, tts
+from tests.test_tts import FakeProvider
 
 
 @pytest.fixture
@@ -147,3 +148,38 @@ def test_time_words_and_mass_nouns_are_left_out(db, user):
     assert "quinta-feira" not in text
     assert "arroz" not in text
     assert "prato" in text or "garfo" in text
+
+
+
+def test_questions_sound_in_the_settings_voice_from_the_first_time(client, db, user, monkeypatch):
+    """Regresja: nagrania dogrywały się w tle, więc pierwszy zestaw czytał
+    głos wbudowany w telefon — inny niż męski głos fiszek."""
+    provider = FakeProvider()
+    monkeypatch.setattr(tts, "get_provider", lambda: provider)
+    monkeypatch.setattr(tts, "is_configured", lambda: True)
+    deck = Deck(slug="dom", name="Dom", position=1, is_shared=True)
+    db.add(deck)
+    db.flush()
+    _start(db, user, [_word(db, f"coisa{n}", f"rzecz{n}", "noun", "a", "f", deck, n) for n in range(4)])
+
+    body = client.get("/api/speaking/drill?count=4").json()
+    assert all(d["question_audio"] and d["answer_audio"] for d in body["drills"])
+    voice = client.get("/api/settings").json()["tts_voice"]
+    assert {call[1] for call in provider.calls} == {voice}, "ten sam głos co w ustawieniach"
+
+    calls = len(provider.calls)
+    client.get("/api/speaking/drill?count=4")
+    assert len(provider.calls) <= calls + 8, "raz nagrane zdania nie są nagrywane drugi raz"
+
+
+def test_a_failed_recording_does_not_break_the_set(client, db, user, monkeypatch):
+    monkeypatch.setattr(tts, "get_provider", lambda: FakeProvider(fail=tts.TTSError("sieć")))
+    monkeypatch.setattr(tts, "is_configured", lambda: True)
+    deck = Deck(slug="dom", name="Dom", position=1, is_shared=True)
+    db.add(deck)
+    db.flush()
+    _start(db, user, [_word(db, f"coisa{n}", f"rzecz{n}", "noun", "a", "f", deck, n) for n in range(4)])
+
+    body = client.get("/api/speaking/drill?count=4").json()
+    assert len(body["drills"]) == 4
+    assert all(d["question_audio"] is None for d in body["drills"])

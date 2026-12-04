@@ -307,3 +307,69 @@ def speak(
     db.add(asset)
     db.flush()
     return asset
+
+
+def speak_many(
+    db: Session,
+    texts: list[str],
+    voice: str,
+    speed: float = 1.0,
+    provider: Provider | None = None,
+    workers: int = 6,
+) -> int:
+    """Nagrywa brakujące z listy od razu, równolegle; zwraca, ile nagrało.
+
+    Dla ekranów, które mają zabrzmieć głosem z ustawień już przy pierwszym
+    otwarciu, a nie dopiero po dograniu w tle (wtedy pierwsze pytania czytał
+    inny, wbudowany w telefon głos). Same wywołania syntezy idą równolegle —
+    tuzin zdań to sekunda zamiast kilku — a zapis do bazy po kolei, w sesji
+    żądania. Tekst, którego nie udało się nagrać, po prostu zostaje bez
+    nagrania; reszta się zapisuje.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    if not voice.startswith(REQUIRED_LOCALE):
+        raise TTSError(f"Głos {voice} nie jest głosem portugalskim europejskim.")
+    wanted: dict[str, str] = {}
+    for text in texts:
+        clean = normalize_text(text)
+        if clean and len(clean) <= MAX_CHARS:
+            wanted.setdefault(cache_key(clean, voice, speed), clean)
+    have = existing_urls(db, list(wanted))
+    missing = {key: text for key, text in wanted.items() if key not in have}
+    if not missing:
+        return 0
+    if chars_this_month(db) + sum(len(t) for t in missing.values()) > settings.tts_monthly_char_limit:
+        return 0
+
+    engine = provider or get_provider()
+
+    def run(text: str):
+        try:
+            return engine.synthesize(text, voice, speed)
+        except TTSError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=max(1, min(workers, len(missing)))) as pool:
+        results = list(pool.map(run, missing.values()))
+
+    made = 0
+    for (key, text), spoken in zip(missing.items(), results, strict=True):
+        if spoken is None:
+            continue
+        db.add(
+            AudioAsset(
+                cache_key=key,
+                text=text,
+                voice=voice,
+                speed=speed,
+                mime=spoken.mime,
+                data=spoken.data,
+                size=len(spoken.data),
+                provider=engine.name,
+                char_count=spoken.char_count,
+            )
+        )
+        made += 1
+    db.flush()
+    return made

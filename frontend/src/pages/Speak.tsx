@@ -46,7 +46,9 @@ export function SpeakPage() {
     return () => window.clearTimeout(timer);
   }, [drill]);
 
-  if (query.isLoading) return <Spinner />;
+  // Pierwsze otwarcie nagrywa pytania głosem z ustawień — to chwila, ale
+  // dzięki niej nic nie zabrzmi głosem telefonu.
+  if (query.isLoading || (query.isFetching && !queue)) return <Spinner label="Przygotowuję pytania i nagrania…" />;
   const drills = query.data?.drills ?? [];
 
   function start(list: SpeakingDrill[]) {
@@ -138,11 +140,12 @@ export function SpeakPage() {
           {retry.length > 0 && <Button onClick={() => start(retry)}>Powtórz te {retry.length}</Button>}
           <Button
             variant={retry.length > 0 ? "ghost" : "primary"}
+            disabled={query.isFetching}
             onClick={() => {
               void query.refetch().then((result) => start(result.data?.drills ?? []));
             }}
           >
-            Nowy zestaw
+            {query.isFetching ? "Przygotowuję…" : "Nowy zestaw"}
           </Button>
           <Button variant="quiet" onClick={() => navigate("/")}>
             Gotowe

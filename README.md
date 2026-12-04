@@ -102,8 +102,9 @@ poprawne po europejsku i darmowe:
 
 Samoocena nie trafia do harmonogramu fiszek: mówienie zdaniami to inna
 umiejętność, a „powiedziałem dobrze” to za miękka ocena, żeby przesuwać na
-niej terminy. Pytanie bez nagrania brzmi głosem telefonu, a w tle powstaje
-nagranie na następny raz.
+niej terminy. Brakujące nagrania pytań i odpowiedzi powstają od razu, zanim
+zestaw trafi na ekran (`tts.speak_many`, równolegle) — wszystko brzmi tym samym
+głosem z ustawień co fiszki, także przy pierwszym podejściu.
 
 ### Wygląd
 
