@@ -239,3 +239,17 @@ def synthesize_for_items(item_ids: list[uuid.UUID], voice: str, limit: int = TOP
         return _record_missing(db, pairs, voice, limit)
     finally:
         db.close()
+
+
+def synthesize_texts(texts: list[str], voice: str, limit: int = TOP_UP_LIMIT) -> int:
+    """Dogrywa nagrania gotowych zdań (np. pytań trybu „Mów na głos”) w tle.
+
+    Otwiera własną sesję bazy, bo wołane jest po zamknięciu żądania.
+    """
+    if not texts or not tts.is_configured():
+        return 0
+    db = SessionLocal()
+    try:
+        return _record_missing(db, [(text, 1.0) for text in texts], voice, limit)
+    finally:
+        db.close()

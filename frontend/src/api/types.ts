@@ -503,3 +503,24 @@ export interface Motivation {
   } | null;
   week: { date: string; reviews: number; xp: number; goal_met: boolean }[];
 }
+
+// ── „Mów na głos” (prototyp) ─────────────────────────────────────────────
+export interface SpeakingDrill {
+  id: string;
+  pattern: "isto" | "verbo" | "contas";
+  /** Co stoi na ekranie przed pytaniem: „To jest” + „stół”, „Odpowiedz” + „tak”. */
+  cue_label: string;
+  cue: string;
+  question_pt: string;
+  question_pl: string;
+  answer_pt: string;
+  answer_pl: string;
+  item_id: string | null;
+  question_audio: string | null;
+  answer_audio: string | null;
+}
+
+export interface SpeakingSet {
+  drills: SpeakingDrill[];
+  known_words: number;
+}
