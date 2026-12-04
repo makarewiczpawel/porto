@@ -18,6 +18,7 @@ from app.models.study import (
     PRODUCTION_UNLOCK_AT,
     DailyStat,
     Review,
+    SpeakingRound,
     StudySession,
     UserItemState,
 )
@@ -56,6 +57,7 @@ __all__ = [
     "QuizAnswer",
     "QuizAttempt",
     "Review",
+    "SpeakingRound",
     "SOURCES",
     "StudySession",
     "User",

@@ -428,7 +428,9 @@ Kody: `400` błędne żądanie, `401` brak/wygasły token, `403` cudzy zasób, `
 | GET | `/api/stats/forecast` | Prognoza liczby powtórek na najbliższe 30 dni — ostrzega przed nawisem po urlopie | ✓ |
 | GET | `/api/stats/leeches` | Pozycje z `lapses >= 6` — kandydaci do przeformułowania lub zawieszenia | ✓ |
 | GET | `/api/stats/weakest` | Najniższa skuteczność ostatnich 30 dni (min. 5 powtórek) | ✓ |
-| GET | `/api/stats/motivation` | Poziom z punktami, odznaki (6 torów ze stopniami), najbliższy cel, ostatnie 7 dni — liczone z historii, bez osobnego zapisu | ✓ |
+| GET | `/api/speaking/drill` | Zestaw pytań „Mów na głos” ze znanych słów, z nagraniami w głosie z ustawień (brakujące nagrywane od razu) | ✓ |
+| POST | `/api/speaking/rounds` | `{id, good, almost, bad}` → zapis wyniku zestawu (idempotentnie po `id`), zwraca `xp_gained` | ✓ |
+| GET | `/api/stats/motivation` | Poziom z punktami, odznaki (7 torów ze stopniami), najbliższy cel, ostatnie 7 dni — liczone z historii (fiszki i zestawy „Mów na głos”) | ✓ |
 
 ### Audio (TTS)
 | Method | Endpoint | Opis | Auth |

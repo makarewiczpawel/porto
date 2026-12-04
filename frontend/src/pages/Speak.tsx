@@ -1,24 +1,27 @@
 /**
- * „Mów na głos” — prototyp ćwiczenia w stylu metody Callana.
+ * „Mów na głos” — ćwiczenie w stylu metody Callana.
  *
  * Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos pełnym zdaniem,
  * potem słyszy wzorcową odpowiedź i jednym dotknięciem ocenia, jak poszło.
  * Pytanie podsuwa słowa do odpowiedzi — chodzi o tempo i całe zdanie, nie
- * o przypominanie sobie słówka. Ocena nie trafia do harmonogramu fiszek.
+ * o przypominanie sobie słówka. Ocena nie trafia do harmonogramu fiszek,
+ * ale wynik zestawu daje punkty i liczy się do odznaki „Na głos”.
  */
-import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { say, stop, unlockAudio } from "@/api/speech";
 import type { SpeakingDrill, SpeakingSet } from "@/api/types";
+import { points } from "@/components/motivation";
 import { Button, Spinner, cx, plural } from "@/components/ui";
 
 type Grade = "good" | "almost" | "bad";
 
 export function SpeakPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["speaking-drill"],
     queryFn: () => api.get<SpeakingSet>("/api/speaking/drill?count=12"),
@@ -30,6 +33,9 @@ export function SpeakPage() {
   const [revealed, setRevealed] = useState(false);
   const [showQuestion, setShowQuestion] = useState(false);
   const [grades, setGrades] = useState<Record<string, Grade>>({});
+  const [gained, setGained] = useState<number | null>(null);
+  // Identyfikator zestawu — wysłany drugi raz (słaby zasięg) nie liczy się podwójnie.
+  const roundId = useRef<string>("");
 
   useEffect(() => () => stop(), []);
 
@@ -46,6 +52,27 @@ export function SpeakPage() {
     return () => window.clearTimeout(timer);
   }, [drill]);
 
+  // Koniec zestawu: wynik idzie na serwer — punkty i odznaka „Na głos”.
+  const finished = queue !== null && queue.length > 0 && index >= queue.length;
+  useEffect(() => {
+    if (!finished || gained !== null) return;
+    const values = Object.values(grades);
+    const body = {
+      id: roundId.current,
+      good: values.filter((g) => g === "good").length,
+      almost: values.filter((g) => g === "almost").length,
+      bad: values.filter((g) => g === "bad").length,
+    };
+    api
+      .post<{ xp_gained: number }>("/api/speaking/rounds", body)
+      .then((result) => {
+        setGained(result.xp_gained);
+        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
+      })
+      // Bez zasięgu zestaw po prostu nie liczy się do punktów — ćwiczenie było.
+      .catch(() => setGained(0));
+  }, [finished, gained, grades, queryClient]);
+
   // Pierwsze otwarcie nagrywa pytania głosem z ustawień — to chwila, ale
   // dzięki niej nic nie zabrzmi głosem telefonu.
   if (query.isLoading || (query.isFetching && !queue)) return <Spinner label="Przygotowuję pytania i nagrania…" />;
@@ -53,10 +80,13 @@ export function SpeakPage() {
 
   function start(list: SpeakingDrill[]) {
     unlockAudio();
+    roundId.current = newId();
     setGrades({});
+    setGained(null);
     setIndex(0);
     setQueue(list);
   }
+
 
   function reveal() {
     if (!drill) return;
@@ -79,8 +109,7 @@ export function SpeakPage() {
           <span aria-hidden="true">←</span> Dziś
         </Link>
         <div className="mt-8">
-          <div className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">Prototyp</div>
-          <h1 className="display mt-1 text-[44px]">Mów na głos</h1>
+          <h1 className="display text-[44px]">Mów na głos</h1>
           <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
             Pytania jak u lektora w metodzie Callana, ułożone ze słów, które już znasz.
           </p>
@@ -91,9 +120,12 @@ export function SpeakPage() {
             </Step>
             <Step n={3}>Odsłoń wzorcową odpowiedź, posłuchaj i oceń się jednym dotknięciem.</Step>
           </ol>
-          <p className="mt-6 text-[13.5px] text-ink-3">
-            Przykład: „É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.”
-          </p>
+          <ul className="mt-6 grid gap-1.5 text-[14px] text-ink-3">
+            <li>„É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.”</li>
+            <li>„Falas português?” — „Sim, falo português.”</li>
+            <li>„Onde está a chave?” — „A chave está em cima da mesa.”</li>
+            <li>„Tens um carro?” — „Não, não tenho carro.”</li>
+          </ul>
         </div>
         <div className="mt-auto pb-4 pt-8">
           {drills.length === 0 ? (
@@ -121,6 +153,14 @@ export function SpeakPage() {
     return (
       <div className="safe-top-lg safe-bottom flex min-h-dvh flex-col px-5">
         <h1 className="display mt-6 text-[44px]">{bad === 0 ? "Muito bem!" : "Força!"}</h1>
+        {gained !== null && gained > 0 && (
+          <div className="mt-3 text-[15px] text-ink-2">
+            <span className="animate-pop inline-block text-[22px] font-light tracking-[-0.02em] text-ink tnum">
+              +{gained}
+            </span>{" "}
+            {points(gained)} za ten zestaw
+          </div>
+        )}
         <div className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
           <Count value={good} label="dobrze" tone="text-good" />
           <Count value={almost} label="prawie" tone="" />
@@ -295,4 +335,13 @@ function SpeakerIcon() {
       <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
     </svg>
   );
+}
+
+function newId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  // Starsze przeglądarki: losowy UUID v4 ręcznie.
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }

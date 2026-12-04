@@ -475,6 +475,18 @@ Lekcje i zwroty przeszły na inną platformę; Porto zostaje przy fiszkach ze s�
 
 ---
 
+## Faza 8 — „Mów na głos”
+
+- [x] Ćwiczenie mówienia w stylu metody Callana: pytanie głosem, odpowiedź na
+      głos pełnym zdaniem, wzorcowa odpowiedź, samoocena dobrze/prawie/źle
+- [x] Siedem schematów ze znanych słów: É um…?, Falas…?, Gostas de/Queres…?,
+      Tens…?, Onde está…?, Que horas são?, Quanto é…?
+- [x] Nagrania w głosie z ustawień od pierwszego zestawu (`tts.speak_many`)
+- [x] Wynik zestawu w `speaking_rounds`: punkty i odznaka „Na głos”;
+      harmonogram fiszek bez zmian
+
+---
+
 ## Szacunek całości
 
 | Faza | Zakres | Czas |

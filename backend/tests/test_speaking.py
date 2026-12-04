@@ -91,7 +91,7 @@ def test_drills_use_only_words_already_started(db, user):
     text = " ".join(d.question_pt + " " + d.answer_pt for d in drills)
     assert drills
     assert all(f"novo{n}" not in text for n in range(6)), "nieznane słowa nie trafiają do pytań"
-    assert any(d.pattern == "verbo" for d in drills)
+    assert any(d.pattern in ("verbo", "presente") for d in drills)
 
 
 def test_wrong_candidate_comes_from_the_same_deck(db, user):
@@ -183,3 +183,113 @@ def test_a_failed_recording_does_not_break_the_set(client, db, user, monkeypatch
     body = client.get("/api/speaking/drill?count=4").json()
     assert len(body["drills"]) == 4
     assert all(d["question_audio"] is None for d in body["drills"])
+
+
+# ── wyniki i punkty ───────────────────────────────────────────────────────
+def test_a_round_earns_points_and_counts_towards_the_badge(client, registered):
+    round_id = "6b1d3c1e-0c35-4a51-9d55-1f9a8f0c2b11"
+    body = client.post("/api/speaking/rounds", json={"id": round_id, "good": 8, "almost": 2, "bad": 2}).json()
+    assert body["xp_gained"] == 8 * 10 + 2 * 7 + 2 * 4
+
+    motivation = client.get("/api/stats/motivation").json()
+    assert motivation["xp"]["today"] == body["xp_gained"]
+    assert motivation["week"][-1]["xp"] == body["xp_gained"]
+    spoken = next(b for b in motivation["badges"] if b["id"] == "speaking")
+    assert spoken["value"] == 12
+    assert spoken["next"] == 25
+
+
+def test_the_same_round_sent_twice_counts_once(client, registered):
+    payload = {"id": "0d2f1e44-7a8b-4c6d-9e0f-112233445566", "good": 5, "almost": 0, "bad": 0}
+    client.post("/api/speaking/rounds", json=payload)
+    client.post("/api/speaking/rounds", json=payload)
+    motivation = client.get("/api/stats/motivation").json()
+    assert next(b for b in motivation["badges"] if b["id"] == "speaking")["value"] == 5
+    assert motivation["xp"]["total"] == 50
+
+
+# ── nowe schematy ─────────────────────────────────────────────────────────
+def _item(pt, pl="", pos="noun", article=None, gender=None):
+    item = Item(pt=pt, pl=pl, part_of_speech=pos, article=article, gender=gender)
+    item.id = 1
+    return item
+
+
+def test_present_tense_answers_in_the_first_person():
+    for seed in range(20):
+        drill = speaking.present_drill(_item("falar", pos="verb"), random.Random(seed))
+        assert drill.question_pt == "Falas português?"
+        assert drill.question_pl == "Mówisz po portugalsku?"
+        assert drill.answer_pt in {"Sim, falo português.", "Não, não falo português."}
+        if drill.cue == "nie":
+            assert drill.answer_pl == "Nie, nie mówię po portugalsku."
+    coffee = [speaking.present_drill(_item("beber", pos="verb"), random.Random(s)) for s in range(20)]
+    no = next(d for d in coffee if d.cue == "nie")
+    assert no.answer_pt == "Não, não bebo café."
+    assert no.answer_pl == "Nie, nie piję kawy."
+
+
+def test_have_drops_the_article_in_the_negative():
+    drills = [speaking.have_drill(_item("irmã", "siostra", gender="f"), random.Random(s)) for s in range(20)]
+    yes = next(d for d in drills if d.cue == "tak")
+    no = next(d for d in drills if d.cue == "nie")
+    assert yes.question_pt == "Tens uma irmã?"
+    assert yes.answer_pt == "Sim, tenho uma irmã."
+    assert yes.question_pl == "Masz siostrę?"
+    assert no.answer_pt == "Não, não tenho irmã."
+    assert no.answer_pl == "Nie, nie mam siostry."
+
+
+def test_where_contracts_de_with_the_article():
+    seen = {speaking.where_drill(_item("chave", article="a", gender="f"), "sofá", random.Random(s)).answer_pt
+            for s in range(30)}
+    assert seen == {
+        "A chave está em cima do sofá.",
+        "A chave está debaixo do sofá.",
+        "A chave está ao lado do sofá.",
+    }
+    drill = speaking.where_drill(_item("copo", article="o", gender="m"), "mesa", random.Random(1))
+    assert drill.question_pt == "Onde está o copo?"
+    assert drill.answer_pl.startswith("Szklanka jest ")
+
+
+def test_hours_use_feminine_one_and_two():
+    answers = {speaking.time_drill([1, 2, 3], random.Random(s)).answer_pt for s in range(30)}
+    assert answers == {"É uma hora.", "São duas horas.", "São três horas."}
+    assert speaking.time_drill([], random.Random(0)) is None
+
+
+def test_verbs_that_make_no_sense_after_gostar_stay_out_of_it(db, user):
+    precisar = _word(db, "precisar", "potrzebować", "verb")
+    _start(db, user, [precisar])
+    for seed in range(10):
+        for drill in speaking.build_drills(db, user, count=6, seed=seed):
+            assert "precisar" not in drill.question_pt
+            assert "Gostas de precisar" not in drill.question_pt
+
+
+def test_a_set_mixes_patterns(db, user):
+    home = Deck(slug="dom", name="Dom", position=1, is_shared=True)
+    db.add(home)
+    db.flush()
+    words = [
+        _word(db, "mesa", "stół", "noun", "a", "f", home, 0),
+        _word(db, "cama", "łóżko", "noun", "a", "f", home, 1),
+        _word(db, "chave", "klucz", "noun", "a", "f", home, 2),
+        _word(db, "copo", "szklanka", "noun", "o", "m", home, 3),
+        _word(db, "carro", "samochód", "noun", "o", "m", home, 4),
+        _word(db, "falar", "mówić", "verb"),
+        _word(db, "beber", "pić", "verb"),
+        *[_word(db, pt, pt, "num") for pt in ("um", "dois", "três", "quatro")],
+    ]
+    _start(db, user, words)
+    patterns = {d.pattern for d in speaking.build_drills(db, user, count=12, seed=2)}
+    assert {"isto", "presente", "ter", "onde", "horas"} <= patterns
+
+
+def test_polish_sentence_uses_one_meaning_not_the_whole_entry():
+    menu = Item(pt="ementa", pl="menu, karta dań", gender="f")
+    menu.id = 1
+    drill = speaking.noun_drill(menu, None, random.Random(0))
+    assert drill.cue == "menu, karta dań"
+    assert drill.answer_pl == "Tak, to jest menu."

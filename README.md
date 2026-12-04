@@ -72,16 +72,17 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
   za każdy dzień z wykonanym celem. Każdy poziom kosztuje o 100 punktów więcej
   od poprzedniego. Tytuły rosną od *Turista* przez *Morador* i *Tripeiro*
   (przezwisko mieszkańców Porto) do *Português de gema*.
-- **Odznaki** w sześciu torach, każdy z kilkoma stopniami: słownictwo, seria
+- **Odznaki** w siedmiu torach, każdy z kilkoma stopniami: słownictwo, seria
   (najdłuższa w historii), słowa utrwalone na długo (stabilność ≥ 21 dni),
-  wytrwałość (liczba odpowiedzi), ukończone talie, sesje bez pomyłki (od 10 kart).
+  wytrwałość (liczba odpowiedzi), ukończone talie, sesje bez pomyłki (od 10 kart)
+  i „Na głos” (zdania powiedziane w „Mów na głos”).
 - **Ekran „Dziś”** pokazuje poziom z paskiem punktów, cel dnia, ostatni tydzień
-  (koral z ptaszkiem = cel zrobiony) i najbliższą odznakę z tym, ile brakuje.
+  (pełne kółko z ptaszkiem = cel zrobiony) i najbliższą odznakę z tym, ile brakuje.
 - **Podsumowanie sesji** mówi, ile punktów przyniosła, i gratuluje nowego
   poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
   wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
 
-### Mów na głos (prototyp)
+### Mów na głos
 
 Ćwiczenie mówienia w stylu metody Callana, osobne od fiszek (`/mow`, przycisk
 pod „Ucz się”). Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos
@@ -90,21 +91,32 @@ pełnym zdaniem, odsłania wzorcową odpowiedź i ocenia się sam: dobrze / praw
 
 Pytania powstają ze **stałych schematów** (`services/speaking.py`), tylko ze
 słów, które uczeń już zaczął — bez modelu językowego, więc są przewidywalne,
-poprawne po europejsku i darmowe:
+poprawne po europejsku i darmowe. Polskie formy, których nie ma w słowniku
+(biernik, dopełniacz po przeczeniu, miejscownik), są wpisane ręcznie w tabelach
+— lepiej mniej pytań niż pytania z błędem w tłumaczeniu.
 
-- „É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.” Na ekranie stoi
-  polskie słowo („to jest: stół”), zamiast lektora pokazującego przedmiot.
-  Fałszywy kandydat pochodzi z tej samej talii. Bez dni tygodnia, pogody
-  i rzeczowników niepoliczalnych („É um arroz?” nie jest pytaniem).
-- „Gostas de beber café?” / „Queres…?” — dziesięć czasowników z ręcznie
-  dobranym dopełnieniem; ekran mówi, czy odpowiedzieć „tak”, czy „nie”.
-- „Quanto é dois mais três?” — dodawanie na znanych liczebnikach do 10.
+| Schemat | Przykład |
+|---|---|
+| É um…? | „É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.” |
+| Falas…? (o sobie) | „Falas português?” — „Sim, falo português.” |
+| Gostas de… / Queres…? | „Gostas de beber café?” — „Não, não gosto de beber café.” |
+| Tens…? | „Tens um carro?” — „Não, não tenho carro.” |
+| Onde está…? | „Onde está a chave?” — „A chave está em cima da mesa.” |
+| Que horas são? | „São duas horas.” / „É uma hora.” |
+| Quanto é…? | „Quanto é dois mais três?” — „Dois mais três são cinco.” |
+
+Przy pytaniach tak/nie ekran mówi, jak odpowiedzieć — uczeń ćwiczy formę, nie
+wymyśla treści. Zestaw miesza schematy, żeby w dwunastu pytaniach było ich jak
+najwięcej rodzajów. Pomijane są dni tygodnia, pogoda i rzeczowniki
+niepoliczalne („É um arroz?” nie jest pytaniem), a czasowniki bez sensu po
+„gostar de” („precisar”, „perceber”) trafiają tylko do pytań o siebie.
 
 Samoocena nie trafia do harmonogramu fiszek: mówienie zdaniami to inna
 umiejętność, a „powiedziałem dobrze” to za miękka ocena, żeby przesuwać na
-niej terminy. Brakujące nagrania pytań i odpowiedzi powstają od razu, zanim
-zestaw trafi na ekran (`tts.speak_many`, równolegle) — wszystko brzmi tym samym
-głosem z ustawień co fiszki, także przy pierwszym podejściu.
+niej terminy. Wynik zestawu zapisuje się w `speaking_rounds` i daje punkty
+(10 za „dobrze”, 7 za „prawie”, 4 za „źle”) oraz postęp odznaki „Na głos”.
+Brakujące nagrania pytań i odpowiedzi powstają od razu, zanim zestaw trafi na
+ekran (`tts.speak_many`) — wszystko brzmi tym samym głosem z ustawień co fiszki.
 
 ### Wygląd
 
