@@ -42,6 +42,7 @@ const SettingsPage = lazy(() =>
 );
 const StudyPage = lazy(() => import("@/pages/Study").then((m) => ({ default: m.StudyPage })));
 const SummaryPage = lazy(() => import("@/pages/Summary").then((m) => ({ default: m.SummaryPage })));
+const SpeakPage = lazy(() => import("@/pages/Speak").then((m) => ({ default: m.SpeakPage })));
 import { AuthProvider, useAuth } from "@/store/auth";
 import { watchConnection } from "@/store/session";
 import "./index.css";
@@ -231,6 +232,7 @@ function Shell() {
         <Route element={<FullScreenLayout />}>
           <Route path="/nauka" element={<StudyPage />} />
           <Route path="/podsumowanie" element={<SummaryPage />} />
+          <Route path="/mow" element={<SpeakPage />} />
           <Route path="/quizy/:attemptId" element={<QuizAttemptPage />} />
           <Route path="/quizy/:attemptId/wynik" element={<QuizResultPage />} />
         </Route>

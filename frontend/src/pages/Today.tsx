@@ -183,6 +183,13 @@ export function TodayPage() {
               {start.isPending ? "Przygotowuję…" : resumable ? "Wróć do sesji" : "Ucz się"}
             </Button>
           )}
+          <Link
+            to="/mow"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-line-strong px-5 py-[13px] text-[15px] font-medium text-ink hover:bg-surface-2"
+          >
+            Mów na głos
+            <span className="text-ink-3">· pytania jak u lektora</span>
+          </Link>
           {resumable && (
             <p className="mt-2 text-center text-[13px] text-ink-3">
               Przerwana sesja: zostało {resumable.tasks.length} z {resumable.planned_count} kart.

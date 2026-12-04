@@ -81,6 +81,30 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
   poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
   wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
 
+### Mów na głos (prototyp)
+
+Ćwiczenie mówienia w stylu metody Callana, osobne od fiszek (`/mow`, przycisk
+pod „Ucz się”). Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos
+pełnym zdaniem, odsłania wzorcową odpowiedź i ocenia się sam: dobrze / prawie
+/ źle. Błędne można od razu powtórzyć.
+
+Pytania powstają ze **stałych schematów** (`services/speaking.py`), tylko ze
+słów, które uczeń już zaczął — bez modelu językowego, więc są przewidywalne,
+poprawne po europejsku i darmowe:
+
+- „É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.” Na ekranie stoi
+  polskie słowo („to jest: stół”), zamiast lektora pokazującego przedmiot.
+  Fałszywy kandydat pochodzi z tej samej talii. Bez dni tygodnia, pogody
+  i rzeczowników niepoliczalnych („É um arroz?” nie jest pytaniem).
+- „Gostas de beber café?” / „Queres…?” — dziesięć czasowników z ręcznie
+  dobranym dopełnieniem; ekran mówi, czy odpowiedzieć „tak”, czy „nie”.
+- „Quanto é dois mais três?” — dodawanie na znanych liczebnikach do 10.
+
+Samoocena nie trafia do harmonogramu fiszek: mówienie zdaniami to inna
+umiejętność, a „powiedziałem dobrze” to za miękka ocena, żeby przesuwać na
+niej terminy. Pytanie bez nagrania brzmi głosem telefonu, a w tle powstaje
+nagranie na następny raz.
+
 ### Wygląd
 
 Minimalizm: papier i atrament. Tło w jasnej szałwii zamiast bieli, prawie czarny tekst, a akcentem jest
