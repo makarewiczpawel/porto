@@ -49,8 +49,8 @@ export function SettingsPage() {
   const settings = query.data;
 
   return (
-    <div className="safe-top-lg px-5">
-      <Link to="/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
+    <div className="safe-top-lg px-5 lg:max-w-[760px]">
+      <Link to="/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2 lg:hidden">
         <span aria-hidden="true">←</span> Dziś
       </Link>
       <h1 className="display mb-6 text-[40px]">Ustawienia</h1>

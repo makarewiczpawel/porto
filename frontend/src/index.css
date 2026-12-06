@@ -127,6 +127,19 @@ input:focus-visible {
 .safe-bottom {
   padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
 }
+/* Na komputerze nie ma wcięć ani paska gestów, za to okno ma krawędź, do
+   której przyciski się kleiły. Większy odstęp tylko od szerokości `lg`. */
+@media (min-width: 64rem) {
+  .safe-top {
+    padding-top: 1.75rem;
+  }
+  .safe-top-lg {
+    padding-top: 3rem;
+  }
+  .safe-bottom {
+    padding-bottom: 1.75rem;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

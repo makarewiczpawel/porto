@@ -44,7 +44,7 @@ export function DictionaryPage() {
       </div>
 
       <div className="grid gap-2.5">
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5">
+        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 lg:max-w-[560px]">
           <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-3" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
@@ -81,7 +81,7 @@ export function DictionaryPage() {
           <Label className="mb-2 mt-4">
             {query.data.total} {plural(query.data.total, "słowo", "słowa", "słów")}
           </Label>
-          <div className="grid gap-2">
+          <div className="grid gap-2 lg:grid-cols-2 xl:grid-cols-3">
             {query.data.items.map((item) => (
               <ItemRow key={item.id} item={item} />
             ))}
@@ -162,7 +162,7 @@ export function ItemDetailPage() {
   const item = query.data;
 
   return (
-    <div className="safe-top-lg px-5">
+    <div className="safe-top-lg px-5 lg:max-w-[760px]">
       <Link to="/slownik" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Słownik
       </Link>

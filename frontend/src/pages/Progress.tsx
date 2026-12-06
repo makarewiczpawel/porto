@@ -33,9 +33,14 @@ export function ProgressPage() {
     <div className="safe-top-lg px-5">
       <h1 className="display mb-8 text-[40px]">Postęp</h1>
 
-      <LevelAndBadges />
+      {/* Na komputerze dwie kolumny: poziom i odznaki obok liczb i wykresów. */}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-14">
+      <div className="min-w-0">
+        <LevelAndBadges />
+      </div>
 
-      <div className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6">
+      <div className="min-w-0">
+      <div className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6 lg:mt-0">
         <Tile value={data.streak} label="dni z rzędu" tone="" />
         <Tile value={states.review ?? 0} label="znanych słów" tone="" />
         {/* Retencja, nie skuteczność od początku świata: liczy ostatni miesiąc
@@ -95,6 +100,8 @@ export function ProgressPage() {
           <Row label="Słów jeszcze nieruszonych" value={summary.data?.new_available ?? 0} />
         </div>
       </Card>
+      </div>
+      </div>
     </div>
   );
 }

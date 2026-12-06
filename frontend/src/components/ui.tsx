@@ -142,3 +142,20 @@ export function ErrorNote({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/**
+ * Podpowiedź klawisza — tylko na komputerze, gdzie jest klawiatura.
+ * Na telefonie znika, żeby nie zaśmiecać przycisków.
+ */
+export function Kbd({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <kbd
+      className={cx(
+        "hidden min-w-[20px] place-items-center rounded-md border border-line-strong px-1.5 py-px font-[inherit] text-[11px] font-medium leading-4 text-ink-3 lg:inline-grid",
+        className,
+      )}
+    >
+      {children}
+    </kbd>
+  );
+}
