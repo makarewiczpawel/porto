@@ -157,7 +157,7 @@ export function StudyPage() {
         </div>
       )}
 
-      <div className="flex flex-1 flex-col px-4 pb-4">
+      <div className="flex flex-1 flex-col px-4 pb-4 lg:pb-8">
         {task && (
           <>
             <span className="mb-3 self-start rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-accent">

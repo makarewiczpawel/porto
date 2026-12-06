@@ -27,7 +27,7 @@ export function DecksPage() {
         {plural(words, "słowo", "słowa", "słów")}
         {finished > 0 && ` · ukończone: ${finished}`}
       </p>
-      <ul className="mt-6 border-t border-line">
+      <ul className="mt-6 border-t border-line lg:grid lg:grid-cols-2 lg:gap-x-12">
         {decks.map((deck) => {
           const done = deck.total > 0 && deck.learned >= deck.total;
           const pct = deck.total ? Math.round((deck.learned / deck.total) * 100) : 0;
@@ -120,7 +120,7 @@ export function DeckDetailPage() {
       : null;
 
   return (
-    <div className="safe-top-lg px-5">
+    <div className="safe-top-lg px-5 lg:max-w-[880px]">
       <Link to="/talie" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Talie
       </Link>

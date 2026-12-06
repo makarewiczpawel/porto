@@ -85,12 +85,12 @@ export function TodayPage() {
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[13px] text-ink-3 first-letter:uppercase">{today()}</div>
-          <h1 className="display mt-1 text-[40px]">{greeting(user?.display_name ?? "")}</h1>
+          <h1 className="display mt-1 text-[40px] lg:text-[56px]">{greeting(user?.display_name ?? "")}</h1>
         </div>
         <Link
           to="/ustawienia"
           aria-label="Ustawienia"
-          className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full text-ink-2 hover:bg-surface-2"
+          className="mt-1 grid h-9 w-9 flex-none place-items-center rounded-full text-ink-2 hover:bg-surface-2 lg:hidden"
         >
           <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="12" cy="12" r="3" />
@@ -106,12 +106,18 @@ export function TodayPage() {
         </p>
       )}
 
+      {/* Na szerokim ekranie dwie kolumny: po lewej to, co do zrobienia
+          dziś, po prawej tydzień, poziom i odznaka. Na telefonie i na małym
+          laptopie jedna pod drugą — przy 1024 px lewa kolumna robiła się za
+          wąska i przyciski łamały się na dwie linie. */}
+      <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-16">
+      <div className="min-w-0 lg:max-w-[640px] xl:max-w-none">
       {/* Cel dnia: dwie duże liczby i jedna cienka linia. To jest powód,
           dla którego otwiera się aplikację, więc stoi najwyżej. */}
-      <section className="mt-9" aria-label="Cel dnia">
+      <section className="mt-9 lg:mt-12" aria-label="Cel dnia">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="text-[56px] font-light leading-none tracking-[-0.04em] tnum">
+            <div className="text-[56px] font-light leading-none tracking-[-0.04em] tnum lg:text-[80px]">
               {data.done_today}
               <span className="text-ink-3">/{data.goal}</span>
             </div>
@@ -203,14 +209,19 @@ export function TodayPage() {
           <CatchUpCard plan={data.catch_up} />
         </div>
       )}
+      </div>
 
-      <Motivation />
+      <aside className="min-w-0 lg:max-w-[640px] xl:mt-12 xl:max-w-none xl:border-l xl:border-line xl:pl-12">
+        <Motivation />
 
-      <nav className="mt-10 border-t border-line" aria-label="Skróty">
-        <Shortcut to="/talie" label="Talie" hint="ucz się jednego tematu" />
-        <Shortcut to="/quizy" label="Quiz" hint="sprawdź się bez wpływu na powtórki" />
-        <Shortcut to="/slownik" label="Słownik" hint="szukaj, dodawaj, słuchaj" />
-      </nav>
+        {/* Na komputerze te same miejsca są w bocznym pasku. */}
+        <nav className="mt-10 border-t border-line lg:hidden" aria-label="Skróty">
+          <Shortcut to="/talie" label="Talie" hint="ucz się jednego tematu" />
+          <Shortcut to="/quizy" label="Quiz" hint="sprawdź się bez wpływu na powtórki" />
+          <Shortcut to="/slownik" label="Słownik" hint="szukaj, dodawaj, słuchaj" />
+        </nav>
+      </aside>
+      </div>
     </div>
   );
 }
@@ -230,7 +241,7 @@ function Motivation() {
   const { xp } = data;
   return (
     <>
-      <section className="mt-10" aria-label="Ostatni tydzień">
+      <section className="mt-10 xl:mt-0" aria-label="Ostatni tydzień">
         <div className="mb-4 flex items-baseline justify-between gap-2">
           <Label>Tydzień</Label>
           <span className="text-[13px] text-ink-3 tnum">

@@ -51,7 +51,7 @@ export function QuizzesPage() {
       : null;
 
   return (
-    <div className="safe-top-lg px-5">
+    <div className="safe-top-lg px-5 lg:max-w-[760px]">
       <h1 className="display mb-6 text-[40px]">Quizy</h1>
 
       <div className="grid gap-3">
@@ -300,7 +300,7 @@ export function QuizAttemptPage() {
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pb-4">
+      <div className="flex flex-1 flex-col px-4 pb-4 lg:pb-8">
         <span className="mb-3 self-start rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
           {attempt.name}
         </span>

@@ -15,7 +15,7 @@ import { api } from "@/api/client";
 import { say, stop, unlockAudio } from "@/api/speech";
 import type { SpeakingDrill, SpeakingSet } from "@/api/types";
 import { points } from "@/components/motivation";
-import { Button, Spinner, cx, plural } from "@/components/ui";
+import { Button, Kbd, Spinner, cx, plural } from "@/components/ui";
 
 type Grade = "good" | "almost" | "bad";
 
@@ -72,6 +72,39 @@ export function SpeakPage() {
       // Bez zasięgu zestaw po prostu nie liczy się do punktów — ćwiczenie było.
       .catch(() => setGained(0));
   }, [finished, gained, grades, queryClient]);
+
+  // Klawiatura na komputerze: spacja lub Enter odsłania odpowiedź,
+  // 1/2/3 to źle/prawie/dobrze (w kolejności przycisków), R powtarza pytanie.
+  useEffect(() => {
+    if (!drill) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      // Spacja i Enter na przycisku z fokusem kliknęłyby go drugi raz.
+      const onControl = target && ["BUTTON", "A", "INPUT", "TEXTAREA"].includes(target.tagName);
+      if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+        void say(drill.question_pt, { url: drill.question_audio });
+        return;
+      }
+      if (!revealed && (event.key === " " || event.key === "Enter")) {
+        if (onControl) return;
+        event.preventDefault();
+        setRevealed(true);
+        void say(drill.answer_pt, { url: drill.answer_audio });
+        return;
+      }
+      const grade = revealed ? ({ "1": "bad", "2": "almost", "3": "good" } as const)[event.key as "1" | "2" | "3"] : undefined;
+      if (grade) {
+        event.preventDefault();
+        stop();
+        setGrades((current) => ({ ...current, [drill.id]: grade }));
+        setIndex((current) => current + 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [drill, revealed]);
 
   // Pierwsze otwarcie nagrywa pytania głosem z ustawień — to chwila, ale
   // dzięki niej nic nie zabrzmi głosem telefonu.
@@ -264,20 +297,26 @@ export function SpeakPage() {
       <div className="pb-4 pt-4">
         {revealed ? (
           <div className="grid grid-cols-3 gap-2">
-            <GradeButton onClick={() => grade("bad")} tone="bad">
+            <GradeButton onClick={() => grade("bad")} tone="bad" shortcut="1">
               Źle
             </GradeButton>
-            <GradeButton onClick={() => grade("almost")} tone="almost">
+            <GradeButton onClick={() => grade("almost")} tone="almost" shortcut="2">
               Prawie
             </GradeButton>
-            <GradeButton onClick={() => grade("good")} tone="good">
+            <GradeButton onClick={() => grade("good")} tone="good" shortcut="3">
               Dobrze
             </GradeButton>
           </div>
         ) : (
           <>
             <p className="mb-3 text-center text-[14px] text-ink-3">Odpowiedz na głos, potem sprawdź.</p>
-            <Button onClick={reveal}>Pokaż odpowiedź</Button>
+            <Button onClick={reveal}>
+              Pokaż odpowiedź
+              <Kbd className="border-accent-ink/40 text-accent-ink/70">spacja</Kbd>
+            </Button>
+            <p className="mt-3 hidden text-center text-[13px] text-ink-3 lg:block">
+              <Kbd className="mr-1 align-middle">R</Kbd> powtarza pytanie
+            </p>
           </>
         )}
       </div>
@@ -307,23 +346,26 @@ function GradeButton({
   children,
   onClick,
   tone,
+  shortcut,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   tone: "good" | "almost" | "bad";
+  shortcut: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cx(
-        "rounded-full border py-[14px] text-[15px] font-medium transition active:opacity-80",
+        "inline-flex items-center justify-center gap-2 rounded-full border py-[14px] text-[15px] font-medium transition active:opacity-80",
         tone === "good" && "border-good bg-good text-surface",
         tone === "almost" && "border-line-strong text-ink",
         tone === "bad" && "border-bad-line text-bad",
       )}
     >
       {children}
+      <Kbd className={tone === "good" ? "border-surface/40 text-surface/80" : ""}>{shortcut}</Kbd>
     </button>
   );
 }

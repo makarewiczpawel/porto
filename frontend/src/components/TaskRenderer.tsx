@@ -11,7 +11,7 @@ import { SpeakButton } from "./SpeakButton";
 import { Translate } from "./modes/Translate";
 import { TypeAnswer } from "./modes/TypeAnswer";
 import { WordBank } from "./modes/WordBank";
-import { Button, cx } from "./ui";
+import { Button, Kbd, cx } from "./ui";
 
 export interface AnswerEvent {
   rating?: number;
@@ -211,7 +211,10 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
             </div>
             {!revealed ? (
               <div className="text-[13px] text-ink-3">
-                Tapnij, żeby odsłonić
+                <span className="lg:hidden">Tapnij, żeby odsłonić</span>
+                <span className="hidden lg:inline">
+                  Kliknij albo naciśnij <Kbd className="mx-0.5 align-middle">spacja</Kbd>, żeby odsłonić
+                </span>
               </div>
             ) : (
               <div className="animate-reveal grid justify-items-center gap-3">
@@ -265,7 +268,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
       {revealed && !locked && (
         <div className="animate-reveal">
           <div className="mb-2 text-center text-xs text-ink-3">
-            Jak dobrze pamiętałeś?
+            Jak poszło?
           </div>
           <div className="grid grid-cols-4 gap-2">
             {RATINGS.map((rating) => (
@@ -280,10 +283,11 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                   })
                 }
                 className={cx(
-                  "grid gap-0.5 rounded-xl border border-line bg-surface px-1 py-2.5 text-[13px] font-semibold transition",
+                  "relative grid gap-0.5 rounded-xl border border-line bg-surface px-1 py-2.5 text-[13px] font-semibold transition",
                   rating.tone,
                 )}
               >
+                <Kbd className="absolute left-1.5 top-1.5">{rating.value}</Kbd>
                 {rating.label}
                 <small className="text-[12px] font-normal text-ink-3">
                   {task.intervals?.[String(rating.value)] ?? ""}
@@ -381,7 +385,7 @@ function MultipleChoice({
               onClick={() => choose(index)}
               disabled={picked !== null}
               className={cx(
-                "grid min-h-[76px] place-items-center rounded-2xl border px-3 py-4 text-center text-[15px] font-medium leading-snug transition",
+                "relative grid min-h-[76px] place-items-center rounded-2xl border px-3 py-4 text-center text-[15px] font-medium leading-snug transition",
                 !questionIsPortuguese && "pt text-[17px]",
                 isAnswer && "border-good bg-good-soft text-good",
                 isWrongPick && "border-bad bg-bad-soft text-bad",
@@ -393,6 +397,7 @@ function MultipleChoice({
                   "border-line bg-surface opacity-60",
               )}
             >
+              <Kbd className="absolute left-2.5 top-2.5">{index + 1}</Kbd>
               {option}
             </button>
           );
@@ -578,7 +583,9 @@ export function Feedback({
   return (
     <div
       className={cx(
-        "safe-bottom animate-reveal -mx-4 grid gap-2.5 border-t px-4 pb-4 pt-3.5",
+        // Na telefonie pasek przyklejony do dołu ekranu; na komputerze osobna
+        // karta — pasek urwany w połowie szerokiego okna wyglądał na zgubiony.
+        "safe-bottom animate-reveal -mx-4 grid gap-2.5 border-t px-4 pb-4 pt-3.5 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:px-6 lg:pt-6",
         isCorrect && !almost && "border-good-line bg-good-soft",
         (almost || (summary && !isCorrect)) && "border-warm/40 bg-warm/10",
         !isCorrect && !summary && "border-bad-line bg-bad-soft",
@@ -679,6 +686,7 @@ export function Feedback({
 
       <Button onClick={onNext} autoFocus>
         Dalej
+        <Kbd className="border-accent-ink/40 text-accent-ink/70">Enter</Kbd>
       </Button>
     </div>
   );

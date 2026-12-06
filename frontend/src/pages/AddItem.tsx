@@ -14,7 +14,7 @@ export function AddItemPage() {
   const [tab, setTab] = useState<"one" | "many" | "ai">("one");
 
   return (
-    <div className="safe-top-lg px-5">
+    <div className="safe-top-lg px-5 lg:max-w-[760px]">
       <Link to="/slownik" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
         <span aria-hidden="true">←</span> Słownik
       </Link>

@@ -131,6 +131,28 @@ Instrument Serif tylko w dużych nagłówkach, Geist we wszystkim, co się czyta
 w paczce aplikacji, więc działają bez zasięgu. Tło jest zawsze jasne, także przy trybie ciemnym w telefonie — na jasnym czyta się lepiej.
 Ikona: dwie fiszki z literą „ã” na tej samej szałwii.
 
+### Na komputerze
+
+Od szerokości 1024 px dolny pasek zakładek zamienia się w boczny panel ze
+wszystkim, co aplikacja potrafi: Dziś, Talie, Słownik, Quizy, Postęp, a pod
+„Więcej” Mów na głos i Dodaj słowa; na dole poziom z punktami i Ustawienia.
+Ekrany rozkładają się szerzej: Postęp na dwie kolumny (poziom i odznaki obok
+statystyk), Talie na dwie, Słownik na dwie–trzy, a Dziś od 1280 px stawia
+tydzień, poziom i najbliższą odznakę obok celu dnia. Nauka i „Mów na głos”
+zostają w jednej, wyśrodkowanej kolumnie — nic nie odciąga od pytania.
+
+Skróty klawiszowe (podpowiedzi widać tylko na komputerze):
+
+| Gdzie | Klawisz | Co robi |
+|---|---|---|
+| Fiszka | spacja | odsłania odpowiedź |
+| Fiszka po odsłonięciu | 1–4 | Znów / Trudne / Dobrze / Łatwe |
+| Wybór z czterech | 1–4 | wybiera odpowiedź |
+| Po odpowiedzi | Enter | dalej |
+| Mów na głos | spacja lub Enter | pokazuje wzorcową odpowiedź |
+| Mów na głos | 1 / 2 / 3 | Źle / Prawie / Dobrze |
+| Mów na głos | R | odtwarza pytanie jeszcze raz |
+
 ### Kolejność kart w sesji
 
 Materiał układa się w taliach tematycznie: pory roku obok siebie, kolory obok
