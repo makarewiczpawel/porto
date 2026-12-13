@@ -96,9 +96,9 @@ export async function synthesizeBatch(env: Env, voice: string, limit: number) {
   let failed = 0;
   let streak = 0;
   let error: string | null = null;
-  // Darmowy plan pozwala na 50 wywołań zewnętrznych w jednym żądaniu, więc
-  // porcja jest przycięta — front i tak woła w pętli aż do zera.
-  for (const [text, speed] of missing.slice(0, Math.min(limit, 40))) {
+  // Porcja jak w dawnym backendzie (front woła w pętli aż do zera). Płatny
+  // plan Workers pozwala na tysiące wywołań zewnętrznych w jednym żądaniu.
+  for (const [text, speed] of missing.slice(0, limit)) {
     try {
       await tts.speak(env, text, voice, speed);
       done += 1;
@@ -120,7 +120,7 @@ export async function synthesizeBatch(env: Env, voice: string, limit: number) {
   return { done, failed, remaining: Math.max(remaining - done, 0), error };
 }
 
-export const TOP_UP_LIMIT = 40;
+export const TOP_UP_LIMIT = 90;
 
 /** Dogrywa brakujące nagrania dla podanych pozycji — w tle, po odpowiedzi HTTP. */
 export async function synthesizeForItems(env: Env, itemIds: string[], voice: string, limit = TOP_UP_LIMIT): Promise<number> {

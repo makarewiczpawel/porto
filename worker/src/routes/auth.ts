@@ -9,7 +9,7 @@ import {
   createRefreshToken,
   decodeToken,
   hashPassword,
-  isLegacyHash,
+  needsRehash,
   loadUser,
   rateLimit,
   requireUser,
@@ -64,22 +64,7 @@ auth.post('/register', async (c) => {
     email,
   );
   const now = iso();
-  if (existing) {
-    // Konto przeniesione z dawnego backendu ma skrót argon2, którego Worker
-    // nie sprawdza. Rejestracja z poprawnym kodem zaproszenia ustawia mu
-    // wtedy nowe hasło — postęp nauki zostaje na miejscu.
-    if (!isLegacyHash(existing.password_hash)) throw conflict('EMAIL_TAKEN', 'Konto z tym adresem już istnieje.');
-    await run(
-      c.env.DB,
-      'UPDATE users SET password_hash = ?, last_login_at = ? WHERE id = ?',
-      await hashPassword(c.env, body.password),
-      now,
-      existing.id,
-    );
-    const user = (await loadUser(c.env.DB, existing.id))!;
-    await setRefresh(c, user.id);
-    return c.json({ access_token: await createAccessToken(c.env, user.id), token_type: 'bearer', user: userOut(user) });
-  }
+  if (existing) throw conflict('EMAIL_TAKEN', 'Konto z tym adresem już istnieje.');
   const id = uuid();
   await c.env.DB.batch([
     c.env.DB.prepare(
@@ -97,16 +82,17 @@ auth.post('/login', async (c) => {
   const body = parse<any>(LoginIn, await jsonBody(c.req.raw));
   const email = body.email.trim().toLowerCase();
   const row = await first<{ id: string; password_hash: string }>(c.env.DB, 'SELECT id, password_hash FROM users WHERE lower(email) = ?', email);
-  if (row && isLegacyHash(row.password_hash)) {
-    throw unauthorized(
-      'PASSWORD_RESET_REQUIRED',
-      'Po przeprowadzce aplikacji trzeba raz ustawić hasło na nowo: załóż konto na ten sam e-mail z kodem zaproszenia. Postęp nauki zostaje.',
-    );
-  }
   if (!row || !(await verifyPassword(c.env, body.password, row.password_hash))) {
     throw unauthorized('CREDENTIALS_INVALID', 'Nieprawidłowy e-mail lub hasło.');
   }
-  await run(c.env.DB, 'UPDATE users SET last_login_at = ? WHERE id = ?', iso(), row.id);
+  // Skrót z dawnego backendu (argon2) albo słabszy niż obecny zapisuje się
+  // na nowo — przy następnym logowaniu sprawdzenie jest już tanie.
+  if (needsRehash(row.password_hash)) {
+    await run(c.env.DB, 'UPDATE users SET password_hash = ?, last_login_at = ? WHERE id = ?',
+      await hashPassword(c.env, body.password), iso(), row.id);
+  } else {
+    await run(c.env.DB, 'UPDATE users SET last_login_at = ? WHERE id = ?', iso(), row.id);
+  }
   const user = (await loadUser(c.env.DB, row.id))!;
   await setRefresh(c, user.id);
   return c.json({ access_token: await createAccessToken(c.env, user.id), token_type: 'bearer', user: userOut(user) });

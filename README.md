@@ -297,10 +297,11 @@ Lokalnie: `cd worker && npm run dev` (lokalne D1 i R2, port 8787), sekrety w
 `npm test` (zgodność FSRS z py-fsrs). Worker ma włączone Workers Logs, Traces
 i Smart Placement.
 
-**Hasła.** Worker trzyma hasła jako PBKDF2 z „pieprzem” z sekretów. Konto
-przeniesione z dawnego backendu (skrót argon2) przy pierwszym logowaniu dostaje
-komunikat i ustawia hasło raz na nowo przez rejestrację na ten sam e-mail z kodem
-zaproszenia — postęp nauki zostaje.
+**Hasła.** Worker trzyma hasła jako PBKDF2-SHA256 (100 tys. iteracji) z „pieprzem”
+z sekretów. Konta przeniesione z dawnego backendu mają skróty argon2id — Worker
+sprawdza je przy logowaniu (`worker/src/services/argon2.ts`, wymaga płatnego planu
+Workers: ~64 MB pamięci na jedno sprawdzenie) i od razu zapisuje hasło na nowo jako
+PBKDF2. Dla użytkownika nic się nie zmienia.
 
 **Frontend — Cloudflare Pages.** Root directory `frontend`, build `npm run build`, output `dist`,
 zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Plik `public/_redirects` obsługuje
