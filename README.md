@@ -189,13 +189,19 @@ uważać, że te karty są na dziś, i ma rację; opóźnienie jest częścią o
 
 | Warstwa | Technologia |
 |---|---|
-| Backend | FastAPI · SQLAlchemy 2.0 · Alembic · PostgreSQL 15+ |
-| Harmonogram powtórek | `fsrs` (py-fsrs 6.x) |
-| Ocena odpowiedzi | `rapidfuzz` (tolerancja literówek i akcentów) |
-| Wymowa | Google Cloud Text-to-Speech (pt-PT), nagrania w bazie |
-| AI | Anthropic Messages API (`anthropic`), model z `AI_MODEL` |
+| Backend (produkcja) | Cloudflare Workers · TypeScript · Hono (`worker/`) |
+| Baza | Cloudflare D1 (SQLite) |
+| Nagrania wymowy | Cloudflare R2 (`porto-audio`) |
+| Harmonogram powtórek | FSRS-6 przeniesiony 1:1 z py-fsrs 6.3.2 (`worker/src/services/fsrs.ts`) |
+| Wymowa | Google Cloud Text-to-Speech (pt-PT) |
+| AI | Anthropic Messages API, model z `AI_MODEL` |
 | Frontend | React 18 · Vite · TypeScript · Tailwind CSS 4 · TanStack Query · Zustand |
-| Hosting | Railway (API + baza) · Cloudflare Pages (frontend) |
+| Hosting | Cloudflare Workers (API, `api-porto.pmakarewicz.com`) · Cloudflare Pages (frontend) |
+
+Pierwotny backend w Pythonie (FastAPI · SQLAlchemy · PostgreSQL, katalog `backend/`)
+działał na Railway do grudnia 2026. Został w repozytorium jako wzorzec: jego testy
+opisują zachowanie, które Worker odtwarza, a porównanie obu na tych samych danych
+dało identyczne odpowiedzi.
 
 ## Uruchomienie lokalne
 
@@ -268,28 +274,31 @@ docs/
 
 ## Wdrożenie
 
-**Backend — Railway.** Dodaj PostgreSQL i usługę z tego repo, ustaw **Root Directory: `backend`**.
-`Procfile` odpala migracje i bazę startową przed startem serwera (seed jest idempotentny, więc
-bezpiecznie chodzi przy każdym restarcie). Zmienne:
+**API — Cloudflare Workers** (`worker/`, Worker `porto-api`, domena
+`api-porto.pmakarewicz.com`). Wdrożenie ręczne:
 
-```
-DATABASE_URL=${{Postgres.DATABASE_URL}}
-JWT_SECRET=<openssl rand -base64 36>
-JWT_REFRESH_SECRET=<openssl rand -base64 36>
-INVITE_CODE=<własny kod>
-CORS_ORIGINS=https://porto.pmakarewicz.com
-COOKIE_DOMAIN=.pmakarewicz.com
-COOKIE_SECURE=true
-COOKIE_SAMESITE=lax
-GOOGLE_TTS_API_KEY=<klucz API z Google Cloud>
-ANTHROPIC_API_KEY=<klucz z console.anthropic.com>
-AI_MONTHLY_BUDGET_USD=5
+```bash
+cd worker
+npm install
+npm run deploy          # migracje D1 na zdalnej bazie + wrangler deploy
 ```
 
-Przy generowaniu domeny Railway pyta o port aplikacji — podaj **8080**. Serwer słucha na
-`$PORT`, a gdy hosting nie ustawi tej zmiennej, schodzi właśnie na 8080.
+Z sesji Claude Code: `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=… npm run deploy`.
 
-Po wdrożeniu `GET /api/health` powinien zwrócić `{"status":"ok","db":true}`.
+Sekrety (`npx wrangler secret put NAZWA`), nigdy w repo: `JWT_SECRET`,
+`JWT_REFRESH_SECRET`, `PASSWORD_PEPPER`, `INVITE_CODE`, `GOOGLE_TTS_API_KEY`,
+`ANTHROPIC_API_KEY`. Zmienne jawne są w `worker/wrangler.jsonc`.
+
+Po wdrożeniu `GET /api/health` zwraca `{"status":"ok","db":true,"runtime":"cloudflare-workers"}`.
+
+Lokalnie: `cd worker && npm run dev` (lokalne D1 i R2, port 8787), sekrety w
+`worker/.dev.vars`. Testy: `npm run check` (typy) i `npm test` (zgodność FSRS
+z py-fsrs).
+
+**Hasła.** Worker trzyma hasła jako PBKDF2 z „pieprzem” z sekretów. Konto
+przeniesione z dawnego backendu (skrót argon2) przy pierwszym logowaniu dostaje
+komunikat i ustawia hasło raz na nowo przez rejestrację na ten sam e-mail z kodem
+zaproszenia — postęp nauki zostaje.
 
 **Frontend — Cloudflare Pages.** Root directory `frontend`, build `npm run build`, output `dist`,
 zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Plik `public/_redirects` obsługuje
@@ -297,6 +306,11 @@ przekierowanie tras SPA.
 
 > Vite wkleja `VITE_API_URL` **w czasie builda**. Zmiana tej zmiennej wymaga ponownego
 > uruchomienia deploya — inaczej w plikach zostanie stary adres.
+
+**Przeprowadzka z Railway** (zrobiona w grudniu 2026) szła skryptami z
+`worker/scripts/`: `export_postgres.py` albo `pull_railway.mjs` (zrzut tabel i nagrań)
+i `import_d1.mjs` (wgranie do D1/R2 przez trasy `/api/admin/*`, aktywne tylko z
+sekretem `ADMIN_IMPORT_KEY`, który po przeprowadzce został usunięty).
 
 ## Wymowa
 
@@ -307,17 +321,12 @@ z ponadstukrotnym zapasem.
 ```bash
 # 1. Klucz: konsola Google Cloud → włącz „Cloud Text-to-Speech API"
 #    → API i usługi → Dane logowania → Utwórz klucz API
-#    → w Railway dodaj zmienną GOOGLE_TTS_API_KEY
-
-# 2. Synteza (lokalnie albo w konsoli Railway, katalog `backend`)
-python -m scripts.synthesize_all --dry-run   # ile i za ile
-python -m scripts.synthesize_all             # nagrywa brakujące
+#    → cd worker && npx wrangler secret put GOOGLE_TTS_API_KEY
 ```
 
-Skrypt jest wznawialny — przerwanie kosztuje najwyżej jedno nagranie. Domyślnie nagrywa dla
-głosów faktycznie wybranych na kontach.
+Nagrania leżą w R2 (`porto-audio`, klucz `audio/<sha256>.mp3`), a w D1 tylko ich metadane.
 
-Konsola nie jest już jednak potrzebna: **Ustawienia → Wymowa** pokazują, ile nagrań istnieje
+Konsola nie jest potrzebna: **Ustawienia → Wymowa** pokazują, ile nagrań istnieje
 dla wybranego głosu, i mają przycisk, który dogrywa brakujące. To ważne, bo nagrania są
 kluczowane nazwą głosu — zmiana głosu nie przerabia istniejących, tylko odsyła aplikację po
 zbiór, którego jeszcze nie ma. Zanim ten licznik powstał, wyglądało to jak „zmiana głosu nic
@@ -386,8 +395,9 @@ polecenie „pisz po europejsku" model traktuje jak sugestię, a konkretną list
 samym formacie, który przyjmuje import, więc plik stąd wraca tam bez żadnej obróbki — to jest
 realna kopia, nie raport do oglądania. JSON dokłada zdania przykładowe i przypisanie do talii.
 
-Historia powtórek i harmonogram FSRS zostają w bazie; ich kopię robi Railway. Sam eksport
-odtwarza materiał, nie postęp.
+Historia powtórek i harmonogram FSRS zostają w bazie D1; Cloudflare trzyma jej historię
+zmian (Time Travel) i pozwala cofnąć bazę do wybranej chwili. Sam eksport odtwarza
+materiał, nie postęp.
 
 ## CI
 
