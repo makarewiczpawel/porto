@@ -22,8 +22,9 @@ Zasady z przeglądu, których się trzymamy:
 - sekrety tylko przez `wrangler secret put`, lista w `secrets.required` w `wrangler.jsonc`
 - logi w JSON (`src/log.ts`), sekrety porównywane w stałym czasie (`secretEquals`)
 - praca po odpowiedzi tylko przez `c.executionCtx.waitUntil(...)`
-- darmowy plan: 50 zapytań D1 na żądanie (zapisy zbierać w `db.batch`), 10 ms CPU —
-  nie wczytuj całego słownika tam, gdzie wystarczy zapytanie SQL
+- konto ma płatny plan Workers (30 s CPU, 1000 zapytań D1 i 10 000 wywołań
+  zewnętrznych na żądanie), ale zapisy i tak zbieraj w `db.batch`, a tam, gdzie
+  wystarczy zapytanie SQL, nie wczytuj całego słownika — szybciej i taniej
 
 Wdrożenie Workera z sesji Claude Code:
 `cd worker && CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=… npm run deploy`.

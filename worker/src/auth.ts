@@ -2,17 +2,17 @@
  * Logowanie: JWT (HS256, zgodne z PyJWT — tokeny wydane przez stary backend
  * działają dalej, o ile sekrety są te same), hasła i ciasteczko odświeżania.
  *
- * Hasła: PBKDF2-SHA256 z WebCrypto i „pieprzem” trzymanym w sekretach Workera.
- * Argon2 z dawnego backendu jest w Workerze za drogi (darmowy plan daje 10 ms
- * CPU na żądanie), więc stary skrót nie jest tu weryfikowany. Konto z takim
- * skrótem ustawia hasło na nowo przez rejestrację z kodem zaproszenia — patrz
- * routes/auth.ts. Wyciek samej bazy nie wystarcza do łamania haseł: bez
- * pieprzu z sekretów nie da się ich sprawdzać.
+ * Hasła: PBKDF2-SHA256 z WebCrypto (100 tys. iteracji — górna granica
+ * Workers) i „pieprzem” trzymanym w sekretach Workera, więc wyciek samej bazy
+ * nie wystarcza do łamania haseł. Skróty argon2id z dawnego backendu są
+ * sprawdzane przy logowaniu (services/argon2.ts, wymaga płatnego planu) i od
+ * razu zapisywane na nowo jako PBKDF2.
  */
 import type { Context, Next } from 'hono';
 import { config, type AppEnv, type CurrentUser, type Env } from './env';
 import { first, run } from './db';
 import { tooMany, unauthorized } from './http';
+import { verifyArgon2id } from './services/argon2';
 
 const enc = new TextEncoder();
 
@@ -83,7 +83,7 @@ export async function decodeToken(env: Env, token: string, kind: string): Promis
 }
 
 // ── hasła ────────────────────────────────────────────────────────────────
-const PBKDF2_ITERATIONS = 20_000;
+const PBKDF2_ITERATIONS = 100_000;
 
 async function derive(password: string, salt: Uint8Array, iterations: number, pepper: string): Promise<Uint8Array> {
   const material = await crypto.subtle.importKey('raw', enc.encode(`${pepper}\u0000${password}`), 'PBKDF2', false, ['deriveBits']);
@@ -101,7 +101,12 @@ export async function hashPassword(env: Env, password: string): Promise<string> 
 
 export const isLegacyHash = (stored: string) => stored.startsWith('$argon2');
 
+/** Czy zapisany skrót trzeba po udanym logowaniu przeliczyć na bieżący format. */
+export const needsRehash = (stored: string) =>
+  isLegacyHash(stored) || Number(stored.split('$')[1]) < PBKDF2_ITERATIONS;
+
 export async function verifyPassword(env: Env, password: string, stored: string): Promise<boolean> {
+  if (stored.startsWith('$argon2id$')) return verifyArgon2id(password, stored);
   const [scheme, iterations, salt, hash] = stored.split('$');
   if (scheme !== 'pbkdf2_sha256' || !iterations || !salt || !hash) return false;
   const got = await derive(password, b64urlDecode(salt), Number(iterations), pepperOf(env));
