@@ -10,13 +10,14 @@ import type { AppEnv } from '../env';
 import { all } from '../db';
 import { forbidden, notFound } from '../http';
 import { r2Key } from '../services/tts';
+import { secretEquals } from '../log';
 
 export const admin = new Hono<AppEnv>();
 
 admin.use('*', async (c, next) => {
   const key = c.env.ADMIN_IMPORT_KEY;
   if (!key) throw notFound('NOT_FOUND', 'Not Found');
-  if (c.req.header('x-admin-key') !== key) throw forbidden('FORBIDDEN', 'Brak dostępu.');
+  if (!(await secretEquals(c.req.header('x-admin-key'), key))) throw forbidden('FORBIDDEN', 'Brak dostępu.');
   await next();
 });
 

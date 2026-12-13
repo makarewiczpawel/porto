@@ -292,8 +292,10 @@ Sekrety (`npx wrangler secret put NAZWA`), nigdy w repo: `JWT_SECRET`,
 Po wdrożeniu `GET /api/health` zwraca `{"status":"ok","db":true,"runtime":"cloudflare-workers"}`.
 
 Lokalnie: `cd worker && npm run dev` (lokalne D1 i R2, port 8787), sekrety w
-`worker/.dev.vars`. Testy: `npm run check` (typy) i `npm test` (zgodność FSRS
-z py-fsrs).
+`worker/.dev.vars`. Typ `Env` generuje `npm run types` (`wrangler types`) z
+`wrangler.jsonc`. Testy: `npm run check` (aktualność typów + TypeScript) i
+`npm test` (zgodność FSRS z py-fsrs). Worker ma włączone Workers Logs, Traces
+i Smart Placement.
 
 **Hasła.** Worker trzyma hasła jako PBKDF2 z „pieprzem” z sekretów. Konto
 przeniesione z dawnego backendu (skrót argon2) przy pierwszym logowaniu dostaje

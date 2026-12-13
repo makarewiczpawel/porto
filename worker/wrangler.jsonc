@@ -29,10 +29,28 @@
     "AI_MONTHLY_BUDGET_USD": "5"
   },
 
-  // Sekrety (npx wrangler secret put NAZWA), nie trzymamy ich w repo:
-  //   JWT_SECRET, JWT_REFRESH_SECRET, PASSWORD_PEPPER, INVITE_CODE,
-  //   GOOGLE_TTS_API_KEY, ANTHROPIC_API_KEY
-  //   ADMIN_IMPORT_KEY — tylko na czas przeprowadzki z Railway.
+  // Sekrety (npx wrangler secret put NAZWA), nigdy w repo. Lista tutaj
+  // służy `wrangler types` do wygenerowania typu Env i ostrzega w `wrangler
+  // dev`, gdy któregoś brakuje. ADMIN_IMPORT_KEY celowo poza listą: istniał
+  // tylko na czas przeprowadzki z Railway.
+  "secrets": {
+    "required": [
+      "JWT_SECRET",
+      "JWT_REFRESH_SECRET",
+      "PASSWORD_PEPPER",
+      "INVITE_CODE",
+      "GOOGLE_TTS_API_KEY",
+      "ANTHROPIC_API_KEY"
+    ]
+  },
 
-  "observability": { "enabled": true }
+  // Każde żądanie robi kilka zapytań do D1 jedno po drugim — Smart Placement
+  // przenosi wykonanie bliżej bazy, gdy to się opłaca.
+  "placement": { "mode": "smart" },
+
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  }
 }

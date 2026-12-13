@@ -3,7 +3,7 @@
  * domyślne pól wejściowych. Błąd ma ten sam kształt co w FastAPI (422,
  * VALIDATION_ERROR), więc komunikaty we froncie się nie zmieniają.
  */
-import { validationError } from './http';
+import { ApiError, validationError } from './http';
 
 export type Field =
   | { t: 'str'; min?: number; max?: number; pattern?: RegExp; opt?: boolean; nullable?: boolean; def?: unknown; values?: string[] }
@@ -119,8 +119,14 @@ export function parse<T = Record<string, any>>(schema: Schema, input: unknown, w
   return out as T;
 }
 
+/** Najwięcej, ile przyjmuje API: import CSV to do 500 tys. znaków. */
+const MAX_BODY_BYTES = 1_500_000;
+
 export async function jsonBody(req: Request): Promise<unknown> {
+  const declared = Number(req.headers.get('content-length') ?? 0);
+  if (declared > MAX_BODY_BYTES) throw new ApiError(413, 'BODY_TOO_LARGE', 'Za duże dane w jednym żądaniu.');
   const text = await req.text();
+  if (text.length > MAX_BODY_BYTES) throw new ApiError(413, 'BODY_TOO_LARGE', 'Za duże dane w jednym żądaniu.');
   if (!text) return {};
   try {
     return JSON.parse(text);

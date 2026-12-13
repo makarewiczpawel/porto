@@ -1,6 +1,7 @@
 /** Funkcje AI: zestawy, wyjaśnienia, ocena tłumaczeń, przykłady, rozbiór — jak app/routers/ai.py. */
 import { Hono } from 'hono';
-import { config, type AppEnv, type CurrentUser } from '../env';
+import { config, type AppEnv, type Ctx, type CurrentUser } from '../env';
+import { logError } from '../log';
 import { all, first, iso, json, run, uuid } from '../db';
 import { badRequest, notFound, tooMany, unprocessable } from '../http';
 import { isUuid, jsonBody, normalizeUuid, parse } from '../validate';
@@ -21,7 +22,7 @@ function fail(exc: unknown): never {
   if (exc instanceof ai.AIError) throw unprocessable('AI_FAILED', exc.message);
   throw exc;
 }
-const costsMoney = (c: any) => rateLimit(c, 'ai', 20, 3600, 'AI_RATE_LIMITED');
+const costsMoney = (c: Ctx) => rateLimit(c, 'ai', 20, 3600, 'AI_RATE_LIMITED');
 
 aiRoutes.get('/usage', async (c) => c.json(await ai.usage(c.env)));
 
@@ -216,7 +217,7 @@ aiRoutes.post('/jobs/:id/accept', async (c) => {
   writes.push(db.prepare("UPDATE ai_generation_jobs SET status = 'accepted', deck_id = ? WHERE id = ?").bind(deck.id, id));
   await db.batch(writes);
   if (created.length) {
-    c.executionCtx.waitUntil(synthesizeForItems(c.env, created, user.settings.tts_voice).catch((e) => console.error(e)));
+    c.executionCtx.waitUntil(synthesizeForItems(c.env, created, user.settings.tts_voice).catch((e) => logError('Dogrywanie nagrań', e)));
   }
   return c.json({
     deck_id: deck.id,
@@ -298,7 +299,7 @@ aiRoutes.post('/examples/accept', async (c) => {
   const item = await itemOr404(c.env.DB, body.item_id);
   await run(c.env.DB, "INSERT INTO examples (id, item_id, pt, pl, source, created_at) VALUES (?, ?, ?, ?, 'ai', ?)", uuid(), item.id,
     body.pt.trim(), body.pl.trim(), iso());
-  c.executionCtx.waitUntil(synthesizeForItems(c.env, [item.id], user.settings.tts_voice).catch((e) => console.error(e)));
+  c.executionCtx.waitUntil(synthesizeForItems(c.env, [item.id], user.settings.tts_voice).catch((e) => logError('Dogrywanie nagrań', e)));
   return c.json({ item_id: item.id, ok: true }, 201);
 });
 

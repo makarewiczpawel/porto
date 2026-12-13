@@ -16,6 +16,7 @@ import { buildSession, queueCountsSql, type Task } from '../services/taskBuilder
 import { isConfigured as aiConfigured } from '../services/ai';
 import { synthesizeForItems } from '../services/voiceLibrary';
 import { pyRound } from '../services/fsrs';
+import { logError } from '../log';
 
 export const study = new Hono<AppEnv>();
 study.use('*', requireUser);
@@ -119,7 +120,7 @@ study.post('/sessions', async (c) => {
   );
   // Świeży materiał sam dostaje głos z ustawień — dogrywane po odpowiedzi.
   c.executionCtx.waitUntil(
-    synthesizeForItems(c.env, tasks.map((t) => t.item_id), user.settings.tts_voice).catch((e) => console.error('Dogrywanie nagrań', e)),
+    synthesizeForItems(c.env, tasks.map((t) => t.item_id), user.settings.tts_voice).catch((e) => logError('Dogrywanie nagrań', e)),
   );
   return c.json({ id, started_at: startedAt, planned_count: tasks.length, completed_count: 0, tasks: publicTasks(tasks) }, 201);
 });

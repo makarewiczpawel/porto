@@ -1,6 +1,6 @@
 /** Quizy i test poziomujący — jak app/routers/quizzes.py. */
 import { Hono } from 'hono';
-import type { AppEnv, CurrentUser } from '../env';
+import type { AppEnv, Ctx, CurrentUser } from '../env';
 import { all, bool, first, iso, json, run, uuid } from '../db';
 import { conflict, notFound, unprocessable } from '../http';
 import { isUuid, jsonBody, normalizeUuid, parse } from '../validate';
@@ -57,11 +57,11 @@ async function attemptOr404(db: D1Database, user: CurrentUser, raw: string): Pro
 const questionsOf = (a: AttemptRow) => json<{ questions?: Task[]; placement?: boolean }>(a.questions, {});
 
 async function start(
-  c: any,
+  c: Ctx,
   user: CurrentUser,
   opts: { name: string; count: number; deckIds: string[] | null; level: string | null; modes: string[] | null; quizId?: string | null },
 ) {
-  const db = c.env.DB as D1Database;
+  const db = c.env.DB;
   const catalog = await loadCatalog(db);
   const tasks = await buildQuiz(db, catalog, user, {
     count: opts.count,

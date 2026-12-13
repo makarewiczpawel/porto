@@ -1,31 +1,21 @@
 import type { Context } from 'hono';
 
-/** Powiązania i ustawienia Workera. Sekrety (wrangler secret put): JWT_SECRET,
- *  JWT_REFRESH_SECRET, PASSWORD_PEPPER, INVITE_CODE, GOOGLE_TTS_API_KEY,
- *  ANTHROPIC_API_KEY. */
-export interface Env {
-  DB: D1Database;
-  AUDIO: R2Bucket;
-  JWT_SECRET: string;
-  JWT_REFRESH_SECRET: string;
-  PASSWORD_PEPPER?: string;
-  INVITE_CODE?: string;
-  CORS_ORIGINS?: string;
-  COOKIE_DOMAIN?: string;
-  COOKIE_SECURE?: string;
-  COOKIE_SAMESITE?: string;
-  GOOGLE_TTS_API_KEY?: string;
-  TTS_VOICE_DEFAULT?: string;
-  TTS_MONTHLY_CHAR_LIMIT?: string;
-  ANTHROPIC_API_KEY?: string;
-  AI_MODEL?: string;
-  AI_MONTHLY_BUDGET_USD?: string;
-  AI_MAX_ITEMS_PER_SET?: string;
-  ACCESS_TOKEN_MINUTES?: string;
-  REFRESH_TOKEN_DAYS?: string;
-  /** Jednorazowy klucz do importu danych z Railway (POST /api/admin/import). */
-  ADMIN_IMPORT_KEY?: string;
-}
+/**
+ * Powiązania, zmienne i sekrety Workera. Typ bazowy `Cloudflare.Env` generuje
+ * `npx wrangler types` z wrangler.jsonc (worker-configuration.d.ts) — po
+ * zmianie konfiguracji trzeba go wygenerować ponownie. Tu dochodzą tylko
+ * opcjonalne nastawy, których nie ma w konfiguracji, a które kod czyta
+ * z wartością domyślną.
+ */
+export type Env = Cloudflare.Env &
+  Partial<{
+    ADMIN_IMPORT_KEY: string;
+    TTS_VOICE_DEFAULT: string;
+    TTS_MONTHLY_CHAR_LIMIT: string;
+    AI_MAX_ITEMS_PER_SET: string;
+    ACCESS_TOKEN_MINUTES: string;
+    REFRESH_TOKEN_DAYS: string;
+  }>;
 
 export interface UserRow {
   id: string;
@@ -71,7 +61,7 @@ export const config = (env: Env) => ({
     .split(',')
     .map((o) => o.trim())
     .filter(Boolean),
-  cookieDomain: env.COOKIE_DOMAIN ?? '',
+  cookieDomain: (env.COOKIE_DOMAIN as string | undefined) ?? '',
   cookieSecure: (env.COOKIE_SECURE ?? 'false').toLowerCase() === 'true',
   cookieSameSite: (env.COOKIE_SAMESITE ?? 'lax').toLowerCase(),
   ttsVoiceDefault: env.TTS_VOICE_DEFAULT ?? 'pt-PT-Wavenet-A',

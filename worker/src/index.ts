@@ -18,6 +18,8 @@ import { audio } from './routes/audio';
 import { aiRoutes } from './routes/ai';
 import { admin } from './routes/admin';
 import { requireUser } from './auth';
+import { logError } from './log';
+import type { Env } from './env';
 
 const VERSION = '0.1.0';
 
@@ -51,7 +53,7 @@ app.use('*', async (c, next) => {
 
 app.onError((err, c) => {
   if (err instanceof ApiError) return c.json(err.body(), err.status as 400);
-  console.error('Nieobsłużony błąd', c.req.method, c.req.path, err);
+  logError('Nieobsłużony błąd', err, { method: c.req.method, path: c.req.path });
   return c.json({ error: { code: 'INTERNAL_ERROR', message: 'Błąd serwera.', details: {} } }, 500);
 });
 app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Not Found', details: {} } }, 404));
@@ -81,4 +83,4 @@ app.route('/api', content);
 // Stary adres statystyk — aplikacja w telefonie może być starsza niż serwer.
 app.get('/api/study/stats/overview', requireUser, async (c) => c.json(await overview(c.env.DB, c.get('user'))));
 
-export default app;
+export default { fetch: app.fetch } satisfies ExportedHandler<Env>;
