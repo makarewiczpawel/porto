@@ -12,7 +12,7 @@ import * as sched from '../services/scheduler';
 import type { StateRow } from '../services/scheduler';
 import * as stats from '../services/stats';
 import { planDict } from '../services/catchUp';
-import { buildSession, queueCounts, userStates, type Task } from '../services/taskBuilder';
+import { buildSession, queueCountsSql, type Task } from '../services/taskBuilder';
 import { isConfigured as aiConfigured } from '../services/ai';
 import { synthesizeForItems } from '../services/voiceLibrary';
 import { pyRound } from '../services/fsrs';
@@ -55,8 +55,7 @@ const publicTasks = (tasks: Task[]) =>
 study.get('/queue/summary', async (c) => {
   const user = c.get('user');
   const now = Date.now();
-  const catalog = await loadCatalog(c.env.DB);
-  const counts = await queueCounts(c.env.DB, catalog, user, await userStates(c.env.DB, user.id), now, null, true);
+  const counts = await queueCountsSql(c.env.DB, user, now, true);
   const [today, streak] = await Promise.all([
     stats.todayStat(c.env.DB, user, now),
     stats.streak(c.env.DB, user, stats.localDay(user, now)),
@@ -397,11 +396,10 @@ study.post('/sessions/:id/finish', async (c) => {
   const completed = reviews.length;
   const correct = reviews.filter((r) => bool(r.is_correct)).length;
 
-  const catalog = await loadCatalog(db);
   const [today, streak, counts] = await Promise.all([
     stats.todayStat(db, user, now),
     stats.streak(db, user, stats.localDay(user, now)),
-    userStates(db, user.id).then((states) => queueCounts(db, catalog, user, states, now)),
+    queueCountsSql(db, user, now),
   ]);
   const goal = user.settings.daily_goal;
   return c.json({

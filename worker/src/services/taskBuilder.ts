@@ -495,6 +495,32 @@ export async function queueCounts(
   };
 }
 
+/** To samo co queueCounts, ale jednym zapytaniem SQL — dla ekranu „Dziś”,
+ *  który nie potrzebuje całego słownika w pamięci. */
+export async function queueCountsSql(db: D1Database, user: CurrentUser, now: number, recordCatchUp = false): Promise<QueueCounts> {
+  const nowIso = iso(now);
+  const row = await db
+    .prepare(
+      `SELECT
+         (SELECT count(*) FROM user_item_state s JOIN items i ON i.id = s.item_id
+           WHERE s.user_id = ?1 AND s.suspended = 0 AND s.due <= ?2 AND i.verified = 1 AND i.type = 'word') AS due,
+         (SELECT count(DISTINCT i.id) FROM items i JOIN deck_items di ON di.item_id = i.id JOIN decks d ON d.id = di.deck_id
+           WHERE i.verified = 1 AND i.type = 'word' AND (d.is_shared = 1 OR d.owner_id = ?1)
+             AND i.id NOT IN (SELECT item_id FROM user_item_state WHERE user_id = ?1)) AS new_available,
+         (SELECT min(s.due) FROM user_item_state s JOIN items i ON i.id = s.item_id
+           WHERE s.user_id = ?1 AND s.suspended = 0 AND s.due > ?2 AND i.type = 'word') AS next_due_at`,
+    )
+    .bind(user.id, nowIso)
+    .first<{ due: number; new_available: number; next_due_at: string | null }>();
+  const due = Number(row?.due ?? 0);
+  return {
+    due,
+    new_available: Number(row?.new_available ?? 0),
+    next_due_at: row?.next_due_at ?? null,
+    catch_up: await catchUp.refresh(db, user, due, stats.localDay(user, now), recordCatchUp),
+  };
+}
+
 export async function buildSession(
   db: D1Database,
   catalog: Catalog,
