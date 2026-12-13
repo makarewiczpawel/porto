@@ -6,9 +6,9 @@ import { conflict, forbidden, notFound } from '../http';
 import { jsonBody, parse, isUuid, normalizeUuid } from '../validate';
 import { requireUser } from '../auth';
 import { deckOut, itemOut, settingsOut } from '../serialize';
-import { type Catalog, type Deck, type Item, deckFromRow, displayPt, isWord, loadCatalog, loadItem } from '../services/catalog';
+import { type Catalog, type Deck, type Item, deckFromRow, displayPt, isWord, loadCatalog, loadItem, loadItems } from '../services/catalog';
 import { audioIndex } from '../services/voiceLibrary';
-import { deckCounts, deckListed, userStates } from '../services/taskBuilder';
+import { deckCountsSql, deckListed } from '../services/taskBuilder';
 import * as importer from '../services/importer';
 import { DEFAULT_DECK_NAME, defaultDeck, insertDeck, nextPosition, slugify, splitArticle } from '../services/lexicon';
 
@@ -186,26 +186,36 @@ content.get('/items/:id', async (c) =>
 // ── talie ────────────────────────────────────────────────────────────────
 content.get('/decks', async (c) => {
   const user = c.get('user');
-  const catalog = await loadCatalog(c.env.DB);
-  const counts = deckCounts(catalog, await userStates(c.env.DB, user.id), Date.now());
-  const decks = [...catalog.decks.values()]
-    .filter((d) => d.is_shared || d.owner_id === user.id)
-    .sort((a, b) => a.position - b.position || collator.compare(a.name, b.name));
-  return c.json(decks.filter((d) => deckListed(d, counts.get(d.id))).map((d) => deckOut(d, counts.get(d.id))));
+  const [decks, counts] = await Promise.all([
+    all(c.env.DB, 'SELECT * FROM decks WHERE is_shared = 1 OR owner_id = ?', user.id),
+    deckCountsSql(c.env.DB, user.id, Date.now()),
+  ]);
+  const visible = decks.map(deckFromRow).sort((a, b) => a.position - b.position || collator.compare(a.name, b.name));
+  return c.json(visible.filter((d) => deckListed(d, counts.get(d.id))).map((d) => deckOut(d, counts.get(d.id))));
 });
 
 content.get('/decks/:id', async (c) => {
   const user = c.get('user');
   const deckId = pathUuid(c.req.param('id'), 'DECK_NOT_FOUND', 'Nie ma takiej talii.');
   const q = parse<any>({ page: { t: 'int', ge: 1, def: 1 }, per_page: { t: 'int', ge: 1, le: 300, def: 100 } }, c.req.query(), 'query');
-  const catalog = await loadCatalog(c.env.DB);
-  const deck = catalog.decks.get(deckId);
+  const row = await first(c.env.DB, 'SELECT * FROM decks WHERE id = ?', deckId);
+  const deck = row ? deckFromRow(row) : null;
   if (!deck || !(deck.is_shared || deck.owner_id === user.id)) throw notFound('DECK_NOT_FOUND', 'Nie ma takiej talii.');
-  const links = [...(catalog.linksByDeck.get(deckId) ?? [])].sort((a, b) => a.position - b.position);
-  const items = links.map((l) => catalog.get(l.item_id)).filter((i): i is Item => Boolean(i && isWord(i)));
-  const page = items.slice((q.page - 1) * q.per_page, q.page * q.per_page);
-  const counts = deckCounts(catalog, await userStates(c.env.DB, user.id), Date.now()).get(deckId);
-  return c.json({ ...deckOut(deck, counts), items: await withAudio(c.env.DB, page, user) });
+  const ids = await all<{ id: string }>(
+    c.env.DB,
+    `SELECT i.id FROM items i JOIN deck_items di ON di.item_id = i.id
+      WHERE di.deck_id = ? AND i.type = 'word' ORDER BY di.position LIMIT ? OFFSET ?`,
+    deckId,
+    q.per_page,
+    (q.page - 1) * q.per_page,
+  );
+  const [loaded, counts] = await Promise.all([
+    loadItems(c.env.DB, ids.map((r) => r.id)),
+    deckCountsSql(c.env.DB, user.id, Date.now()),
+  ]);
+  const byId = new Map(loaded.map((i) => [i.id, i]));
+  const page = ids.map((r) => byId.get(r.id)).filter((i): i is Item => Boolean(i));
+  return c.json({ ...deckOut(deck, counts.get(deckId)), items: await withAudio(c.env.DB, page, user) });
 });
 
 async function ownDeckOr404(db: D1Database, user: CurrentUser, deckId: string): Promise<Deck> {

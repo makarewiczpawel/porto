@@ -16,6 +16,7 @@ import {
   verifyPassword,
 } from '../auth';
 import { meOut, userOut } from '../serialize';
+import { secretEquals } from '../log';
 
 export const DEFAULT_MODES = ['flashcard', 'mcq_pt_pl', 'mcq_pl_pt', 'typing', 'cloze', 'matching', 'word_bank', 'listening'];
 const REFRESH_COOKIE = 'porto_refresh';
@@ -55,7 +56,7 @@ export const auth = new Hono<AppEnv>();
 auth.post('/register', async (c) => {
   await rateLimit(c, 'auth', 10, 60, 'AUTH_RATE_LIMITED');
   const body = parse<any>(RegisterIn, await jsonBody(c.req.raw));
-  if (body.invite_code !== config(c.env).inviteCode) throw forbidden('INVITE_INVALID', 'Nieprawidłowy kod zaproszenia.');
+  if (!(await secretEquals(body.invite_code, config(c.env).inviteCode))) throw forbidden('INVITE_INVALID', 'Nieprawidłowy kod zaproszenia.');
   const email = body.email.trim().toLowerCase();
   const existing = await first<{ id: string; password_hash: string }>(
     c.env.DB,

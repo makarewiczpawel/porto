@@ -1,6 +1,6 @@
 /** Wymowa: odtwarzanie z R2, synteza na żądanie i raport zużycia — jak app/routers/audio.py. */
 import { Hono } from 'hono';
-import type { AppEnv } from '../env';
+import type { AppEnv, Ctx } from '../env';
 import { first } from '../db';
 import { notFound, unprocessable } from '../http';
 import { requireUser } from '../auth';
@@ -66,7 +66,7 @@ audio.post('/synthesize-missing', async (c) => {
   }
 });
 
-async function speakOut(c: any, text: string, voice: string, speed: number) {
+async function speakOut(c: Ctx, text: string, voice: string, speed: number) {
   try {
     const { key, created } = await tts.speak(c.env, text, voice, speed);
     return c.json({ url: tts.audioUrl(key), cache_key: key, cached: !created });

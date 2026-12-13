@@ -39,14 +39,19 @@ if (flags.includes('--audio')) {
   const audioDir = join(dir, 'audio');
   const files = readdirSync(audioDir).filter((f) => f.endsWith('.mp3'));
   let sent = 0;
-  for (const file of files) {
-    const k = file.slice(0, 64);
-    const head = await (await fetch(`${api}/api/admin/audio/${k}`, { headers })).json();
-    if (head.exists) continue;
-    const res = await fetch(`${api}/api/admin/audio/${k}`, { method: 'PUT', headers: { 'x-admin-key': key, 'content-type': 'audio/mpeg' }, body: readFileSync(join(audioDir, file)) });
-    if (!res.ok) throw new Error(`${file}: ${res.status}`);
-    sent += 1;
-  }
+  const queue = [...files];
+  const worker = async () => {
+    while (queue.length) {
+      const file = queue.shift();
+      const k = file.slice(0, 64);
+      const head = await (await fetch(`${api}/api/admin/audio/${k}`, { headers })).json();
+      if (head.exists) continue;
+      const res = await fetch(`${api}/api/admin/audio/${k}`, { method: 'PUT', headers: { 'x-admin-key': key, 'content-type': 'audio/mpeg' }, body: readFileSync(join(audioDir, file)) });
+      if (!res.ok) throw new Error(`${file}: ${res.status}`);
+      sent += 1;
+    }
+  };
+  await Promise.all(Array.from({ length: 12 }, worker));
   console.log(`audio: ${sent} nowych z ${files.length}`);
 }
 console.log(await (await fetch(`${api}/api/admin/counts`, { headers })).json());

@@ -639,6 +639,34 @@ export function deckCounts(catalog: Catalog, states: StateRow[], now: number): M
   return out;
 }
 
+/** Liczniki talii jednym zapytaniem SQL — bez wczytywania słownika. */
+export async function deckCountsSql(db: D1Database, userId: string, now: number): Promise<Map<string, DeckCounts>> {
+  const rows = await all<any>(
+    db,
+    `WITH st AS (
+       SELECT item_id,
+              max(CASE WHEN suspended = 0 AND due <= ?2 THEN 1 ELSE 0 END) AS due,
+              max(CASE WHEN direction = 'recognition' AND state = 'review' THEN 1 ELSE 0 END) AS learned
+         FROM user_item_state WHERE user_id = ?1 GROUP BY item_id)
+     SELECT di.deck_id,
+            count(*) AS items,
+            sum(CASE WHEN i.type = 'word' THEN 1 ELSE 0 END) AS total,
+            sum(CASE WHEN i.type = 'word' THEN coalesce(st.due, 0) ELSE 0 END) AS due,
+            sum(CASE WHEN i.type = 'word' THEN coalesce(st.learned, 0) ELSE 0 END) AS learned,
+            sum(CASE WHEN i.type = 'word' AND st.item_id IS NOT NULL THEN 1 ELSE 0 END) AS started
+       FROM deck_items di JOIN items i ON i.id = di.item_id LEFT JOIN st ON st.item_id = di.item_id
+      GROUP BY di.deck_id`,
+    userId,
+    iso(now),
+  );
+  return new Map(
+    rows.map((r) => [
+      r.deck_id,
+      { items: r.items, total: r.total, due: r.due, learned: r.learned, untouched: r.total - r.started },
+    ]),
+  );
+}
+
 export { userStates };
 
 // ── quizy ────────────────────────────────────────────────────────────────
