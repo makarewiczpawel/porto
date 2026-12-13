@@ -23,3 +23,8 @@ dist-ssr/
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+
+# Worker
+worker/.dev.vars
+worker/.wrangler/
+worker/node_modules/

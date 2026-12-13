@@ -1,0 +1,38 @@
+{
+  // Porto — API na Cloudflare Workers. Dane w D1, nagrania wymowy w R2.
+  // Frontend zostaje na Cloudflare Pages (projekt "porto") i woła API pod
+  // api-porto.pmakarewicz.com — ten adres wskazuje na tego Workera.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "porto-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "porto",
+      "database_id": "6da2b68d-69c1-4f67-80f7-6f04f9292708",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "porto-audio" }],
+
+  "vars": {
+    "CORS_ORIGINS": "https://porto.pmakarewicz.com,http://localhost:5173",
+    "COOKIE_DOMAIN": ".pmakarewicz.com",
+    "COOKIE_SECURE": "true",
+    "COOKIE_SAMESITE": "lax",
+    "AI_MODEL": "claude-opus-5",
+    "AI_MONTHLY_BUDGET_USD": "5"
+  },
+
+  // Sekrety (npx wrangler secret put NAZWA), nie trzymamy ich w repo:
+  //   JWT_SECRET, JWT_REFRESH_SECRET, PASSWORD_PEPPER, INVITE_CODE,
+  //   GOOGLE_TTS_API_KEY, ANTHROPIC_API_KEY
+  //   ADMIN_IMPORT_KEY — tylko na czas przeprowadzki z Railway.
+
+  "observability": { "enabled": true }
+}
