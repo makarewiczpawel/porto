@@ -33,6 +33,10 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // Strona błędu dla brakujących plików (public/assets/404.html). Dzięki niej
+        // w trakcie wdrożenia serwer mówi „404” zamiast podać index.html jako kod,
+        // więc service worker nie zapisze zepsutego pliku. Do zapasu nie należy.
+        globIgnores: ["assets/404.html"],
         // Fonty przychodzą w zestawach znaków na różne alfabety. Polskiemu
         // i portugalskiemu wystarczy łacina — cyrylica, greka i wietnamski
         // tylko zajmowałyby miejsce w pamięci telefonu.
