@@ -99,12 +99,12 @@ export function Matching({ task, onDone }: { task: Task; onDone: (outcomes: Matc
         disabled={isDone}
         aria-pressed={isSelected}
         className={cx(
-          "grid min-h-[52px] place-items-center rounded-xl border px-2 py-3 text-center text-sm leading-snug transition",
-          item.side === "pt" && "pt text-base",
-          isDone && "border-dashed border-line opacity-30",
-          isSelected && "border-accent bg-accent-soft text-accent",
-          isShaking && "border-bad bg-bad-soft",
-          !isDone && !isSelected && !isShaking && "border-line bg-surface",
+          "grid min-h-[64px] place-items-center rounded-2xl px-2 py-3 text-center text-[16px] font-medium leading-snug transition",
+          item.side === "pt" && "pt text-[18px]",
+          isDone && "bg-good-soft opacity-40",
+          isSelected && "bg-ocre text-ink",
+          isShaking && "animate-shake bg-bad text-white",
+          !isDone && !isSelected && !isShaking && (item.side === "pt" ? "bg-rio text-white" : "bg-surface"),
         )}
       >
         {item.text}
@@ -114,7 +114,7 @@ export function Matching({ task, onDone }: { task: Task; onDone: (outcomes: Matc
 
   return (
     <div className="flex flex-1 flex-col justify-center">
-      <p className="mb-3 text-[13.5px] text-ink-2">Połącz pary — kolumny są przetasowane.</p>
+      <p className="mb-3 text-[16px] font-medium text-ink-2">Połącz pary.</p>
       <div className="grid grid-cols-2 gap-2">
         {left.map((item, index) => (
           <div key={item.key} className="contents">

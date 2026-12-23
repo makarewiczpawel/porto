@@ -9,7 +9,8 @@ import type { ReactNode } from "react";
 
 import { api } from "@/api/client";
 import type { Badge, Motivation } from "@/api/types";
-import { cx, plural } from "./ui";
+import { DayHouse } from "./scene/Ribeira";
+import { Bar, cx, plural } from "./ui";
 
 export function useMotivation() {
   return useQuery({
@@ -39,7 +40,7 @@ const FLAME = "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 
 const BADGE_GLYPHS: Record<Badge["id"], ReactNode> = {
   // Słownictwo: „ã” — litera, której nie ma w polskim, a w portugalskim jest
   // na każdym kroku.
-  words: <text x="12" y="17.2" textAnchor="middle" fontSize="17" fontWeight="600" fontFamily="var(--font-pt)" fill="currentColor" stroke="none">ã</text>,
+  words: <text x="12" y="17.2" textAnchor="middle" fontSize="17" fontWeight="600" fontFamily="var(--font-ui)" fill="currentColor" stroke="none">ã</text>,
   streak: <path d={FLAME} fill="currentColor" />,
   mastered: <path d="M7.5 12a2.6 2.6 0 1 1 0 .01M7.5 9.4c2.6 0 6.4 5.2 9 5.2a2.6 2.6 0 1 0 0-5.2c-2.6 0-6.4 5.2-9 5.2" />,
   answers: <path d="m6.5 12.5 3.6 3.5 7.4-8" />,
@@ -55,6 +56,13 @@ const BADGE_GLYPHS: Record<Badge["id"], ReactNode> = {
       <circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none" />
     </>
   ),
+  games: (
+    <>
+      <rect x="5.5" y="7" width="8" height="11" rx="1.6" transform="rotate(-8 9.5 12.5)" />
+      <path d="M13.5 5.5l3.7.7a1.5 1.5 0 0 1 1.2 1.8l-1.4 7a1.5 1.5 0 0 1-1.4 1.2" />
+    </>
+  ),
+  reading: <path d="M12 8c-2-1.5-4.5-1.5-7-.9v9.8c2.5-.6 5-.6 7 .9 2-1.5 4.5-1.5 7-.9V7.1C16.5 6.5 14 6.5 12 8zM12 8v9.8" />,
   // Mikrofon — „Mów na głos”.
   speaking: (
     <>
@@ -64,7 +72,20 @@ const BADGE_GLYPHS: Record<Badge["id"], ReactNode> = {
   ),
 };
 
-/** Znak odznaki. Zdobyta jest wypełniona atramentem, niezdobyta to sam kontur. */
+/** Każda odznaka ma swój kolor — ten sam, co zajęcie, za które się ją dostaje. */
+const BADGE_COLORS: Record<Badge["id"], string> = {
+  words: "bg-verde text-white",
+  streak: "bg-ocre text-ink",
+  mastered: "bg-rio text-white",
+  answers: "bg-telha text-white",
+  decks: "bg-verde text-white",
+  perfect: "bg-vinho text-white",
+  speaking: "bg-telha text-white",
+  games: "bg-ocre text-ink",
+  reading: "bg-vinho text-white",
+};
+
+/** Znak odznaki. Zdobyta jest w kolorze, niezdobyta to sam kontur. */
 export function BadgeMedal({
   badge,
   size = 44,
@@ -79,7 +100,7 @@ export function BadgeMedal({
     <span
       className={cx(
         "relative grid flex-none place-items-center rounded-full",
-        earned ? "bg-ink text-ground" : "border border-line-strong text-ink-3",
+        earned ? BADGE_COLORS[badge.id] : "border-2 border-dashed border-line-strong text-ink-3",
         className,
       )}
       style={{ width: size, height: size }}
@@ -101,27 +122,17 @@ export function BadgeMedal({
 }
 
 // ── poziom ───────────────────────────────────────────────────────────────
-/** Cienka linia punktów do następnego poziomu. */
+/** Punkty do następnego poziomu. */
 export function XpBar({ xp }: { xp: Motivation["xp"] }) {
   const toGo = xp.next_level_at - xp.total;
-  const pct = Math.round(xp.progress * 100);
   return (
     <div>
-      <div
-        className="h-[3px] overflow-hidden rounded-full bg-surface-3"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={`Postęp do poziomu ${xp.level + 1}`}
-      >
-        <div className="animate-fill h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, 1)}%` }} />
-      </div>
-      <div className="mt-2 flex justify-between gap-2 text-[13px] text-ink-3 tnum">
+      <Bar value={xp.progress} label={`Postęp do poziomu ${xp.level + 1}`} />
+      <div className="mt-2 flex justify-between gap-2 text-[14px] text-ink-2 tnum">
         <span>
           {toGo} {points(toGo)} do poziomu {xp.level + 1}
         </span>
-        {xp.today > 0 && <span className="text-ink-2">+{xp.today} dziś</span>}
+        {xp.today > 0 && <span className="font-semibold text-good">+{xp.today} dziś</span>}
       </div>
     </div>
   );
@@ -130,31 +141,19 @@ export function XpBar({ xp }: { xp: Motivation["xp"] }) {
 // ── tydzień ──────────────────────────────────────────────────────────────
 const WEEKDAYS = ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"];
 
-/** Siedem ostatnich dni: pełne kółko — cel zrobiony; kontur — była nauka,
- *  ale za mało; kropka — przerwa. Dziś ma podpis w atramencie. */
+/** Siedem ostatnich dni jako kamienice: cały dom świeci — cel zrobiony; jedno
+ *  okno — była nauka, ale za mało; szary dom — przerwa. */
 export function WeekStrip({ week }: { week: Motivation["week"] }) {
   return (
-    <ol className="grid grid-cols-7 gap-1" aria-label="Ostatnie 7 dni">
+    <ol className="grid grid-cols-7 items-end gap-1.5" aria-label="Ostatnie 7 dni">
       {week.map((day, index) => {
         const today = index === week.length - 1;
         const weekday = WEEKDAYS[new Date(`${day.date}T12:00:00`).getDay()];
         const state = day.goal_met ? "cel zrobiony" : day.reviews > 0 ? `${day.reviews} kart` : "przerwa";
         return (
-          <li key={day.date} className="grid justify-items-center gap-2" aria-label={`${weekday}: ${state}`}>
-            <span className="grid h-8 w-8 place-items-center">
-              {day.goal_met ? (
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-ground">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m6 12.5 4 4 8-9" />
-                  </svg>
-                </span>
-              ) : day.reviews > 0 ? (
-                <span className="h-8 w-8 rounded-full border-[1.5px] border-ink" />
-              ) : (
-                <span className="h-1.5 w-1.5 rounded-full bg-line-strong" />
-              )}
-            </span>
-            <span className={cx("text-[13px]", today ? "font-semibold text-ink" : "text-ink-3")}>{weekday}</span>
+          <li key={day.date} className="grid justify-items-center gap-1.5" aria-label={`${weekday}: ${state}`}>
+            <DayHouse state={day.goal_met ? "done" : day.reviews > 0 ? "some" : "none"} index={index} />
+            <span className={cx("text-[14px]", today ? "font-bold text-ink" : "text-ink-2")}>{today ? "dziś" : weekday}</span>
           </li>
         );
       })}
@@ -176,13 +175,11 @@ export function NextGoal({ motivation }: { motivation: Motivation }) {
     <div className="flex items-center gap-4">
       <BadgeMedal badge={{ id: goal.badge, tier: 0 }} size={44} />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] text-ink-3">Następna odznaka</div>
+        <div className="text-[14px] text-ink-2">Następna odznaka</div>
         <div className="text-[16px] font-medium leading-snug">„{goal.title}”</div>
-        <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-3">
-          <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(pct, 1)}%` }} />
-        </div>
-        <div className="mt-1.5 text-[13px] text-ink-3">
-          jeszcze <span className="text-ink-2 tnum">{goal.missing}</span> {missingUnit(goal.badge, goal.missing)}
+        <Bar value={pct / 100} className="mt-2 h-2" />
+        <div className="mt-1.5 text-[14px] text-ink-2">
+          jeszcze <span className="font-semibold text-ink tnum">{goal.missing}</span> {missingUnit(goal.badge, goal.missing)}
         </div>
       </div>
     </div>
@@ -206,6 +203,10 @@ export function missingUnit(id: Badge["id"], count: number): string {
       return plural(count, "sesja bez błędu", "sesje bez błędu", "sesji bez błędu");
     case "speaking":
       return plural(count, "zdanie na głos", "zdania na głos", "zdań na głos");
+    case "games":
+      return plural(count, "runda gry", "rundy gry", "rund gry");
+    case "reading":
+      return plural(count, "czytanka", "czytanki", "czytanek");
   }
 }
 
@@ -217,7 +218,9 @@ export const BADGE_HINTS: Record<Badge["id"], string> = {
   answers: "wszystkie odpowiedzi w sesjach",
   decks: "talie, w których znasz każde słowo",
   perfect: "sesje od 10 kart w górę bez jednej pomyłki",
-  speaking: "odpowiedzi w „Mów na głos”",
+  speaking: "zdania powiedziane na głos",
+  games: "rozegrane rundy we wszystkich grach",
+  reading: "przeczytane teksty",
 };
 
 // ── nowe odznaki od ostatniego razu ──────────────────────────────────────

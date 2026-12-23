@@ -96,7 +96,7 @@ export function TaskRenderer({
               pairs,
               isCorrect: firstTry === pairs.length,
               correctAnswer: "",
-              heading: firstTry === pairs.length ? "✓ Komplet" : "◐ Rozgrzewka zaliczona",
+              heading: firstTry === pairs.length ? "Komplet!" : "Rozgrzewka zaliczona",
               // A matching round has no single right answer to show — what
               // matters is how many pairs landed without a wrong attempt.
               summary:
@@ -146,10 +146,10 @@ function gradedEvent(
 
 // ── flashcard ─────────────────────────────────────────────────────────────
 const RATINGS = [
-  { value: 1, label: "Znów", tone: "hover:border-bad hover:text-bad" },
-  { value: 2, label: "Trudne", tone: "hover:border-accent hover:text-accent" },
-  { value: 3, label: "Dobrze", tone: "hover:border-accent hover:text-accent" },
-  { value: 4, label: "Łatwe", tone: "hover:border-good hover:text-good" },
+  { value: 1, label: "Znów", tone: "bg-bad text-white" },
+  { value: 2, label: "Trudne", tone: "bg-ocre text-ink" },
+  { value: 3, label: "Dobrze", tone: "bg-good text-white" },
+  { value: 4, label: "Łatwe", tone: "bg-rio text-white" },
 ];
 
 function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
@@ -197,42 +197,43 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
             onClick={() => !revealed && setRevealed(true)}
             disabled={revealed}
             className={cx(
-              "grid min-h-[220px] w-full content-center justify-items-center gap-3 rounded-3xl border border-line bg-surface-2 px-5 py-7 text-center",
-              !revealed && "hover:border-accent-line",
+              "grid min-h-[320px] w-full content-center justify-items-center gap-4 rounded-[28px] px-5 py-9 text-center text-white",
+              // Kierunek widać po kolorze: rzeka pyta po portugalsku, zieleń po polsku.
+              frontIsPortuguese ? "bg-rio" : "bg-verde",
             )}
           >
             <div
               className={cx(
-                "text-[42px] leading-tight tracking-[-0.01em]",
+                "text-[42px] font-semibold leading-tight tracking-[-0.02em]",
                 frontIsPortuguese && "pt",
               )}
             >
               {front}
             </div>
             {!revealed ? (
-              <div className="text-[13px] text-ink-3">
+              <div className="text-[15px] text-white/85">
                 <span className="lg:hidden">Tapnij, żeby odsłonić</span>
                 <span className="hidden lg:inline">
-                  Kliknij albo naciśnij <Kbd className="mx-0.5 align-middle">spacja</Kbd>, żeby odsłonić
+                  Kliknij albo naciśnij <Kbd className="mx-0.5 border-white/50 align-middle text-white">spacja</Kbd>, żeby odsłonić
                 </span>
               </div>
             ) : (
               <div className="animate-reveal grid justify-items-center gap-3">
                 <div
                   className={cx(
-                    "text-2xl font-semibold",
+                    "border-t-2 border-white/30 pt-4 text-[27px] font-semibold",
                     !frontIsPortuguese && "pt",
                   )}
                 >
                   {back}
                 </div>
                 {task.example && (
-                  <div className="pt text-[15px] text-ink-2">
+                  <div className="pt text-[17px] font-medium text-white/90">
                     {task.example.pt}
                   </div>
                 )}
                 {task.notes && (
-                  <div className="rounded-xl border border-line bg-surface px-3 py-2 text-left text-[13px] text-ink-2">
+                  <div className="rounded-xl bg-white/15 px-3.5 py-2.5 text-left text-[14.5px] text-white">
                     {task.notes}
                   </div>
                 )}
@@ -267,7 +268,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
 
       {revealed && !locked && (
         <div className="animate-reveal">
-          <div className="mb-2 text-center text-xs text-ink-3">
+          <div className="mb-2 text-center text-[15px] text-ink-2">
             Jak poszło?
           </div>
           <div className="grid grid-cols-4 gap-2">
@@ -283,13 +284,13 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                   })
                 }
                 className={cx(
-                  "relative grid gap-0.5 rounded-xl border border-line bg-surface px-1 py-2.5 text-[13px] font-semibold transition",
+                  "relative grid gap-0.5 rounded-2xl px-1 py-3 text-[15px] font-semibold transition hover:brightness-110 active:scale-[.97]",
                   rating.tone,
                 )}
               >
-                <Kbd className="absolute left-1.5 top-1.5">{rating.value}</Kbd>
+                <Kbd className="absolute left-1.5 top-1.5 border-current/40 text-current">{rating.value}</Kbd>
                 {rating.label}
-                <small className="text-[12px] font-normal text-ink-3">
+                <small className="text-[13px] font-medium">
                   {task.intervals?.[String(rating.value)] ?? ""}
                 </small>
               </button>
@@ -348,8 +349,13 @@ function MultipleChoice({
 
   return (
     <>
-      <div className="flex flex-1 flex-col justify-center">
-        <div className="text-center text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
+      <div
+        className={cx(
+          "mb-3 flex max-h-[420px] flex-1 flex-col justify-center rounded-[28px] px-5 py-8",
+          questionIsPortuguese ? "bg-rio-soft" : "bg-verde-soft",
+        )}
+      >
+        <div className="text-center text-[16px] font-medium text-ink-2">
           {questionIsPortuguese ? "Co to znaczy?" : "Jak to powiedzieć?"}
         </div>
         <div className="mt-3 flex items-center justify-center gap-3">
@@ -385,16 +391,16 @@ function MultipleChoice({
               onClick={() => choose(index)}
               disabled={picked !== null}
               className={cx(
-                "relative grid min-h-[76px] place-items-center rounded-2xl border px-3 py-4 text-center text-[15px] font-medium leading-snug transition",
-                !questionIsPortuguese && "pt text-[17px]",
-                isAnswer && "border-good bg-good-soft text-good",
-                isWrongPick && "border-bad bg-bad-soft text-bad",
+                "relative grid min-h-[84px] place-items-center rounded-2xl px-3 py-4 text-center text-[17px] font-medium leading-snug transition",
+                !questionIsPortuguese && "pt text-[19px]",
+                isAnswer && "bg-good text-white",
+                isWrongPick && "bg-bad text-white",
                 picked === null &&
-                  "border-line bg-surface hover:border-accent hover:bg-accent-soft",
+                  "bg-surface hover:bg-rio-soft",
                 picked !== null &&
                   !isAnswer &&
                   !isWrongPick &&
-                  "border-line bg-surface opacity-60",
+                  "bg-surface opacity-60",
               )}
             >
               <Kbd className="absolute left-2.5 top-2.5">{index + 1}</Kbd>
@@ -415,7 +421,7 @@ function Typing({ task, locked, accentStrict, localGrading, onAnswer }: Props) {
       resetKey={task.index}
       prompt={
         <>
-          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[14px] font-medium text-ink-2">
             Napisz po portugalsku
           </div>
           {/* Pytanie jest bohaterem tego ekranu — przy poprzednim rozmiarze
@@ -454,7 +460,7 @@ function Cloze({ task, locked, accentStrict, localGrading, onAnswer }: Props) {
       placeholder="brakujące słowo"
       prompt={
         <>
-          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[14px] font-medium text-ink-2">
             Uzupełnij lukę
           </div>
           <p className="pt mt-4 text-center text-[23px] leading-relaxed">
@@ -577,24 +583,24 @@ export function Feedback({
     (match
       ? feedbackLabel(match as never)
       : isCorrect
-        ? "✓ Dobrze"
-        : "✕ Nie tym razem");
+        ? "Dobrze!"
+        : "Nie tym razem");
 
   return (
     <div
       className={cx(
         // Na telefonie pasek przyklejony do dołu ekranu; na komputerze osobna
         // karta — pasek urwany w połowie szerokiego okna wyglądał na zgubiony.
-        "safe-bottom animate-reveal -mx-4 grid gap-2.5 border-t px-4 pb-4 pt-3.5 lg:mx-0 lg:mt-4 lg:rounded-2xl lg:border lg:px-6 lg:pt-6",
+        "safe-bottom animate-reveal -mx-5 grid gap-2.5 px-5 pb-4 pt-3.5 lg:mx-0 lg:mt-4 lg:rounded-3xl lg:px-6 lg:pt-6",
         isCorrect && !almost && "border-good-line bg-good-soft",
-        (almost || (summary && !isCorrect)) && "border-warm/40 bg-warm/10",
+        (almost || (summary && !isCorrect)) && "bg-warm-soft",
         !isCorrect && !summary && "border-bad-line bg-bad-soft",
       )}
       aria-live="polite"
     >
       <div
         className={cx(
-          "flex items-center gap-2 text-[15px] font-bold",
+          "display flex items-center gap-2 text-[21px]",
           isCorrect && !almost && "text-good",
           (almost || (summary && !isCorrect)) && "text-warm",
           !isCorrect && !summary && "text-bad",
@@ -613,7 +619,7 @@ export function Feedback({
         )}
       </div>
 
-      <div className="text-[13.5px] text-ink-2">
+      <div className="text-[15px] text-ink-2">
         {summary ? (
           summary
         ) : almost ? (
@@ -649,8 +655,8 @@ export function Feedback({
         // Zwrot wchodzi do głowy jako jeden dźwięk i tak zostaje, dopóki nie
         // widać, z czego jest złożony. Moment oceny jest na to najlepszy:
         // poprawna wersja i tak stoi już na ekranie, a nauka nie czeka.
-        <div className="rounded-xl border border-line bg-surface px-3 py-2">
-          <div className="mb-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
+        <div className="rounded-xl bg-surface px-3.5 py-2.5">
+          <div className="mb-1 text-[14px] font-medium text-ink-2">
             Stuknij w słowo
           </div>
           <TappableText
@@ -665,8 +671,8 @@ export function Feedback({
         // Zwrot bez odpowiedzi to połowa umiejętności — „Quanto custa?" nic nie
         // daje, jeśli „São dois e cinquenta" odbija się od ucha. Pokazujemy ją
         // dopiero przy ocenie, gdy poprawna wersja i tak jest już na ekranie.
-        <div className="rounded-xl border border-line bg-surface px-3 py-2">
-          <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
+        <div className="rounded-xl bg-surface px-3.5 py-2.5">
+          <div className="text-[14px] font-medium text-ink-2">
             Usłyszysz w odpowiedzi
           </div>
           {breakdown ? (
@@ -736,7 +742,7 @@ function WhyWrong({
 
   if (state === "off") return null;
   if (state === "done") {
-    return <div className="rounded-xl border border-line bg-surface px-3 py-2 text-[13px]">{text}</div>;
+    return <div className="rounded-xl bg-surface px-3.5 py-2.5 text-[13px]">{text}</div>;
   }
   return (
     <button

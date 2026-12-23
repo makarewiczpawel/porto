@@ -1,51 +1,72 @@
 @import "tailwindcss";
 
 @import "@fontsource-variable/geist/wght.css";
-@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/corben/latin-700.css";
+@import "@fontsource/corben/latin-ext-700.css";
 
 /* ─────────────────────────────────────────────────────────────
-   Porto — minimalizm. Papier i atrament: jasna szałwia zamiast bieli
-   (spokojniejsza dla oczu przy dłuższej nauce), prawie czarny
-   tekst, jeden akcent, który jest tym samym atramentem. Kolor pojawia
-   się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
-   odpowiedzi, pomarańcz płomienia przy serii.
+   Porto — nabrzeże Ribeira w dziennym świetle.
 
-   Bez cieni i bez wypełnionych kafli — grupy oddziela powietrze
-   i włosowa linia. Hierarchię niesie typografia: Instrument Serif tylko
-   w dużych nagłówkach, Geist we wszystkim, co się czyta — także
-   w portugalskich słówkach, tylko grubszy.
-   Oba fonty są w paczce, więc działają bez zasięgu.
+   Kolory są wzięte z miasta, nie z palety „do aplikacji”: granat rzeki,
+   ochra i dachówka z kamienic, zieleń okiennic, czerwień wina z piwnic po
+   drugiej stronie. Tło to mgiełka znad Douro. Każde zajęcie ma swój kolor
+   i trzyma się go na każdym ekranie:
+
+     nauka — rio, gry — ocre, mówienie — telha, czytanie — vinho,
+     słowa — verde.
+
+   Zieleń „good” i czerwień „bad” znaczą tylko jedno: wynik odpowiedzi.
+
+   Nagłówki: Corben, krój jak z malowanego szyldu nad sklepem. Wszystko, co
+   się czyta, w tym portugalskie słówka: Geist. Oba fonty są w paczce, więc
+   działają bez zasięgu.
    ───────────────────────────────────────────────────────────── */
 @theme {
-  --color-ground: #eef2eb;
-  --color-surface: #f6f8f3;
-  --color-surface-2: #e4eadf;
-  --color-surface-3: #d9e1d3;
-  --color-ink: #161d18;
-  --color-ink-2: #3f4a42;
-  --color-ink-3: #5f6b62;
-  --color-line: #d6ddd0;
-  --color-line-strong: #bcc7b4;
+  --color-ground: #e6eff4;
+  --color-surface: #f7fbfc;
+  --color-surface-2: #d9e6ee;
+  --color-surface-3: #c9dae5;
+  --color-ink: #13243c;
+  --color-ink-2: #37485f;
+  --color-ink-3: #526379;
+  --color-line: #c9d8e2;
+  --color-line-strong: #a3b9c9;
 
-  /* Akcent to atrament: przycisk główny, aktywna zakładka, postęp. */
-  --color-accent: #161d18;
-  --color-accent-ink: #f6f8f3;
-  --color-accent-soft: #e1e8dc;
-  --color-accent-line: #bcc7b4;
+  --color-rio: #17457f;
+  --color-rio-deep: #103461;
+  --color-rio-soft: #d3e2f2;
+  --color-ocre: #f4b62c;
+  --color-ocre-deep: #b97a06;
+  --color-ocre-soft: #fdebbd;
+  --color-telha: #cb4526;
+  --color-telha-deep: #9c3018;
+  --color-telha-soft: #fad9cd;
+  --color-vinho: #7c2145;
+  --color-vinho-deep: #5c1531;
+  --color-vinho-soft: #f0d6e1;
+  --color-verde: #1b7458;
+  --color-verde-deep: #115240;
+  --color-verde-soft: #cce8dc;
 
-  --color-good: #1f7a4d;
-  --color-good-soft: #dcebe0;
-  --color-good-line: #b9dcc8;
-  --color-bad: #b3362b;
-  --color-bad-soft: #f8e6e3;
-  --color-bad-line: #ecbcb5;
-  --color-warm: #e0622a;
-  --color-warm-soft: #e4eadf;
+  /* Akcent to rzeka: przycisk główny, aktywna zakładka, postęp. */
+  --color-accent: #17457f;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #d3e2f2;
+  --color-accent-line: #9dbbdb;
 
-  --shadow-pop: 0 10px 30px -12px rgb(0 0 0 / 0.25), 0 1px 3px rgb(0 0 0 / 0.06);
+  --color-good: #1a7446;
+  --color-good-soft: #d3eedd;
+  --color-good-line: #9fd3b4;
+  --color-bad: #b3262b;
+  --color-bad-soft: #fadfdd;
+  --color-bad-line: #eeb1ad;
+  --color-warm: #b8480f;
+  --color-warm-soft: #fde6cd;
+
+  --shadow-pop: 0 14px 34px -14px rgb(19 36 60 / 0.45), 0 1px 3px rgb(19 36 60 / 0.12);
 
   --font-ui: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-pt: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-display: "Corben", "Cooper Black", Rockwell, Georgia, serif;
 }
 
 /* Zawsze jasno, także przy trybie ciemnym w telefonie — na jasnym tle
@@ -83,21 +104,14 @@ h3 {
   text-wrap: balance;
 }
 
-/* Portuguese text is always set in the serif — it separates the material
-   being learned from the interface around it, and renders diacritics
-   (ã, ç, õ) clearly at small sizes. */
-/* Portugalski zawsze w szeryfie — oddziela materiał do nauczenia od
-   interfejsu wokół niego. Instrument Serif jest wąski, więc o krok
-   większy niż tekst obok. */
 @layer components {
   /* Portugalski w tym samym czytelnym kroju co interfejs, tylko grubszy —
-     wyraźne ã, ç, õ w każdym rozmiarze. Wcześniej był tu wąski szeryf
-     (Instrument Serif), ładny w nagłówku, ale męczący przy czytaniu słówek.
-     Warstwa komponentów, żeby rozmiar i grubość z klas wygrywały. */
+     wyraźne ã, ç, õ w każdym rozmiarze. Warstwa komponentów, żeby rozmiar
+     i grubość z klas wygrywały. */
   .pt {
     font-family: var(--font-ui);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
   }
 }
 
@@ -170,21 +184,72 @@ input:focus-visible {
   box-shadow: var(--shadow-pop);
 }
 
-/* Klasy zostają jako puste, żeby stare miejsca nie wymagały zmian:
-   w minimalizmie nic nie unosi się nad tłem. */
+/* Klasy zostają jako puste, żeby stare miejsca nie wymagały zmian. */
 .shadow-card,
 .shadow-cta {
   box-shadow: none;
 }
 
-/* Duży, spokojny nagłówek w szeryfie. */
 @layer components {
   .display {
-    font-family: var(--font-pt);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.05;
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    /* Corben ma długie ogonki — ciaśniej „y” i „g” wchodzą w tekst pod spodem. */
+    line-height: 1.24;
   }
+
+  /* Drzwi — wejście do zajęcia. Łuk jak w kamienicach przy rzece. */
+  .door {
+    border-radius: 50% 50% 12px 12px / 40% 40% 12px 12px;
+  }
+
+  /* Kafel ściany: ćwierćkola w rogach składają się w powtarzalny wzór,
+     kiedy kafle leżą obok siebie. */
+  .azulejo {
+    background-color: #fbfdfe;
+    background-image:
+      radial-gradient(circle at 0 0, transparent 7px, #7fa9d3 7px 9px, transparent 9px),
+      radial-gradient(circle at 100% 0, transparent 7px, #7fa9d3 7px 9px, transparent 9px),
+      radial-gradient(circle at 0 100%, transparent 7px, #7fa9d3 7px 9px, transparent 9px),
+      radial-gradient(circle at 100% 100%, transparent 7px, #7fa9d3 7px 9px, transparent 9px);
+  }
+}
+
+@keyframes shake {
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
+}
+.animate-shake {
+  animation: shake 0.28s ease-in-out;
+}
+
+/* Okno, w którym właśnie zapaliło się światło. */
+@keyframes light-on {
+  from { fill: #3a5673; }
+}
+.window-new {
+  animation: light-on 0.5s ease-out both;
+}
+
+/* Łódź kołysze się na wodzie — jedyny ruch na „Dziś”, który dzieje się sam. */
+@keyframes bob {
+  50% { transform: translateY(2.5px) rotate(-0.6deg); }
+}
+.animate-bob {
+  animation: bob 5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* Gra „Łodzie”: łódź przepływa cały ekran. Czas ustawia gra. */
+@keyframes sail {
+  from { left: 100%; transform: translateX(0); }
+  to { left: 0; transform: translateX(-100%); }
+}
+.animate-sail {
+  animation: sail linear both;
 }
 
 @keyframes pop-in {

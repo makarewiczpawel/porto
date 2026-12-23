@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
 
 import { api } from "@/api/client";
 import type {
@@ -13,7 +12,7 @@ import type {
   Voice,
 } from "@/api/types";
 import { playRecording, unlockAudio } from "@/api/speech";
-import { Button, Card, Label, Spinner } from "@/components/ui";
+import { BackLink, Button, Card, Label, Spinner } from "@/components/ui";
 import { useAuth } from "@/store/auth";
 
 /** Every mode the app can ask a question in, with what it actually drills. */
@@ -49,11 +48,9 @@ export function SettingsPage() {
   const settings = query.data;
 
   return (
-    <div className="safe-top-lg px-5 lg:max-w-[760px]">
-      <Link to="/" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2 lg:hidden">
-        <span aria-hidden="true">←</span> Dziś
-      </Link>
-      <h1 className="display mb-6 text-[40px]">Ustawienia</h1>
+    <div className="safe-top-lg px-5 lg:max-w-[760px] lg:px-0">
+      <BackLink to="/">Dziś</BackLink>
+      <h1 className="display mb-6 text-[36px] lg:text-[44px]">Ustawienia</h1>
 
       <Label className="mb-2">Nauka</Label>
       <Card className="grid gap-0 py-1">
@@ -109,7 +106,7 @@ export function SettingsPage() {
             >
               <div>
                 <div className="text-[14px]">{mode.label}</div>
-                <div className="text-[12.5px] text-ink-3">{mode.hint}</div>
+                <div className="text-[14px] text-ink-3">{mode.hint}</div>
               </div>
               <button
                 type="button"
@@ -138,7 +135,7 @@ export function SettingsPage() {
           );
         })}
       </Card>
-      <p className="mt-2 text-[12.5px] text-ink-3">
+      <p className="mt-2 text-[14px] text-ink-3">
         Wyłączony tryb nie zniknie z historii — po prostu nie pojawi się w nowych sesjach.
         Ostatniego włączonego trybu nie da się wyłączyć.
       </p>
@@ -148,7 +145,7 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-[14px]">Brak akcentu to błąd</div>
-            <div className="text-[12.5px] text-ink-3">
+            <div className="text-[14px] text-ink-3">
               domyślnie „avo" zamiast „avó" liczy się jako trudne, nie jako pomyłka
             </div>
           </div>
@@ -185,16 +182,16 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-[14px]">{user?.display_name}</div>
-            <div className="text-[12.5px] text-ink-3">{user?.email}</div>
+            <div className="text-[14px] text-ink-3">{user?.email}</div>
           </div>
-          <span className="text-[12.5px] text-ink-3">{user?.timezone}</span>
+          <span className="text-[14px] text-ink-3">{user?.timezone}</span>
         </div>
         <Button variant="ghost" onClick={logout}>
           Wyloguj się
         </Button>
       </Card>
 
-      <p className="mt-6 text-center text-[12.5px] text-ink-3">
+      <p className="mt-6 text-center text-[14px] text-ink-3">
         Nauka działa też bez zasięgu — postęp dosyła się, gdy połączenie wróci.
       </p>
     </div>
@@ -216,7 +213,7 @@ function AiSettings() {
   if (!data.configured) {
     return (
       <Card>
-        <p className="text-[13px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Funkcje AI są wyłączone — brakuje klucza do modelu. Nie ma wtedy generowania zestawów,
           przycisku „dlaczego źle?" ani trybu „przetłumacz zdanie"; reszta aplikacji działa
           normalnie.
@@ -240,7 +237,7 @@ function AiSettings() {
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
-      <div className="text-[12.5px] text-ink-3">
+      <div className="text-[14px] text-ink-3">
         Model: {data.model} · wywołań: {data.calls_this_month}.{" "}
         {data.over_budget
           ? "Budżet wyczerpany — funkcje AI wrócą pierwszego dnia miesiąca."
@@ -284,7 +281,7 @@ function Backup() {
 
   return (
     <Card className="grid gap-2">
-      <p className="text-[13.5px] text-ink-2">
+      <p className="text-[15px] text-ink-2">
         Cały słownik w jednym pliku. CSV otwiera się w arkuszu i wraca przez import bez
         przeróbek; JSON dodatkowo zachowuje zdania przykładowe i talie.
       </p>
@@ -329,7 +326,7 @@ function Stepper({
     >
       <div>
         <div className="text-[14px]">{label}</div>
-        <div className="text-[12.5px] text-ink-3">{hint}</div>
+        <div className="text-[14px] text-ink-3">{hint}</div>
       </div>
       <div className="flex flex-none items-center gap-2.5">
         <button
@@ -428,7 +425,7 @@ function VoiceSettings({
     <>
       <Card className="grid gap-3">
         {!configured && (
-          <p className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-[13px] text-ink-2">
+          <p className="rounded-xl border border-line bg-surface-2 px-3 py-2 text-[15px] text-ink-2">
             {usage.data && usage.data.clips_stored > 0
               ? "Brakuje klucza do syntezy mowy, więc nowe nagrania nie powstaną. Te już zapisane działają normalnie."
               : "Nagrania nie są jeszcze włączone — brakuje klucza do syntezy mowy. Do tego czasu aplikacja czyta portugalski głosem wbudowanym w telefon, o ile ma zainstalowany europejski."}
@@ -459,7 +456,7 @@ function VoiceSettings({
             </label>
 
             {chosen?.quality === "standard" && (
-              <p className="rounded-xl border border-warm/40 bg-warm/10 px-3 py-2 text-[13px] text-ink-2">
+              <p className="rounded-xl border border-warm/40 bg-warm/10 px-3 py-2 text-[15px] text-ink-2">
                 To głos podstawowy — brzmi wyraźnie syntetycznie. Głosy oznaczone jako
                 naturalne są nagrane inaczej i słychać różnicę od pierwszego słowa.
               </p>
@@ -476,7 +473,7 @@ function VoiceSettings({
               )}
             </div>
             {note && <p className="text-[13px] text-bad">{note}</p>}
-            <span className="text-[12.5px] text-ink-3">
+            <span className="text-[14px] text-ink-3">
               Próbka to jedno zdanie — kosztuje ułamek grosza i zostaje zapamiętana.
             </span>
           </>
@@ -485,7 +482,7 @@ function VoiceSettings({
         <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
           <div>
             <div className="text-[14px]">Odtwarzaj automatycznie</div>
-            <div className="text-[12.5px] text-ink-3">wymowa odzywa się, gdy pojawia się portugalski</div>
+            <div className="text-[14px] text-ink-3">wymowa odzywa się, gdy pojawia się portugalski</div>
           </div>
           <button
             type="button"
@@ -506,7 +503,7 @@ function VoiceSettings({
         </div>
 
         {usage.data && (
-          <div className="border-t border-line pt-3 text-[12.5px] text-ink-3">
+          <div className="border-t border-line pt-3 text-[14px] text-ink-3">
             Nagrań w bazie: <b className="text-ink-2">{usage.data.clips_stored}</b> (
             {(usage.data.bytes_stored / 1_048_576).toFixed(1)} MB). W tym miesiącu zsyntezowano{" "}
             {usage.data.chars_this_month.toLocaleString("pl")} z {usage.data.monthly_limit.toLocaleString("pl")}{" "}
@@ -595,17 +592,17 @@ function Library({ voice }: { voice: string }) {
       </div>
 
       {data.present === 0 ? (
-        <p className="rounded-xl border border-warm/40 bg-warm/10 px-3 py-2 text-[13px] text-ink-2">
+        <p className="rounded-xl border border-warm/40 bg-warm/10 px-3 py-2 text-[15px] text-ink-2">
           Dla tego głosu nie ma jeszcze <b>żadnego</b> nagrania. Aplikacja czyta wtedy głosem
           wbudowanym w telefon — ten brzmi sztucznie i nie zmienia się razem z ustawieniem
           powyżej. Nagraj bibliotekę, żeby usłyszeć wybrany głos.
         </p>
       ) : data.complete ? (
-        <p className="text-[12.5px] text-ink-3">
+        <p className="text-[14px] text-ink-3">
           Komplet. Każde słowo i zdanie ma wymowę w tym głosie.
         </p>
       ) : (
-        <p className="text-[12.5px] text-ink-3">
+        <p className="text-[14px] text-ink-3">
           Brakujące pozycje czyta na razie głos telefonu. Nagranie {data.missing} sztuk zajmie
           około {Math.max(1, Math.round((data.missing * 0.4) / 60))} min.
         </p>

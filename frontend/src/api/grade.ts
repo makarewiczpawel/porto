@@ -95,5 +95,5 @@ export function diffHint(answer: string, expected: string): string {
 }
 
 export function feedbackLabel(match: MatchKind): string {
-  return { exact: "✓ Dobrze", accent: "≈ Prawie", typo: "≈ Prawie", wrong: "✕ Nie tym razem" }[match];
+  return { exact: "Dobrze!", accent: "Prawie!", typo: "Prawie!", wrong: "Nie tym razem" }[match];
 }

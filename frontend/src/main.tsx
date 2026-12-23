@@ -43,6 +43,16 @@ const SettingsPage = lazy(() =>
 const StudyPage = lazy(() => import("@/pages/Study").then((m) => ({ default: m.StudyPage })));
 const SummaryPage = lazy(() => import("@/pages/Summary").then((m) => ({ default: m.SummaryPage })));
 const SpeakPage = lazy(() => import("@/pages/Speak").then((m) => ({ default: m.SpeakPage })));
+const SpeakHubPage = lazy(() => import("@/pages/SpeakHub").then((m) => ({ default: m.SpeakHubPage })));
+const RepeatPage = lazy(() => import("@/pages/Repeat").then((m) => ({ default: m.RepeatPage })));
+const ReadingListPage = lazy(() => import("@/pages/Reading").then((m) => ({ default: m.ReadingListPage })));
+const ReaderPage = lazy(() => import("@/pages/Reading").then((m) => ({ default: m.ReaderPage })));
+const GamesPage = lazy(() => import("@/pages/games/Hub").then((m) => ({ default: m.GamesPage })));
+const PairsPage = lazy(() => import("@/pages/games/Pairs").then((m) => ({ default: m.PairsPage })));
+const BoatsPage = lazy(() => import("@/pages/games/Boats").then((m) => ({ default: m.BoatsPage })));
+const TilesPage = lazy(() => import("@/pages/games/Tiles").then((m) => ({ default: m.TilesPage })));
+const QuickPage = lazy(() => import("@/pages/games/Quick").then((m) => ({ default: m.QuickPage })));
+const SentencesPage = lazy(() => import("@/pages/games/Sentences").then((m) => ({ default: m.SentencesPage })));
 import { AuthProvider, useAuth } from "@/store/auth";
 import { watchConnection } from "@/store/session";
 import "./index.css";
@@ -165,7 +175,7 @@ class CrashScreen extends Component<{ children: ReactNode }, { failed: boolean }
         <button
           type="button"
           onClick={() => void hardReload()}
-          className="mt-2 w-full rounded-full bg-accent px-5 py-[15px] text-[16px] font-medium text-accent-ink"
+          className="mt-2 w-full rounded-2xl bg-accent px-5 py-[15px] text-[16px] font-medium text-accent-ink"
         >
           Odśwież aplikację
         </button>
@@ -225,6 +235,9 @@ function Shell() {
           <Route path="/slownik/:itemId" element={<ItemDetailPage />} />
           <Route path="/talie" element={<DecksPage />} />
           <Route path="/talie/:deckId" element={<DeckDetailPage />} />
+          <Route path="/gry" element={<GamesPage />} />
+          <Route path="/mow" element={<SpeakHubPage />} />
+          <Route path="/czytaj" element={<ReadingListPage />} />
           <Route path="/quizy" element={<QuizzesPage />} />
           <Route path="/postep" element={<ProgressPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
@@ -232,7 +245,14 @@ function Shell() {
         <Route element={<FullScreenLayout />}>
           <Route path="/nauka" element={<StudyPage />} />
           <Route path="/podsumowanie" element={<SummaryPage />} />
-          <Route path="/mow" element={<SpeakPage />} />
+          <Route path="/mow/pytania" element={<SpeakPage />} />
+          <Route path="/mow/powtarzaj" element={<RepeatPage />} />
+          <Route path="/czytaj/:readingId" element={<ReaderPage />} />
+          <Route path="/gry/pary" element={<PairsPage />} />
+          <Route path="/gry/lodzie" element={<BoatsPage />} />
+          <Route path="/gry/kafelki" element={<TilesPage />} />
+          <Route path="/gry/szybko" element={<QuickPage />} />
+          <Route path="/gry/zdania" element={<SentencesPage />} />
           <Route path="/quizy/:attemptId" element={<QuizAttemptPage />} />
           <Route path="/quizy/:attemptId/wynik" element={<QuizResultPage />} />
         </Route>

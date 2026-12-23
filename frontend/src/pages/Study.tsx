@@ -5,7 +5,7 @@ import { api } from "@/api/client";
 import type { StudySession } from "@/api/types";
 import { Feedback, TaskRenderer } from "@/components/TaskRenderer";
 import type { AnswerEvent } from "@/components/TaskRenderer";
-import { Spinner } from "@/components/ui";
+import { Spinner, TopBar } from "@/components/ui";
 import { useAuth } from "@/store/auth";
 import { useSession } from "@/store/session";
 
@@ -130,37 +130,27 @@ export function StudyPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="safe-top flex items-center gap-3 px-4 pb-2">
-        <button
-          type="button"
-          onClick={leave}
-          aria-label="Przerwij sesję"
-          className="text-xl leading-none text-ink-3 hover:text-ink"
-        >
-          ✕
-        </button>
-        <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-surface-3">
-          <div
-            className="h-full rounded-full bg-accent transition-[width] duration-300"
-            style={{ width: `${total ? (done / total) * 100 : 0}%` }}
-          />
-        </div>
-        <div className="text-xs font-semibold text-ink-3 tnum">
-          {Math.min(position + 1, total)}/{total}
-        </div>
+      <div className="safe-top px-5">
+        <TopBar
+          area="nauka"
+          value={total ? done / total : 0}
+          right={`${Math.min(position + 1, total)}/${total}`}
+          onClose={() => void leave()}
+          closeLabel="Przerwij sesję"
+        />
       </div>
 
       {(error || !online) && (
-        <div className="mx-4 mb-2 flex items-center gap-2 rounded-lg border border-warm/40 bg-warm/10 px-3 py-2 text-xs text-ink-2">
+        <div className="mx-5 mb-2 flex items-center gap-2 rounded-xl bg-warm-soft px-3.5 py-2.5 text-[14px] text-ink">
           <span aria-hidden="true">✈</span>
           {error ?? "Brak połączenia — ucz się dalej, postęp zapisuje się na urządzeniu."}
         </div>
       )}
 
-      <div className="flex flex-1 flex-col px-4 pb-4 lg:pb-8">
+      <div className="flex flex-1 flex-col px-5 pb-4 lg:pb-8">
         {task && (
           <>
-            <span className="mb-3 self-start rounded-full border border-accent-line bg-accent-soft px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-accent">
+            <span className="mb-3 self-start rounded-full bg-rio-soft px-3 py-1 text-[13px] font-semibold text-rio-deep">
               {MODE_LABELS[task.mode] ??
                 (task.is_new
                   ? "Nowe słowo"

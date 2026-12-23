@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import { api } from "@/api/client";
 import type { Forecast, HardItem, Heatmap, HeatmapDay, Overview, QueueSummary } from "@/api/types";
 import type { Badge } from "@/api/types";
-import { BADGE_HINTS, BadgeMedal, XpBar, useMotivation } from "@/components/motivation";
+import { BADGE_HINTS, BadgeMedal, points, useMotivation } from "@/components/motivation";
+import { Ribeira, STREET_LIFE, skyFor } from "@/components/scene/Ribeira";
 import { Card, Label, Spinner, cx, plural } from "@/components/ui";
 
 const STATE_LABELS: Record<string, string> = {
@@ -30,8 +31,8 @@ export function ProgressPage() {
   const totalCards = Object.values(states).reduce((sum, value) => sum + value, 0);
 
   return (
-    <div className="safe-top-lg px-5">
-      <h1 className="display mb-8 text-[40px]">Postęp</h1>
+    <div className="safe-top-lg px-5 lg:px-0">
+      <h1 className="display mb-5 text-[36px] lg:text-[44px]">Postęp</h1>
 
       {/* Na komputerze dwie kolumny: poziom i odznaki obok liczb i wykresów. */}
       <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-14">
@@ -40,7 +41,7 @@ export function ProgressPage() {
       </div>
 
       <div className="min-w-0">
-      <div className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6 lg:mt-0">
+      <div className="mt-8 grid grid-cols-3 gap-3 rounded-2xl bg-surface px-4 py-5 text-center lg:mt-0">
         <Tile value={data.streak} label="dni z rzędu" tone="" />
         <Tile value={states.review ?? 0} label="znanych słów" tone="" />
         {/* Retencja, nie skuteczność od początku świata: liczy ostatni miesiąc
@@ -115,35 +116,59 @@ function LevelAndBadges() {
   const data = motivation.data;
   if (!data) return null;
   const { xp } = data;
+  const sky = skyFor(new Date().getHours());
+  const upcoming = STREET_LIFE.find((entry) => entry.level > xp.level);
   return (
     <>
-      <section aria-label="Poziom">
-        <div className="flex items-baseline justify-between gap-2">
-          <Label>Poziom {xp.level}</Label>
-          <span className="text-[13px] text-ink-3 tnum">{xp.total} XP łącznie</span>
+      <section aria-label="Poziom" className="overflow-hidden rounded-[28px] bg-rio text-white">
+        <div style={{ background: `linear-gradient(${sky.from}, ${sky.to} 60%)` }}>
+          <Ribeira ratio={0.75} level={xp.level} className="pt-3" />
         </div>
-        <div className="display mt-2 text-[36px]">{xp.title}</div>
-        <div className="mt-0.5 text-[14px] text-ink-2">{xp.subtitle}</div>
-        <div className="mt-4">
-          <XpBar xp={xp} />
+        <div className="px-5 pb-6 pt-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="display text-[30px]">{xp.title}</h2>
+            <span className="text-[15px] text-white/90 tnum">poziom {xp.level}</span>
+          </div>
+          <p className="mt-0.5 text-[15px] text-white/90">{xp.subtitle}</p>
+          <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/20" role="progressbar" aria-valuenow={Math.round(xp.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={`Postęp do poziomu ${xp.level + 1}`}>
+            <div className="h-full rounded-full bg-ocre" style={{ width: `${Math.max(xp.progress * 100, 3)}%` }} />
+          </div>
+          <div className="mt-2 flex justify-between gap-3 text-[14.5px] text-white/90 tnum">
+            <span>
+              {xp.next_level_at - xp.total} {points(xp.next_level_at - xp.total)} do poziomu {xp.level + 1}
+            </span>
+            <span>{xp.total} XP</span>
+          </div>
+          {upcoming && (
+            <p className="mt-3 text-[14.5px] text-white/90">
+              Na poziomie {upcoming.level} na nabrzeżu pojawi się: <b className="text-white">{upcoming.name}</b>.
+            </p>
+          )}
         </div>
-        <p className="mt-3 text-[13px] leading-relaxed text-ink-3">
-          10 punktów za dobrą odpowiedź, 4 za pomyłkę — wysiłek też się liczy — i 50 za każdy dzień z
-          wykonanym celem. W „Mów na głos”: 10 za „dobrze”, 7 za „prawie”, 4 za „źle”.
-        </p>
       </section>
 
-      <section className="mt-10" aria-label="Odznaki">
+      <details className="mt-3 rounded-2xl bg-surface px-5 py-3.5 text-[15px]">
+        <summary className="cursor-pointer font-semibold">Za co są punkty</summary>
+        <ul className="mt-2 grid gap-1 pb-1 text-ink-2">
+          <li>Fiszki: 10 za dobrą odpowiedź, 4 za pomyłkę</li>
+          <li>Cel dnia: 50</li>
+          <li>Mówienie: 10, 7 albo 4 za zdanie</li>
+          <li>Gry: do 40 za rundę, zależnie od celności</li>
+          <li>Czytanki: 20 za tekst i 5 za każdą dobrą odpowiedź</li>
+        </ul>
+      </details>
+
+      <section className="mt-8" aria-label="Odznaki">
         <div className="flex items-baseline justify-between">
           <Label>Odznaki</Label>
-          <span className="text-[13px] text-ink-3 tnum">
+          <span className="text-[14px] text-ink-2 tnum">
             {data.badges.reduce((sum, badge) => sum + badge.tier, 0)} z{" "}
             {data.badges.reduce((sum, badge) => sum + badge.tier_count, 0)} stopni
           </span>
         </div>
-        <ul className="mt-2 border-t border-line">
+        <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
           {data.badges.map((badge) => (
-            <BadgeRow key={badge.id} badge={badge} />
+            <BadgeTile key={badge.id} badge={badge} />
           ))}
         </ul>
       </section>
@@ -151,30 +176,22 @@ function LevelAndBadges() {
   );
 }
 
-function BadgeRow({ badge }: { badge: Badge }) {
+function BadgeTile({ badge }: { badge: Badge }) {
   return (
-    <li className="flex items-center gap-4 border-b border-line py-4">
-      <BadgeMedal badge={badge} size={40} />
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <h3 className="text-[15px] font-medium">{badge.name}</h3>
-          <span className="text-[13px] text-ink-3 tnum">
-            {badge.value}
-            {badge.next !== null && ` / ${badge.next}`}
-          </span>
-        </div>
-        <div className="text-[13px] text-ink-3">
-          {badge.title ? <span className="text-ink-2">„{badge.title}”</span> : BADGE_HINTS[badge.id]}
-        </div>
-        {/* Stopnie jako kreski: ile z ilu, bez czytania liczb. */}
-        <div className="mt-2 flex gap-1" aria-label={`${badge.tier} z ${badge.tier_count} stopni`}>
+    <li className="flex flex-col items-center rounded-2xl bg-surface px-3 pb-4 pt-5 text-center">
+      <BadgeMedal badge={badge} size={64} />
+      <h3 className="mt-3 text-[16px] font-semibold leading-tight">{badge.name}</h3>
+      <p className="mt-1 text-[14px] leading-snug text-ink-2">{badge.title ?? BADGE_HINTS[badge.id]}</p>
+      <div className="mt-auto w-full pt-3">
+        <div className="flex gap-1" role="img" aria-label={`${badge.tier} z ${badge.tier_count} stopni`}>
           {badge.tiers.map((tier, index) => (
-            <span
-              key={tier}
-              className={cx("h-[3px] flex-1 rounded-full", index < badge.tier ? "bg-ink" : "bg-surface-3")}
-            />
+            <span key={tier} className={cx("h-1.5 flex-1 rounded-full", index < badge.tier ? "bg-ocre" : "bg-surface-3")} />
           ))}
         </div>
+        <p className="mt-2 text-[14px] text-ink-2 tnum">
+          {badge.value}
+          {badge.next !== null && ` z ${badge.next}`}
+        </p>
       </div>
     </li>
   );
@@ -330,7 +347,7 @@ function HardestWords() {
           <Link
             key={item.item_id}
             to={`/slownik/${item.item_id}`}
-            className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-2.5 transition hover:border-accent-line"
+            className="flex items-center gap-3 rounded-2xl bg-surface px-3.5 py-2.5 transition hover:brightness-[1.02]"
           >
             <div className="min-w-0 flex-1">
               <div className="pt truncate text-[16px] leading-tight">{item.pt}</div>
@@ -361,8 +378,8 @@ function HardestWords() {
 function Tile({ value, label, tone }: { value: number | string; label: string; tone: string }) {
   return (
     <div className="py-1">
-      <div className={`text-[26px] font-light tracking-[-0.03em] tnum ${tone}`}>{value}</div>
-      <div className="text-[13px] text-ink-3">{label}</div>
+      <div className={`display text-[30px] leading-none tnum ${tone}`}>{value}</div>
+      <div className="mt-1.5 text-[14px] text-ink-2">{label}</div>
     </div>
   );
 }

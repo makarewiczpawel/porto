@@ -63,7 +63,7 @@ export function GenerateSet() {
   if (usage.data && !usage.data.configured) {
     return (
       <Card>
-        <p className="text-[13.5px] text-ink-2">
+        <p className="text-[15px] text-ink-2">
           Generowanie zestawów jest wyłączone — brakuje klucza do modelu. Reszta aplikacji działa
           normalnie; słówka możesz dodawać ręcznie albo importem listy.
         </p>
@@ -76,7 +76,7 @@ export function GenerateSet() {
       <Card className="grid gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold">O czym mają być słówka</span>
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-[14px] text-ink-3">
             Zwykłym zdaniem, po polsku. Im konkretniej, tym lepszy zestaw.
           </span>
           <input
@@ -93,7 +93,7 @@ export function GenerateSet() {
               key={example}
               type="button"
               onClick={() => setTopic(example)}
-              className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12.5px] text-ink-2"
+              className="rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[14px] text-ink-2"
             >
               {example}
             </button>
@@ -135,7 +135,7 @@ export function GenerateSet() {
         {run.isPending ? "Układam zestaw…" : "Wygeneruj propozycje"}
       </Button>
 
-      <p className="text-center text-[12.5px] text-ink-3">
+      <p className="text-center text-[14px] text-ink-3">
         {run.isPending
           ? "To trwa kilkanaście sekund — model sprawdza każdą pozycję pod kątem wariantu europejskiego."
           : "Nic nie trafi do słownika, dopóki tego nie zatwierdzisz."}
@@ -208,7 +208,7 @@ function Review({ generation, onBack }: { generation: AiGeneration; onBack: () =
     return (
       <div className="grid gap-3">
         <Card>
-          <p className="text-[13.5px] text-ink-2">
+          <p className="text-[15px] text-ink-2">
             Wszystkie propozycje już masz w słowniku. Spróbuj węższego tematu albo wyższego poziomu.
           </p>
         </Card>
@@ -224,12 +224,12 @@ function Review({ generation, onBack }: { generation: AiGeneration; onBack: () =
       <Card className="grid gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <Label>Do przejrzenia</Label>
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-[14px] text-ink-3">
             zaznaczone: <b className="text-ink-2 tnum">{chosen.size}</b> z {items.length}
           </span>
         </div>
         {generation.skipped_duplicates > 0 && (
-          <p className="text-[12.5px] text-ink-3">
+          <p className="text-[14px] text-ink-3">
             Pominięto {generation.skipped_duplicates}{" "}
             {plural(generation.skipped_duplicates, "pozycję, którą", "pozycje, które", "pozycji, które")}{" "}
             już masz.
@@ -282,7 +282,7 @@ function Review({ generation, onBack }: { generation: AiGeneration; onBack: () =
                     {entry.article ? `${entry.article} ` : ""}
                     {entry.pt}
                   </span>
-                  <span className="text-[13px] text-ink-2">{entry.pl}</span>
+                  <span className="text-[15px] text-ink-2">{entry.pl}</span>
                   {entry.example_pt && !expanded && (
                     <span className="pt truncate text-[13px] text-ink-3">{entry.example_pt}</span>
                   )}
@@ -353,7 +353,7 @@ function Budget({ usage }: { usage: AiUsage }) {
   const ratio = usage.budget_usd > 0 ? Math.min(usage.spent_usd / usage.budget_usd, 1) : 0;
   return (
     <div className="grid gap-1.5 rounded-xl border border-line bg-surface-2 px-3 py-2.5">
-      <div className="flex items-baseline justify-between text-[12.5px] text-ink-3">
+      <div className="flex items-baseline justify-between text-[14px] text-ink-3">
         <span>Budżet AI w tym miesiącu</span>
         <span className="tnum">
           {usage.spent_usd.toFixed(2)} / {usage.budget_usd.toFixed(2)} USD
@@ -404,7 +404,7 @@ function Inline({
 }) {
   return (
     <label className="grid gap-1">
-      <span className="text-[12.5px] font-semibold text-ink-3">{label}</span>
+      <span className="text-[14px] font-semibold text-ink-3">{label}</span>
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}

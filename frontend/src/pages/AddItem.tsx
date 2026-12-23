@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { ApiError, api } from "@/api/client";
 import type { Deck, ImportResult, ItemDetail } from "@/api/types";
-import { Button, Card, ErrorNote, Label, plural } from "@/components/ui";
+import { BackLink, Button, Card, ErrorNote, Label, plural } from "@/components/ui";
 import { GenerateSet } from "./AiGenerate";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
@@ -14,11 +14,9 @@ export function AddItemPage() {
   const [tab, setTab] = useState<"one" | "many" | "ai">("one");
 
   return (
-    <div className="safe-top-lg px-5 lg:max-w-[760px]">
-      <Link to="/slownik" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
-        <span aria-hidden="true">←</span> Słownik
-      </Link>
-      <h1 className="display mb-6 text-[40px]">Dodaj słówka</h1>
+    <div className="safe-top-lg px-5 lg:max-w-[760px] lg:px-0">
+      <BackLink to="/slownik">Słownik</BackLink>
+      <h1 className="display mb-6 text-[36px] lg:text-[44px]">Dodaj słówka</h1>
 
       <div className="mb-4 grid grid-cols-3 gap-2">
         {(
@@ -238,7 +236,7 @@ function ImportForm() {
       <Card className="grid gap-3">
         <label className="grid gap-1.5">
           <span className="text-[13px] font-semibold">Lista słówek</span>
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-[14px] text-ink-3">
             Jedna pozycja w wierszu: portugalski, potem polski. Przecinki, średniki albo
             tabulatory — obojętne. Dalej możesz dopisać poziom (A1–C1) i notatkę, w dowolnej
             kolejności; typ rozpoznaje się sam.
@@ -259,7 +257,7 @@ function ImportForm() {
         {/* Wgranie pliku to ta sama droga co wklejenie — plik trafia do tego
             samego pola, więc widać, co się zaraz zaimportuje, i da się to
             jeszcze poprawić przed zatwierdzeniem. */}
-        <label className="flex items-center gap-2 text-[13.5px] text-ink-2">
+        <label className="flex items-center gap-2 text-[15px] text-ink-2">
           <span className="cursor-pointer rounded-xl border border-line-strong bg-surface-2 px-3 py-2 font-semibold">
             Wgraj plik
             <input
@@ -286,7 +284,7 @@ function ImportForm() {
             placeholder="np. Wakacje"
             className="rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-[14px]"
           />
-          <span className="text-[12.5px] text-ink-3">
+          <span className="text-[14px] text-ink-3">
             Puste — pozycje trafią do talii „Moje słówka".
           </span>
         </label>
@@ -363,7 +361,7 @@ function Field({
   return (
     <label className="grid gap-1.5">
       <span className="text-[13px] font-semibold">{label}</span>
-      {hint && <span className="text-[12.5px] text-ink-3">{hint}</span>}
+      {hint && <span className="text-[14px] text-ink-3">{hint}</span>}
       <input
         value={value}
         onChange={(event) => onChange(event.target.value)}

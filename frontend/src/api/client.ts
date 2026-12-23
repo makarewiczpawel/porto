@@ -64,6 +64,7 @@ async function refreshOnce(): Promise<boolean> {
 
 interface RequestOptions {
   method?: string;
+  /** Obiekt leci jako JSON, a `Blob` (nagranie) bez zmian. */
   body?: unknown;
   retry?: boolean;
 }
@@ -71,14 +72,15 @@ interface RequestOptions {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, retry = true } = options;
   const headers: Record<string, string> = {};
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const binary = body instanceof Blob;
+  if (body !== undefined) headers["Content-Type"] = binary ? body.type : "application/json";
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
 
   const response = await fetch(`${BASE}${path}`, {
     method,
     headers,
     credentials: "include",
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : binary ? body : JSON.stringify(body),
   });
 
   if (response.status === 401 && retry && !path.startsWith("/api/auth/refresh")) {
