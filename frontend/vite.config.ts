@@ -36,7 +36,13 @@ export default defineConfig({
         // Fonty przychodzą w zestawach znaków na różne alfabety. Polskiemu
         // i portugalskiemu wystarczy łacina — cyrylica, greka i wietnamski
         // tylko zajmowałyby miejsce w pamięci telefonu.
-        globIgnores: ["**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols}-*.woff2"],
+        // `assets/404.html` to odpowiedź na brakujące pliki: w trakcie wdrożenia
+        // serwer mówi „404” zamiast podać index.html jako kod aplikacji, więc
+        // zepsuty plik nie trafi do zapasu na stałe. Sama do zapasu nie należy.
+        globIgnores: [
+          "assets/404.html",
+          "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols}-*.woff2",
+        ],
         // Bez tego wejście na /nauka po zamknięciu aplikacji w trybie offline
         // kończy się błędem przeglądarki zamiast wznowieniem sesji.
         navigateFallback: "index.html",
