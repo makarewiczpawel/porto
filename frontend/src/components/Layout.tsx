@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 
+import { applyUpdate } from "@/api/update";
 import { useSession } from "@/store/session";
 import { useMotivation } from "./motivation";
 import { AREAS, Bar, cx, type Area } from "./ui";
@@ -126,6 +128,8 @@ export function AppLayout() {
   // talii po prostu nie doczytywał się w nieskończoność i wyglądał na
   // zepsuty, zamiast powiedzieć, o co chodzi.
   const online = useSession((state) => state.online);
+  // Przejście między zakładkami to dobra chwila na nową wersję, jeśli czeka.
+  useEffect(() => applyUpdate(location.pathname), [location.pathname]);
 
   return (
     <div className="min-h-dvh bg-ground">
