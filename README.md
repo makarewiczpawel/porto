@@ -168,6 +168,9 @@ Nagłówki: Corben, jak z malowanego szyldu. Wszystko, co się czyta, także
 portugalskie słówka: Geist. Oba fonty są w paczce i działają bez zasięgu. Wszystkie
 ilustracje to SVG w kodzie (`components/scene/`), bez zewnętrznych obrazków.
 
+Ikona: łódź rabelo, ta sama, która pływa na „Dziś”. Po zmianie plików ikony podnieś `?v=` w
+`index.html` i `vite.config.ts` — inaczej telefon weźmie starą z pamięci.
+
 ### Na komputerze
 
 Od szerokości 1024 px dolny pasek zakładek zamienia się w boczny panel ze
