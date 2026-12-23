@@ -342,8 +342,9 @@ Workers: ~64 MB pamięci na jedno sprawdzenie) i od razu zapisuje hasło na nowo
 PBKDF2. Dla użytkownika nic się nie zmienia.
 
 **Frontend — Cloudflare Pages.** Root directory `frontend`, build `npm run build`, output `dist`,
-zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Plik `public/_redirects` obsługuje
-przekierowanie tras SPA.
+zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Trasy aplikacji Pages
+kieruje do `index.html` samo; `public/assets/404.html` pilnuje, żeby brakujący plik z builda dostał
+prawdziwe 404, a nie stronę udającą kod. Nie dodawaj `404.html` w katalogu głównym — wyłączyłby to.
 
 > Vite wkleja `VITE_API_URL` **w czasie builda**. Zmiana tej zmiennej wymaga ponownego
 > uruchomienia deploya — inaczej w plikach zostanie stary adres.
