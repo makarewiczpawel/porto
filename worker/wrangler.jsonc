@@ -20,6 +20,9 @@
   ],
   "r2_buckets": [{ "binding": "AUDIO", "bucket_name": "porto-audio" }],
 
+  // Rozpoznawanie mowy przy ćwiczeniach na głos (services/pronunciation.ts).
+  "ai": { "binding": "AI" },
+
   "vars": {
     "CORS_ORIGINS": "https://porto.pmakarewicz.com,http://localhost:5173",
     "COOKIE_DOMAIN": ".pmakarewicz.com",

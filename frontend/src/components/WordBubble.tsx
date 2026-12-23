@@ -38,10 +38,13 @@ type State =
 export function TappableText({
   text,
   itemId,
+  path = "/api/ai/breakdown",
   className,
 }: {
   text: string;
-  itemId: string;
+  /** Fiszka, do której należy zwrot. Czytanki jej nie mają — podają `path`. */
+  itemId?: string;
+  path?: string;
   className?: string;
 }) {
   const [state, setState] = useState<State>(() => {
@@ -95,7 +98,7 @@ export function TappableText({
       return;
     setState({ kind: "loading" });
     try {
-      const data = await api.post<PhraseBreakdown>("/api/ai/breakdown", {
+      const data = await api.post<PhraseBreakdown>(path, {
         item_id: itemId,
         text,
       });
@@ -275,7 +278,7 @@ function Bubble({
     <>
       <span className="flex items-baseline gap-2">
         <span className="pt text-[17px] leading-tight">{word}</span>
-        <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-3">
+        <span className="text-[14px] font-medium text-ink-2">
           {gloss.pos}
         </span>
       </span>

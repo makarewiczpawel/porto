@@ -1,21 +1,23 @@
 /**
- * „Mów na głos” — ćwiczenie w stylu metody Callana.
+ * „Pytania lektora” — ćwiczenie w stylu metody Callana.
  *
  * Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos pełnym zdaniem,
- * potem słyszy wzorcową odpowiedź i jednym dotknięciem ocenia, jak poszło.
+ * potem słyszy wzorcową odpowiedź. Nagranie sprawdza rozpoznawanie mowy, ale
+ * ostatnie słowo ma uczeń — ocenia się jednym dotknięciem.
  * Pytanie podsuwa słowa do odpowiedzi — chodzi o tempo i całe zdanie, nie
  * o przypominanie sobie słówka. Ocena nie trafia do harmonogramu fiszek,
  * ale wynik zestawu daje punkty i liczy się do odznaki „Na głos”.
  */
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { say, stop, unlockAudio } from "@/api/speech";
 import type { SpeakingDrill, SpeakingSet } from "@/api/types";
 import { points } from "@/components/motivation";
-import { Button, Kbd, Spinner, cx, plural } from "@/components/ui";
+import { MicButton, PlayOwn, SpokenSentence, useSpeechCheck, verdict } from "@/components/SpeechCheck";
+import { BackLink, Button, Kbd, Spinner, TopBar, cx, newId, plural } from "@/components/ui";
 
 type Grade = "good" | "almost" | "bad";
 
@@ -40,6 +42,16 @@ export function SpeakPage() {
   useEffect(() => () => stop(), []);
 
   const drill = queue?.[index];
+  const speech = useSpeechCheck(drill?.answer_pt ?? "");
+  const check = speech.result?.check ?? null;
+
+  // Po sprawdzeniu odsłania się wzorzec i od razu słychać, jak miało być.
+  useEffect(() => {
+    if (!speech.result || !drill) return;
+    setRevealed(true);
+    void say(drill.answer_pt, { url: drill.answer_audio });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speech.result]);
 
   // Pytanie pada samo, jak u lektora — zaraz po pojawieniu się karty.
   useEffect(() => {
@@ -138,37 +150,33 @@ export function SpeakPage() {
   if (!queue) {
     return (
       <div className="safe-top-lg safe-bottom flex min-h-dvh flex-col px-5">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-[15px] text-ink-2">
-          <span aria-hidden="true">←</span> Dziś
-        </Link>
-        <div className="mt-8">
-          <h1 className="display text-[44px]">Mów na głos</h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-ink-2">
-            Pytania jak u lektora w metodzie Callana, ułożone ze słów, które już znasz.
-          </p>
-          <ol className="mt-6 grid gap-4 border-t border-line pt-6 text-[15px]">
-            <Step n={1}>Posłuchaj pytania po portugalsku.</Step>
-            <Step n={2}>
-              Odpowiedz <b>na głos, pełnym zdaniem</b>, szybko — tak jak w pytaniu, tylko o sobie.
-            </Step>
-            <Step n={3}>Odsłoń wzorcową odpowiedź, posłuchaj i oceń się jednym dotknięciem.</Step>
-          </ol>
-          <ul className="mt-6 grid gap-1.5 text-[14px] text-ink-3">
-            <li>„É uma cadeira?” — „Não, não é uma cadeira. É uma mesa.”</li>
-            <li>„Falas português?” — „Sim, falo português.”</li>
-            <li>„Onde está a chave?” — „A chave está em cima da mesa.”</li>
-            <li>„Tens um carro?” — „Não, não tenho carro.”</li>
-          </ul>
-        </div>
+        <BackLink to="/mow">Mów</BackLink>
+        <h1 className="display mt-5 text-[36px]">Pytania lektora</h1>
+        <p className="mt-3 text-[16px] leading-relaxed text-ink-2">
+          Usłyszysz pytanie ze słów, które już znasz. Odpowiedz od razu, <b className="text-ink">na głos i pełnym zdaniem</b>. Potem
+          porównasz się ze wzorem.
+        </p>
+        <dl className="mt-6 grid gap-2.5">
+          {[
+            ["É uma cadeira?", "Não, não é uma cadeira. É uma mesa."],
+            ["Falas português?", "Sim, falo português."],
+            ["Onde está a chave?", "A chave está em cima da mesa."],
+          ].map(([question, answer]) => (
+            <div key={question} className="grid gap-1.5">
+              <dt className="pt mr-10 justify-self-start rounded-2xl rounded-bl-md bg-surface px-4 py-2.5 text-[17px]">{question}</dt>
+              <dd className="pt ml-10 justify-self-end rounded-2xl rounded-br-md bg-telha px-4 py-2.5 text-[17px] text-white">{answer}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="mt-auto pb-4 pt-8">
           {drills.length === 0 ? (
             <p className="text-[15px] text-ink-2">
-              Najpierw poznaj kilka słówek w zwykłej nauce — pytania powstają tylko ze słów, które są
-              już w Twoich powtórkach.
+              Najpierw poznaj kilka słówek w zwykłej nauce. Pytania powstają tylko ze słów, które są już w Twoich
+              powtórkach.
             </p>
           ) : (
-            <Button onClick={() => start(drills)}>
-              Zaczynamy · {drills.length} {plural(drills.length, "pytanie", "pytania", "pytań")}
+            <Button area="mow" onClick={() => start(drills)}>
+              Zacznij {drills.length} {plural(drills.length, "pytanie", "pytania", "pytań")}
             </Button>
           )}
         </div>
@@ -185,33 +193,21 @@ export function SpeakPage() {
     const retry = queue.filter((d) => grades[d.id] && grades[d.id] !== "good");
     return (
       <div className="safe-top-lg safe-bottom flex min-h-dvh flex-col px-5">
-        <h1 className="display mt-6 text-[44px]">{bad === 0 ? "Muito bem!" : "Força!"}</h1>
-        {gained !== null && gained > 0 && (
-          <div className="mt-3 text-[15px] text-ink-2">
-            <span className="animate-pop inline-block text-[22px] font-light tracking-[-0.02em] text-ink tnum">
-              +{gained}
-            </span>{" "}
-            {points(gained)} za ten zestaw
-          </div>
-        )}
-        <div className="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
-          <Count value={good} label="dobrze" tone="text-good" />
-          <Count value={almost} label="prawie" tone="" />
-          <Count value={bad} label="źle" tone="text-bad" />
-        </div>
+        <SpokenSummary good={good} almost={almost} bad={bad} gained={gained} />
         {retry.length > 0 && (
-          <ul className="mt-8 border-t border-line">
+          <ul className="mt-6 divide-y divide-line rounded-2xl bg-surface px-4">
             {retry.map((d) => (
-              <li key={d.id} className="border-b border-line py-3">
+              <li key={d.id} className="py-3">
                 <div className="pt text-[17px]">{d.answer_pt}</div>
-                <div className="text-[13.5px] text-ink-3">{d.answer_pl}</div>
+                <div className="text-[15px] text-ink-2">{d.answer_pl}</div>
               </li>
             ))}
           </ul>
         )}
         <div className="mt-auto grid gap-2 pb-4 pt-8">
-          {retry.length > 0 && <Button onClick={() => start(retry)}>Powtórz te {retry.length}</Button>}
+          {retry.length > 0 && <Button area="mow" onClick={() => start(retry)}>Powtórz te {retry.length}</Button>}
           <Button
+            area="mow"
             variant={retry.length > 0 ? "ghost" : "primary"}
             disabled={query.isFetching}
             onClick={() => {
@@ -220,7 +216,7 @@ export function SpeakPage() {
           >
             {query.isFetching ? "Przygotowuję…" : "Nowy zestaw"}
           </Button>
-          <Button variant="quiet" onClick={() => navigate("/")}>
+          <Button variant="quiet" onClick={() => navigate("/mow")}>
             Gotowe
           </Button>
         </div>
@@ -229,94 +225,99 @@ export function SpeakPage() {
   }
 
   // ── pytanie ────────────────────────────────────────────────────────────
-  const progress = (index / queue.length) * 100;
+  const suggested = check ? verdict(check.score).grade : null;
   return (
     <div className="safe-top safe-bottom flex min-h-dvh flex-col px-5">
-      <div className="flex items-center gap-3 pb-2">
-        <button
-          type="button"
-          onClick={() => {
-            stop();
-            navigate("/");
-          }}
-          aria-label="Zakończ"
-          className="text-xl leading-none text-ink-3 hover:text-ink"
-        >
-          ✕
-        </button>
-        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-surface-3">
-          <div className="h-full rounded-full bg-ink transition-[width] duration-300" style={{ width: `${progress}%` }} />
-        </div>
-        <span className="text-[13px] text-ink-3 tnum">
-          {index + 1}/{queue.length}
-        </span>
-      </div>
+      <TopBar
+        area="mow"
+        value={index / queue.length}
+        right={`${index + 1}/${queue.length}`}
+        onClose={() => {
+          stop();
+          navigate("/mow");
+        }}
+      />
 
-      <div className="flex flex-1 flex-col justify-center text-center">
-        <div className="text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3">{drill.cue_label}</div>
-        <div className="mt-2 text-[40px] font-medium leading-tight tracking-[-0.02em]">{drill.cue}</div>
-
-        <div className="mt-8 flex justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => void say(drill.question_pt, { url: drill.question_audio })}
-            className="inline-flex items-center gap-2 rounded-full border border-line-strong px-4 py-2 text-[14px] text-ink-2"
-          >
-            <SpeakerIcon /> Pytanie jeszcze raz
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowQuestion((v) => !v)}
-            className="rounded-full border border-line-strong px-4 py-2 text-[14px] text-ink-2"
-          >
-            {showQuestion ? "Ukryj" : "Pokaż"} pytanie
-          </button>
-        </div>
-        {showQuestion && (
-          <div className="mt-4">
-            <div className="pt text-[22px]">{drill.question_pt}</div>
-            <div className="text-[14px] text-ink-3">{drill.question_pl}</div>
-          </div>
-        )}
-
-        {revealed && (
-          <div className="mt-8 border-t border-line pt-6">
-            <div className="text-[13px] text-ink-3">Wzorcowa odpowiedź</div>
+      <div className="flex flex-1 flex-col justify-center py-4 text-center">
+        <div className="rounded-[28px] bg-telha-soft px-5 py-7">
+          <div className="text-[16px] font-medium text-telha-deep">{drill.cue_label}</div>
+          <div className="display mt-1 text-[36px]">{drill.cue}</div>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={() => void say(drill.answer_pt, { url: drill.answer_audio })}
-              className="pt mt-1 text-[24px] leading-snug"
+              onClick={() => void say(drill.question_pt, { url: drill.question_audio })}
+              className="inline-flex items-center gap-2 rounded-xl bg-surface px-3.5 py-2 text-[15px] font-medium"
             >
-              {drill.answer_pt}
+              <SpeakerIcon /> Powtórz pytanie
             </button>
-            <div className="mt-1 text-[15px] text-ink-2">{drill.answer_pl}</div>
+            <button
+              type="button"
+              onClick={() => setShowQuestion((v) => !v)}
+              aria-expanded={showQuestion}
+              className="rounded-xl bg-surface px-3.5 py-2 text-[15px] font-medium"
+            >
+              {showQuestion ? "Ukryj tekst" : "Pokaż tekst"}
+            </button>
+          </div>
+          {showQuestion && (
+            <div className="mt-4">
+              <div className="pt text-[21px]">{drill.question_pt}</div>
+              <div className="text-[15px] text-ink-2">{drill.question_pl}</div>
+            </div>
+          )}
+        </div>
+
+        {revealed && (
+          <div className="mt-6">
+            {check ? (
+              <>
+                <div className="display text-[24px]">{verdict(check.score).title}</div>
+                <SpokenSentence text={drill.answer_pt} check={check} className="mt-2 block text-[24px] leading-relaxed" />
+              </>
+            ) : (
+              <>
+                <div className="text-[15px] text-ink-2">{speech.result ? "Nie udało się sprawdzić nagrania. Porównaj na słuch:" : "Wzorcowa odpowiedź"}</div>
+                <div className="pt mt-1 text-[24px] leading-snug">{drill.answer_pt}</div>
+              </>
+            )}
+            <div className="mt-1 text-[16px] text-ink-2">{drill.answer_pl}</div>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => void say(drill.answer_pt, { url: drill.answer_audio })}
+                className="inline-flex items-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-surface px-3.5 py-2 text-[15px] font-medium"
+              >
+                <SpeakerIcon /> Lektor
+              </button>
+              {speech.result && <PlayOwn recording={speech.result.recording} />}
+            </div>
           </div>
         )}
       </div>
 
-      <div className="pb-4 pt-4">
+      <div className="pb-4 pt-2">
         {revealed ? (
-          <div className="grid grid-cols-3 gap-2">
-            <GradeButton onClick={() => grade("bad")} tone="bad" shortcut="1">
-              Źle
-            </GradeButton>
-            <GradeButton onClick={() => grade("almost")} tone="almost" shortcut="2">
-              Prawie
-            </GradeButton>
-            <GradeButton onClick={() => grade("good")} tone="good" shortcut="3">
-              Dobrze
-            </GradeButton>
-          </div>
+          <>
+            <p className="mb-2.5 text-center text-[15px] text-ink-2">Jak poszło?</p>
+            <div className="grid grid-cols-3 gap-2">
+              <GradeButton onClick={() => grade("bad")} tone="bad" shortcut="1" suggested={suggested === "bad"}>
+                Źle
+              </GradeButton>
+              <GradeButton onClick={() => grade("almost")} tone="almost" shortcut="2" suggested={suggested === "almost"}>
+                Prawie
+              </GradeButton>
+              <GradeButton onClick={() => grade("good")} tone="good" shortcut="3" suggested={suggested === "good"}>
+                Dobrze
+              </GradeButton>
+            </div>
+          </>
         ) : (
           <>
-            <p className="mb-3 text-center text-[14px] text-ink-3">Odpowiedz na głos, potem sprawdź.</p>
-            <Button onClick={reveal}>
-              Pokaż odpowiedź
-              <Kbd className="border-accent-ink/40 text-accent-ink/70">spacja</Kbd>
+            {speech.supported && <MicButton speech={speech} />}
+            <Button variant={speech.supported ? "quiet" : "primary"} area="mow" className="mt-1" onClick={reveal}>
+              {speech.supported ? "Pokaż odpowiedź bez nagrywania" : "Pokaż odpowiedź"}
+              <Kbd>spacja</Kbd>
             </Button>
-            <p className="mt-3 hidden text-center text-[13px] text-ink-3 lg:block">
-              <Kbd className="mr-1 align-middle">R</Kbd> powtarza pytanie
-            </p>
           </>
         )}
       </div>
@@ -324,20 +325,32 @@ export function SpeakPage() {
   );
 }
 
-function Step({ n, children }: { n: number; children: React.ReactNode }) {
+/** Wynik zestawu — wspólny dla pytań i powtarzania. */
+export function SpokenSummary({ good, almost, bad, gained }: { good: number; almost: number; bad: number; gained: number | null }) {
   return (
-    <li className="flex gap-4">
-      <span className="text-[15px] text-ink-3 tnum">{n}</span>
-      <span className="text-ink-2">{children}</span>
-    </li>
+    <>
+      <div className="rounded-[28px] bg-telha px-6 py-8 text-center text-white">
+        <h1 className="display text-[38px]">{bad === 0 ? "Muito bem!" : "Força!"}</h1>
+        <div className="mt-6 grid grid-cols-3 gap-3">
+          <Count value={good} label="dobrze" />
+          <Count value={almost} label="prawie" />
+          <Count value={bad} label="źle" />
+        </div>
+      </div>
+      {gained !== null && gained > 0 && (
+        <p className="animate-pop mt-4 text-center text-[16px] font-semibold text-good tnum">
+          +{gained} {points(gained)}
+        </p>
+      )}
+    </>
   );
 }
 
-function Count({ value, label, tone }: { value: number; label: string; tone: string }) {
+function Count({ value, label }: { value: number; label: string }) {
   return (
     <div>
-      <div className={cx("text-[26px] font-light tracking-[-0.03em] tnum", tone)}>{value}</div>
-      <div className="text-[13px] text-ink-3">{label}</div>
+      <div className="display text-[34px] leading-none tnum">{value}</div>
+      <div className="mt-1.5 text-[15px]">{label}</div>
     </div>
   );
 }
@@ -347,25 +360,29 @@ function GradeButton({
   onClick,
   tone,
   shortcut,
+  suggested,
 }: {
   children: React.ReactNode;
   onClick: () => void;
   tone: "good" | "almost" | "bad";
   shortcut: string;
+  /** Ocena podpowiadana przez sprawdzenie nagrania. */
+  suggested?: boolean;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-full border py-[14px] text-[15px] font-medium transition active:opacity-80",
-        tone === "good" && "border-good bg-good text-surface",
-        tone === "almost" && "border-line-strong text-ink",
-        tone === "bad" && "border-bad-line text-bad",
+        "inline-flex items-center justify-center gap-2 rounded-2xl py-[15px] text-[16px] font-semibold transition active:opacity-80",
+        tone === "good" && "bg-good text-white",
+        tone === "almost" && "bg-ocre text-ink",
+        tone === "bad" && "bg-bad text-white",
+        suggested && "ring-4 ring-ink ring-offset-2 ring-offset-ground",
       )}
     >
       {children}
-      <Kbd className={tone === "good" ? "border-surface/40 text-surface/80" : ""}>{shortcut}</Kbd>
+      <Kbd className="border-current/40 text-current">{shortcut}</Kbd>
     </button>
   );
 }
@@ -377,13 +394,4 @@ function SpeakerIcon() {
       <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
     </svg>
   );
-}
-
-function newId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
-  // Starsze przeglądarki: losowy UUID v4 ręcznie.
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-  });
 }

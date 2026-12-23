@@ -14,19 +14,34 @@ export function plural(count: number, one: string, few: string, many: string): s
   return many;
 }
 
+/**
+ * Pięć zajęć, pięć kolorów z ulicy. Klasy są wypisane w całości, bo Tailwind
+ * znajduje je w kodzie jako tekst — sklejonych z kawałków by nie zobaczył.
+ */
+export const AREAS = {
+  nauka: { solid: "bg-rio text-white", soft: "bg-rio-soft text-rio-deep", text: "text-rio", bar: "bg-rio" },
+  gry: { solid: "bg-ocre text-ink", soft: "bg-ocre-soft text-ink", text: "text-ocre-deep", bar: "bg-ocre" },
+  mow: { solid: "bg-telha text-white", soft: "bg-telha-soft text-telha-deep", text: "text-telha", bar: "bg-telha" },
+  czytaj: { solid: "bg-vinho text-white", soft: "bg-vinho-soft text-vinho-deep", text: "text-vinho", bar: "bg-vinho" },
+  slowa: { solid: "bg-verde text-white", soft: "bg-verde-soft text-verde-deep", text: "text-verde", bar: "bg-verde" },
+} as const;
+export type Area = keyof typeof AREAS;
+
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "ghost" | "quiet";
+  /** Kolor zajęcia, w którym stoi przycisk. Domyślnie rzeka. */
+  area?: Area;
   size?: "md" | "sm";
 };
 
-export function Button({ variant = "primary", size = "md", className, ...rest }: ButtonProps) {
+export function Button({ variant = "primary", size = "md", area = "nauka", className, ...rest }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium transition active:opacity-80 disabled:opacity-40 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 font-semibold transition active:translate-y-px active:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed";
   const sizes =
-    size === "sm" ? "rounded-full px-4 py-2 text-sm" : "w-full rounded-full px-5 py-[15px] text-[16px]";
+    size === "sm" ? "rounded-xl px-4 py-2 text-sm" : "w-full rounded-2xl px-5 py-[15px] text-[17px]";
   const variants = {
-    primary: "bg-accent text-accent-ink hover:opacity-90",
-    ghost: "bg-surface text-ink border border-line-strong hover:bg-surface-2",
+    primary: AREAS[area].solid + " hover:brightness-110",
+    ghost: "bg-surface text-ink border-[1.5px] border-line-strong hover:border-ink-3",
     quiet: "bg-transparent text-ink-2 hover:text-ink",
   }[variant];
   return <button className={cx(base, sizes, variants, className)} {...rest} />;
@@ -34,13 +49,13 @@ export function Button({ variant = "primary", size = "md", className, ...rest }:
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("rounded-2xl border border-line bg-surface p-4", className)}>{children}</div>
+    <div className={cx("rounded-2xl bg-surface p-4", className)}>{children}</div>
   );
 }
 
 export function Label({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cx("text-[13px] font-medium uppercase tracking-[0.08em] text-ink-3", className)}>
+    <div className={cx("text-[16px] font-semibold text-ink", className)}>
       {children}
     </div>
   );
@@ -58,7 +73,7 @@ export function Pill({
     accent: "bg-accent-soft text-accent border-accent-line",
     good: "bg-good-soft text-good border-good-line",
     bad: "bg-bad-soft text-bad border-bad-line",
-    warm: "bg-warm-soft text-warm border-warm/35",
+    warm: "bg-warm-soft text-warm border-warm/25",
   }[tone];
   return (
     <span className={cx("inline-block rounded-full border px-2 py-0.5 text-[12px] font-semibold", tones)}>
@@ -158,4 +173,76 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
       {children}
     </kbd>
   );
+}
+
+/** Pasek postępu — gruby na tyle, żeby kolor było widać. */
+export function Bar({ value, area = "nauka", label, className }: { value: number; area?: Area; label?: string; className?: string }) {
+  const pct = Math.round(Math.min(Math.max(value, 0), 1) * 100);
+  return (
+    <div
+      className={cx("h-2.5 overflow-hidden rounded-full bg-surface-3", className)}
+      role="progressbar"
+      aria-valuenow={pct}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div
+        className={cx("h-full rounded-full transition-[width] duration-500", AREAS[area].bar)}
+        style={{ width: `${pct === 0 ? 0 : Math.max(pct, 3)}%` }}
+      />
+    </div>
+  );
+}
+
+/** Góra ekranu pełnoekranowego: wyjście, postęp i licznik. */
+export function TopBar({
+  onClose,
+  value,
+  area,
+  right,
+  closeLabel = "Zakończ",
+}: {
+  onClose: () => void;
+  value: number;
+  area: Area;
+  right?: ReactNode;
+  closeLabel?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 pb-2">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={closeLabel}
+        className="-ml-2 grid h-10 w-10 flex-none place-items-center rounded-full text-ink-2 hover:bg-surface-2"
+      >
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <Bar value={value} area={area} label="Postęp" className="flex-1" />
+      {right !== undefined && <span className="min-w-[2.5rem] text-right text-[14px] font-semibold text-ink-2 tnum">{right}</span>}
+    </div>
+  );
+}
+
+export function BackLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="-ml-1 inline-flex items-center gap-1 rounded-lg py-1 pr-2 text-[15px] font-medium text-ink-2 hover:text-ink">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="m14.5 6-6 6 6 6" />
+      </svg>
+      {children}
+    </Link>
+  );
+}
+
+/** Identyfikator rundy; wysłany drugi raz nie liczy się podwójnie. */
+export function newId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
 }

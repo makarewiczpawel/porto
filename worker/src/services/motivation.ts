@@ -12,6 +12,11 @@ export const XP_GOAL_DAY = 50;
 const XP_SPOKEN_GOOD = 10;
 const XP_SPOKEN_ALMOST = 7;
 const XP_SPOKEN_BAD = 4;
+const XP_GAME_CORRECT = 2;
+/** Gra trwa minutę — bez sufitu dałaby więcej punktów niż nauka. */
+const XP_GAME_MAX = 40;
+const XP_READING = 20;
+const XP_READING_ANSWER = 5;
 const MASTERED_STABILITY_DAYS = 21;
 const PERFECT_SESSION_MIN = 10;
 
@@ -46,6 +51,12 @@ export const xpOf = (s: StatLike) =>
   s.correct_count * XP_CORRECT + Math.max(s.reviews_count - s.correct_count, 0) * XP_WRONG + (s.goal_met ? XP_GOAL_DAY : 0);
 export const speakingXp = (good: number, almost: number, bad: number) =>
   good * XP_SPOKEN_GOOD + almost * XP_SPOKEN_ALMOST + bad * XP_SPOKEN_BAD;
+/** Celność skaluje punkty, żeby klikanie na oślep się nie opłacało. */
+export function gameXp(correct: number, wrong: number): number {
+  if (correct === 0) return 0;
+  return Math.max(Math.round(Math.min(correct * XP_GAME_CORRECT, XP_GAME_MAX) * (correct / (correct + wrong))), 1);
+}
+export const readingXp = (correct: number) => XP_READING + correct * XP_READING_ANSWER;
 export const sessionXp = (completed: number, correct: number, goalReachedNow: boolean) =>
   correct * XP_CORRECT + Math.max(completed - correct, 0) * XP_WRONG + (goalReachedNow ? XP_GOAL_DAY : 0);
 
@@ -82,6 +93,10 @@ const TRACKS: Track[] = [
     names: ['Czysta karta', 'Pewna ręka', 'Precyzja', 'Mistrz'] },
   { id: 'speaking', name: 'Na głos', unit: 'zdań powiedzianych na głos', tiers: [25, 100, 300, 1000, 3000],
     names: ['Pierwsze zdania', 'Setka na głos', 'Rozgadanie', 'Tysiąc zdań', 'Trzy tysiące zdań'] },
+  { id: 'games', name: 'Gry', unit: 'rozegranych rund', tiers: [5, 25, 100, 300, 1000],
+    names: ['Pierwsze rundy', 'Stały gracz', 'Setka rund', 'Zawodowiec', 'Tysiąc rund'] },
+  { id: 'reading', name: 'Czytanie', unit: 'przeczytanych tekstów', tiers: [1, 5, 12, 30, 100],
+    names: ['Pierwsza czytanka', 'Pięć tekstów', 'Tuzin tekstów', 'Mól książkowy', 'Sto tekstów'] },
 ];
 
 const round3 = (x: number) => pyRound(x * 1000) / 1000;
@@ -107,9 +122,11 @@ function badge(track: Track, value: number) {
 
 export async function overview(db: D1Database, user: CurrentUser, now: number) {
   const today = stats.localDay(user, now);
-  const [dailyRes, spokenRes, countsRes, decksRes, perfectRes] = await db.batch([
+  const [dailyRes, spokenRes, gamesRes, readingRes, countsRes, decksRes, perfectRes] = await db.batch([
     db.prepare('SELECT * FROM daily_stats WHERE user_id = ?').bind(user.id),
     db.prepare('SELECT date, good, almost, bad FROM speaking_rounds WHERE user_id = ?').bind(user.id),
+    db.prepare('SELECT date, correct, wrong FROM game_rounds WHERE user_id = ?').bind(user.id),
+    db.prepare('SELECT date, correct FROM reading_rounds WHERE user_id = ?').bind(user.id),
     db
       .prepare(
         `SELECT
@@ -147,15 +164,21 @@ export async function overview(db: D1Database, user: CurrentUser, now: number) {
       .bind(user.id, PERFECT_SESSION_MIN),
   ]);
   const daily = (dailyRes.results ?? []).map((r: any) => ({ ...r, goal_met: bool(r.goal_met) })) as stats.DailyStat[];
-  const spokenXp = new Map<string, number>();
+  // Punkty spoza fiszek: mówienie, gry i czytanie, zebrane po dniach.
+  const extraXp = new Map<string, number>();
   let spoken = 0;
   for (const row of (spokenRes.results ?? []) as any[]) {
-    spokenXp.set(row.date, (spokenXp.get(row.date) ?? 0) + speakingXp(row.good, row.almost, row.bad));
+    extraXp.set(row.date, (extraXp.get(row.date) ?? 0) + speakingXp(row.good, row.almost, row.bad));
     spoken += row.good + row.almost + row.bad;
   }
-  const xpTotal = daily.reduce((s, d) => s + xpOf(d), 0) + [...spokenXp.values()].reduce((a, b) => a + b, 0);
+  const games = (gamesRes.results ?? []) as { date: string; correct: number; wrong: number }[];
+  const texts = (readingRes.results ?? []) as { date: string; correct: number }[];
+  const addXp = (date: string, xp: number) => extraXp.set(date, (extraXp.get(date) ?? 0) + xp);
+  for (const row of games) addXp(row.date, gameXp(row.correct, row.wrong));
+  for (const row of texts) addXp(row.date, readingXp(row.correct));
+  const xpTotal = daily.reduce((s, d) => s + xpOf(d), 0) + [...extraXp.values()].reduce((a, b) => a + b, 0);
   const todayRow = daily.find((d) => d.date === today);
-  const xpToday = (todayRow ? xpOf(todayRow) : 0) + (spokenXp.get(today) ?? 0);
+  const xpToday = (todayRow ? xpOf(todayRow) : 0) + (extraXp.get(today) ?? 0);
   const answers = daily.reduce((s, d) => s + d.reviews_count, 0);
   const goalDays = new Set(daily.filter((d) => d.goal_met).map((d) => d.date));
   const level = levelFor(xpTotal);
@@ -180,6 +203,8 @@ export async function overview(db: D1Database, user: CurrentUser, now: number) {
     decks: decksDone,
     perfect,
     speaking: spoken,
+    games: games.length,
+    reading: texts.length,
   };
   const badges = TRACKS.map((t) => badge(t, values[t.id]));
 
@@ -208,7 +233,7 @@ export async function overview(db: D1Database, user: CurrentUser, now: number) {
     week.push({
       date: day,
       reviews: row?.reviews_count ?? 0,
-      xp: (row ? xpOf(row) : 0) + (spokenXp.get(day) ?? 0),
+      xp: (row ? xpOf(row) : 0) + (extraXp.get(day) ?? 0),
       goal_met: Boolean(row && row.goal_met),
     });
   }

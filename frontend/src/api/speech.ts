@@ -79,6 +79,24 @@ export function playRecording(url: string): Promise<void> {
   return load(src, true).catch(() => load(src, false).catch(() => undefined));
 }
 
+/**
+ * Odtwarza i czeka do końca nagrania. Zwraca `false`, gdy ktoś je przerwał
+ * albo nie było czego zagrać — lista zdań wie wtedy, że ma się zatrzymać.
+ */
+export function playToEnd(url: string): Promise<boolean> {
+  stop();
+  return new Promise((resolve) => {
+    const audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    audio.src = absoluteUrl(url);
+    current = audio;
+    audio.addEventListener("ended", () => resolve(true), { once: true });
+    audio.addEventListener("pause", () => !audio.ended && resolve(false), { once: true });
+    audio.addEventListener("error", () => resolve(false), { once: true });
+    audio.play().catch(() => resolve(false));
+  });
+}
+
 function portugueseVoice(): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis?.getVoices?.() ?? [];
   // `pt-PT` dokładnie; `pt-BR` świadomie odrzucone, `pt` bez kraju bywa

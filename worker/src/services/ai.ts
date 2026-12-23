@@ -35,7 +35,7 @@ export class AIRefused extends AIError {}
 
 export const isConfigured = (env: Env) => Boolean(env.ANTHROPIC_API_KEY);
 
-type SchemaName = 'GeneratedSet' | 'Explanation' | 'TranslationGrade' | 'ExampleSet' | 'PhraseBreakdown';
+type SchemaName = 'GeneratedSet' | 'Explanation' | 'TranslationGrade' | 'ExampleSet' | 'PhraseBreakdown' | 'ReadingText';
 const SYSTEMS = (schemas as any)._systems as Record<string, string>;
 
 export function costOf(model: string, inputTokens: number, outputTokens: number): number {
@@ -291,6 +291,33 @@ export async function makeExamples(env: Env, user: CurrentUser, item: Item, coun
   const payload = { examples: (data.examples as any[]).map((e) => ({ pt: e.pt, pl: e.pl })) };
   await remember(env.DB, key, 'examples', payload);
   return { examples: payload.examples, cached: false };
+}
+
+/** Krótka czytanka ze znanych słów, z pytaniami do tekstu. */
+export async function writeReading(env: Env, user: CurrentUser, topic: string, level: string, known: string[]) {
+  const lines = [
+    `Napisz czytankę na poziomie ${level}.`,
+    topic ? `Temat podany przez ucznia: ${topic}` : 'Temat wybierz: zwykła scena z życia w Portugalii, z małą puentą.',
+  ];
+  if (known.length) lines.push(`Uczeń zna te słowa, użyj naturalnie jak najwięcej z nich: ${known.join(', ')}.`);
+  const check = (r: any) => {
+    if (r.sentences.length < 5 || r.sentences.length > 12) throw new Error('tekst ma mieć od 6 do 10 zdań');
+    if (r.sentences.some((x: any) => String(x.pt).length > 200)) throw new Error('zdania są za długie');
+    if (r.questions.length !== 3) throw new Error('mają być dokładnie 3 pytania');
+    for (const x of r.questions) {
+      if (x.options.length !== 3 || new Set(x.options).size !== 3) throw new Error('każde pytanie ma mieć 3 różne odpowiedzi');
+      if (!Number.isInteger(x.answer) || x.answer < 0 || x.answer > 2) throw new Error('answer to numer odpowiedzi: 0, 1 albo 2');
+    }
+  };
+  const { data } = await runModel(env, user, 'reading', SYSTEMS.reading, lines.join('\n'), 'ReadingText', 'medium', MAX_TOKENS_BREAKDOWN, check);
+  return {
+    title_pt: String(data.title_pt).slice(0, 80),
+    title_pl: String(data.title_pl).slice(0, 80),
+    level: level as 'A1' | 'A2' | 'B1',
+    scene: data.scene,
+    sentences: data.sentences.map((x: any) => ({ pt: String(x.pt).trim(), pl: String(x.pl).trim() })),
+    questions: data.questions.map((x: any) => ({ pt: x.pt, pl: x.pl, options: x.options, answer: x.answer })),
+  };
 }
 
 const WORD_RE = /[\p{L}\p{M}]+(?:[’'\-][\p{L}\p{M}]+)*/gu;

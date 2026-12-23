@@ -2,56 +2,33 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useSession } from "@/store/session";
 import { useMotivation } from "./motivation";
-import { cx } from "./ui";
+import { AREAS, Bar, cx, type Area } from "./ui";
 
-const TABS = [
+type Entry = { to: string; label: string; area: Area; icon: React.ReactNode };
+
+/** Pięć miejsc na dole telefonu: dziś, trzy sposoby ćwiczenia i słowa. */
+const TABS: Entry[] = [
   {
     to: "/",
     label: "Dziś",
+    area: "nauka",
     icon: <path d="M3 10.5L12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
   },
   {
-    to: "/talie",
-    label: "Talie",
+    to: "/gry",
+    label: "Gry",
+    area: "gry",
     icon: (
       <>
-        <rect x="3" y="6" width="13" height="14" rx="2" />
-        <path d="M8 3h11a2 2 0 0 1 2 2v11" />
+        <rect x="3.5" y="7" width="10" height="13" rx="2" transform="rotate(-8 8.5 13.5)" />
+        <path d="M13 4.3l5.3 1a2 2 0 0 1 1.6 2.3l-1.8 9.3a2 2 0 0 1-1.9 1.6" />
       </>
     ),
   },
-  {
-    to: "/slownik",
-    label: "Słownik",
-    icon: (
-      <>
-        <path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" />
-        <path d="M8 7h7M8 11h7" />
-      </>
-    ),
-  },
-  {
-    to: "/quizy",
-    label: "Quizy",
-    icon: (
-      <>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7v.4" />
-        <circle cx="12" cy="17.4" r="0.6" fill="currentColor" />
-      </>
-    ),
-  },
-  {
-    to: "/postep",
-    label: "Postęp",
-    icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
-  },
-];
-
-const EXTRA = [
   {
     to: "/mow",
-    label: "Mów na głos",
+    label: "Mów",
+    area: "mow",
     icon: (
       <>
         <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -60,15 +37,51 @@ const EXTRA = [
     ),
   },
   {
-    to: "/slownik/dodaj",
-    label: "Dodaj słowa",
-    icon: <path d="M12 5v14M5 12h14" />,
+    to: "/czytaj",
+    label: "Czytaj",
+    area: "czytaj",
+    icon: <path d="M12 6.5C9.5 4.5 6 4.5 3 5.3v13.2c3-.8 6.5-.8 9 1.2 2.5-2 6-2 9-1.2V5.3c-3-.8-6.5-.8-9 1.2zM12 6.5v13.2" />,
+  },
+  {
+    to: "/slownik",
+    label: "Słowa",
+    area: "slowa",
+    icon: (
+      <>
+        <path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" />
+        <path d="M8 7h7M8 11h7" />
+      </>
+    ),
   },
 ];
 
-const SETTINGS = {
+const EXTRA: Entry[] = [
+  { to: "/talie", label: "Talie", area: "slowa", icon: (
+      <>
+        <rect x="3" y="6" width="13" height="14" rx="2" />
+        <path d="M8 3h11a2 2 0 0 1 2 2v11" />
+      </>
+    ) },
+  { to: "/slownik/dodaj", label: "Dodaj słowa", area: "slowa", icon: <path d="M12 5v14M5 12h14" /> },
+  {
+    to: "/quizy",
+    label: "Quizy",
+    area: "gry",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7v.4" />
+        <circle cx="12" cy="17.4" r="0.6" fill="currentColor" />
+      </>
+    ),
+  },
+  { to: "/postep", label: "Postęp", area: "nauka", icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
+];
+
+const SETTINGS: Entry = {
   to: "/ustawienia",
   label: "Ustawienia",
+  area: "nauka",
   icon: (
     <>
       <circle cx="12" cy="12" r="3" />
@@ -76,6 +89,13 @@ const SETTINGS = {
     </>
   ),
 };
+
+/** Talie nie mają własnego miejsca na dole telefonu — świecą się „Słowa”. */
+function isTabActive(pathname: string, to: string) {
+  if (to === "/slownik") return pathname.startsWith("/slownik") || pathname.startsWith("/talie");
+  if (to === "/gry") return pathname.startsWith("/gry") || pathname.startsWith("/quizy");
+  return isActive(pathname, to);
+}
 
 function isActive(pathname: string, to: string) {
   if (to === "/") return pathname === "/";
@@ -90,7 +110,7 @@ function Icon({ children, active, size = 22 }: { children: React.ReactNode; acti
       style={{ width: size, height: size }}
       fill="none"
       stroke="currentColor"
-      strokeWidth={active ? 1.9 : 1.5}
+      strokeWidth={active ? 2.1 : 1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -126,22 +146,21 @@ export function AppLayout() {
       </div>
       </div>
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-[560px] grid-cols-5 border-t border-line bg-ground/90 px-2 pt-1 backdrop-blur-md lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-20 mx-auto grid max-w-[560px] grid-cols-5 bg-surface px-1.5 pt-1.5 shadow-[0_-1px_0_var(--color-line)] lg:hidden"
         aria-label="Nawigacja główna"
       >
         {TABS.map((tab) => {
-          const active = isActive(location.pathname, tab.to);
+          const active = isTabActive(location.pathname, tab.to);
           return (
             <NavLink
               key={tab.to}
               to={tab.to}
               aria-current={active ? "page" : undefined}
-              className={cx(
-                "grid min-w-0 justify-items-center gap-1 py-1.5 text-[12px]",
-                active ? "font-semibold text-ink" : "font-medium text-ink-3",
-              )}
+              className={cx("grid min-w-0 justify-items-center gap-1 py-1 text-[12.5px]", active ? "font-semibold text-ink" : "font-medium text-ink-2")}
             >
-              <Icon active={active}>{tab.icon}</Icon>
+              <span className={cx("grid h-8 w-14 place-items-center rounded-full transition-colors", active && AREAS[tab.area].solid)}>
+                <Icon active={active}>{tab.icon}</Icon>
+              </span>
               {tab.label}
             </NavLink>
           );
@@ -161,7 +180,7 @@ function Sidebar({ pathname }: { pathname: string }) {
   const motivation = useMotivation();
   const xp = motivation.data?.xp;
 
-  const item = (entry: { to: string; label: string; icon: React.ReactNode }) => {
+  const item = (entry: Entry) => {
     const active = isActive(pathname, entry.to);
     return (
       <NavLink
@@ -169,13 +188,15 @@ function Sidebar({ pathname }: { pathname: string }) {
         to={entry.to}
         aria-current={active ? "page" : undefined}
         className={cx(
-          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition-colors",
-          active ? "bg-surface-3/70 font-semibold text-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-[16px] transition-colors",
+          active ? cx("font-semibold", AREAS[entry.area].solid) : "font-medium text-ink-2 hover:bg-surface-2 hover:text-ink",
         )}
       >
-        <Icon active={active} size={20}>
-          {entry.icon}
-        </Icon>
+        <span className={active ? "" : AREAS[entry.area].text}>
+          <Icon active={active} size={21}>
+            {entry.icon}
+          </Icon>
+        </span>
         {entry.label}
       </NavLink>
     );
@@ -183,33 +204,29 @@ function Sidebar({ pathname }: { pathname: string }) {
 
   return (
     <aside
-      className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-line bg-ground px-4 py-7 lg:flex"
+      className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col overflow-y-auto bg-surface px-4 py-6 lg:flex"
       aria-label="Nawigacja główna"
     >
       <NavLink to="/" className="flex items-center gap-3 px-3">
-        <img src="/icon-192.png" alt="" className="h-9 w-9 rounded-[10px]" />
-        <span className="display text-[30px]">Porto</span>
+        <img src="/icon-192.png" alt="" className="h-10 w-10 rounded-[11px]" />
+        <span className="display text-[28px]">Porto</span>
       </NavLink>
 
-      <nav className="mt-9 grid gap-0.5">{TABS.map(item)}</nav>
+      <nav className="mt-7 grid gap-1">{TABS.map(item)}</nav>
+      <nav className="mt-4 grid gap-1 border-t border-line pt-4">{EXTRA.map(item)}</nav>
 
-      <div className="mt-8 px-3 text-[12px] font-medium uppercase tracking-[0.08em] text-ink-3">Więcej</div>
-      <nav className="mt-2 grid gap-0.5">{EXTRA.map(item)}</nav>
-
-      <div className="mt-auto grid gap-4">
+      <div className="mt-auto grid gap-2 pt-6">
         {xp && (
           <NavLink to="/postep" className="block rounded-xl px-3 py-2 hover:bg-surface-2">
-            <div className="flex items-baseline justify-between gap-2 text-[13px]">
-              <span className="text-ink-3">Poziom {xp.level}</span>
-              <span className="text-ink-3 tnum">{xp.total} XP</span>
+            <div className="display text-[20px]">{xp.title}</div>
+            <div className="mb-2 mt-0.5 flex items-baseline justify-between gap-2 text-[13.5px] text-ink-2 tnum">
+              <span>Poziom {xp.level}</span>
+              <span>{xp.total} XP</span>
             </div>
-            <div className="display mt-0.5 text-[22px]">{xp.title}</div>
-            <div className="mt-2 h-[3px] overflow-hidden rounded-full bg-surface-3">
-              <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(xp.progress * 100, 1)}%` }} />
-            </div>
+            <Bar value={xp.progress} label={`Postęp do poziomu ${xp.level + 1}`} className="h-2" />
           </NavLink>
         )}
-        <nav className="grid gap-0.5 border-t border-line pt-3">{item(SETTINGS)}</nav>
+        <nav className="grid gap-1">{item(SETTINGS)}</nav>
       </div>
     </aside>
   );

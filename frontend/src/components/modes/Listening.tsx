@@ -67,12 +67,12 @@ export function Listening({
   return (
     <>
       <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">Co słyszysz?</div>
+        <div className="text-[16px] font-medium text-ink-2">Co słyszysz?</div>
 
         <button
           type="button"
           onClick={() => replay(false)}
-          className="grid h-28 w-28 place-content-center rounded-full border-2 border-accent-line bg-accent-soft text-accent transition active:scale-95"
+          className="grid h-28 w-28 place-content-center rounded-full bg-rio text-white transition active:scale-95"
           aria-label="Odtwórz jeszcze raz"
         >
           <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" strokeWidth="1.6">
@@ -104,11 +104,11 @@ export function Listening({
               onClick={() => choose(index)}
               disabled={picked !== null}
               className={cx(
-                "grid min-h-[76px] place-items-center rounded-2xl border px-3 py-4 text-center text-[15px] font-medium leading-snug transition",
-                isAnswer && "border-good bg-good-soft text-good",
-                isWrongPick && "border-bad bg-bad-soft text-bad",
-                picked === null && "border-line bg-surface hover:border-accent hover:bg-accent-soft",
-                picked !== null && !isAnswer && !isWrongPick && "border-line bg-surface opacity-60",
+                "grid min-h-[84px] place-items-center rounded-2xl px-3 py-4 text-center text-[17px] font-medium leading-snug transition",
+                isAnswer && "bg-good text-white",
+                isWrongPick && "bg-bad text-white",
+                picked === null && "bg-surface hover:bg-rio-soft",
+                picked !== null && !isAnswer && !isWrongPick && "bg-surface opacity-60",
               )}
             >
               {option}

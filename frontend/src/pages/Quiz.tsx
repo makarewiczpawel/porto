@@ -12,7 +12,7 @@ import type {
 } from "@/api/types";
 import { TaskRenderer } from "@/components/TaskRenderer";
 import type { AnswerEvent } from "@/components/TaskRenderer";
-import { Button, Card, EmptyState, ErrorNote, Label, Pill, Spinner, cx, plural } from "@/components/ui";
+import { Button, Card, EmptyState, ErrorNote, Label, Pill, Spinner, TopBar, cx, plural } from "@/components/ui";
 
 // ── hub ───────────────────────────────────────────────────────────────────
 export function QuizzesPage() {
@@ -51,14 +51,14 @@ export function QuizzesPage() {
       : null;
 
   return (
-    <div className="safe-top-lg px-5 lg:max-w-[760px]">
-      <h1 className="display mb-6 text-[40px]">Quizy</h1>
+    <div className="safe-top-lg px-5 lg:max-w-[760px] lg:px-0">
+      <h1 className="display mb-6 text-[36px] lg:text-[44px]">Quizy</h1>
 
       <div className="grid gap-3">
         {message && <ErrorNote>{message}</ErrorNote>}
 
-        <Card className="border-accent-line bg-accent-soft">
-          <Label className="text-accent">Szybki quiz</Label>
+        <Card className="bg-ocre-soft">
+          <Label>Szybki quiz</Label>
           <p className="mb-3 mt-1.5 text-sm text-ink-2">
             Sprawdzian z tego, czego się uczysz. Nie rusza harmonogramu powtórek.
           </p>
@@ -84,7 +84,7 @@ export function QuizzesPage() {
               z nim — czy słowo przychodzi do głowy od razu. Domyślnie wyłączony,
               bo presja czasu przy nauce od zera bardziej przeszkadza niż uczy. */}
           <div className="mb-3 flex items-center gap-2">
-            <span className="text-[13.5px] text-ink-2">Na czas:</span>
+            <span className="text-[15px] text-ink-2">Na czas:</span>
             {[
               [null, "bez limitu"],
               [60, "1 min"],
@@ -96,7 +96,7 @@ export function QuizzesPage() {
                 onClick={() => setLimit(value as number | null)}
                 aria-pressed={limit === value}
                 className={cx(
-                  "rounded-full border px-2.5 py-1 text-[12.5px] font-semibold",
+                  "rounded-full border px-2.5 py-1 text-[14px] font-semibold",
                   limit === value
                     ? "border-accent bg-accent text-accent-ink"
                     : "border-line bg-surface text-ink-2",
@@ -116,7 +116,7 @@ export function QuizzesPage() {
             wyjaśnieniem, co zrobi z bazą. */}
         <Card>
           <Label>Test poziomujący</Label>
-          <p className="mb-3 mt-1.5 text-[13px] text-ink-2">
+          <p className="mb-3 mt-1.5 text-[15px] text-ink-2">
             Trzydzieści pytań od A1 do B1. Słowa, które rozpoznasz, aplikacja od razu potraktuje
             jako znane i zaplanuje im pierwszą powtórkę — reszta wejdzie do nauki normalnie.
             Nic nie kasuje dotychczasowego postępu.
@@ -143,7 +143,7 @@ export function QuizzesPage() {
                 >
                   <div className="min-w-0">
                     <div className="truncate text-[14.5px] font-semibold">{quiz.name}</div>
-                    <div className="text-[13.5px] text-ink-2">
+                    <div className="text-[15px] text-ink-2">
                       {quiz.config.count ?? 10} pytań
                       {quiz.config.cefr_level ? ` · ${quiz.config.cefr_level}` : ""}
                     </div>
@@ -269,39 +269,26 @@ export function QuizAttemptPage() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="safe-top flex items-center gap-3 px-4 pb-2">
-        <button
-          type="button"
-          onClick={() => submit.mutate()}
-          aria-label="Zakończ test"
-          className="text-xl leading-none text-ink-3 hover:text-ink"
-        >
-          ✕
-        </button>
-        {left !== null && (
-          <span
-            className={`flex-none text-[13px] font-bold tnum ${
-              left <= 15 ? "text-bad" : "text-ink-2"
-            }`}
-            aria-live="polite"
-            aria-label={`Pozostały czas: ${left} sekund`}
-          >
-            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-          </span>
-        )}
-        <div className="h-[7px] flex-1 overflow-hidden rounded-full bg-surface-3">
-          <div
-            className="h-full rounded-full bg-accent transition-[width] duration-300"
-            style={{ width: `${(answered / questions.length) * 100}%` }}
-          />
-        </div>
-        <div className="tnum text-xs font-semibold text-ink-3">
-          {position + 1}/{questions.length}
-        </div>
+      <div className="safe-top px-5">
+        <TopBar
+          area="gry"
+          value={answered / questions.length}
+          onClose={() => submit.mutate()}
+          closeLabel="Zakończ test"
+          right={
+            left === null ? (
+              `${position + 1}/${questions.length}`
+            ) : (
+              <span className={left <= 15 ? "text-bad" : ""} aria-label={`Pozostały czas: ${left} sekund`}>
+                {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
+              </span>
+            )
+          }
+        />
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pb-4 lg:pb-8">
-        <span className="mb-3 self-start rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[12px] font-bold uppercase tracking-[0.08em] text-ink-3">
+      <div className="flex flex-1 flex-col px-5 pb-4 lg:pb-8">
+        <span className="mb-3 self-start rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[14px] font-medium text-ink-2">
           {attempt.name}
         </span>
         {/* No feedback between questions — a test tells you the score at the end. */}
@@ -347,9 +334,9 @@ export function QuizResultPage() {
   return (
     <div className="safe-top-lg px-4 pb-8">
       <div className="grid justify-items-center gap-1 text-center">
-        <div className={cx("pt text-6xl leading-none tnum", tone)}>{Math.round(result.score)}%</div>
-        <p className="text-sm text-ink-2">
-          {result.name} · {result.total} pytań · {minutes}:{String(seconds).padStart(2, "0")}
+        <div className={cx("display text-[64px] leading-none tnum", tone)}>{Math.round(result.score)}%</div>
+        <p className="text-[16px] text-ink-2">
+          {result.name}, {result.total} pytań w {minutes}:{String(seconds).padStart(2, "0")}
         </p>
         {delta !== null && (
           <div className="mt-2">
@@ -399,12 +386,12 @@ export function QuizResultPage() {
 
             <Button onClick={() => toReviews.mutate()} disabled={toReviews.isPending || toReviews.isSuccess}>
               {toReviews.isSuccess
-                ? `Dodano ${toReviews.data?.scheduled ?? 0} do powtórek ✓`
+                ? `Dodano ${toReviews.data?.scheduled ?? 0} do powtórek`
                 : `Dodaj ${result.mistakes.length} błędów do powtórek`}
             </Button>
           </>
         ) : (
-          <EmptyState title="Komplet ✓" hint="Wszystkie odpowiedzi poprawne." />
+          <EmptyState title="Komplet!" hint="Wszystkie odpowiedzi poprawne." />
         )}
 
         <Button variant="ghost" onClick={() => navigate("/quizy")}>
@@ -462,7 +449,7 @@ function PlacementSummary({ placement }: { placement: PlacementResult }) {
     <Card className="border-accent-line bg-accent-soft">
       <Label className="text-accent">Twój poziom startowy</Label>
       <div className="pt mt-1 text-3xl">{placement.suggested_level}</div>
-      <p className="mt-1.5 text-[13px] text-ink-2">
+      <p className="mt-1.5 text-[15px] text-ink-2">
         {placement.known_marked > 0 ? (
           <>
             <b>{placement.known_marked}</b>{" "}

@@ -34,3 +34,11 @@ Wdrożenie Workera z sesji Claude Code:
 - `backend/` to dawny backend w Pythonie (FastAPI) — wzorzec zachowania; jego testy
   (`pytest`) nadal przechodzą. Nowe funkcje API dodawaj w `worker/`.
 - Frontend: `frontend/` (React + Vite), `npm run build` musi przechodzić.
+
+## Wygląd
+
+- Właściciel chce aplikacji kolorowej i ładnej, z jasnym (nie białym) tłem; portugalskie
+  słówka zawsze czytelnym krojem (Geist). Opis stylu: README, „Wygląd”.
+- Każde zajęcie ma swój kolor (`AREAS` w `components/ui.tsx`) — nie mieszaj ich.
+- Ilustracje rysujemy jako SVG w `components/scene/`. Zmiany wyglądu sprawdzaj na
+  zrzutach: telefon 390 px i komputer 1280 px.

@@ -463,7 +463,7 @@ export interface PlacementResult {
 
 // ── motywacja ────────────────────────────────────────────────────────────
 export interface Badge {
-  id: "words" | "streak" | "mastered" | "answers" | "decks" | "perfect" | "speaking";
+  id: "words" | "streak" | "mastered" | "answers" | "decks" | "perfect" | "speaking" | "games" | "reading";
   name: string;
   unit: string;
   value: number;
@@ -523,4 +523,73 @@ export interface SpeakingDrill {
 export interface SpeakingSet {
   drills: SpeakingDrill[];
   known_words: number;
+}
+
+export interface RepeatSet {
+  sentences: { pt: string; pl: string; audio: string | null }[];
+}
+
+/** Co usłyszał rozpoznawacz mowy, słowo po słowie względem oczekiwanego zdania. */
+export interface SpeechCheck {
+  heard: string;
+  score: number;
+  words: { text: string; state: "ok" | "close" | "missing" }[];
+}
+
+// ── gry ──────────────────────────────────────────────────────────────────
+export type GameId = "pary" | "lodzie" | "kafelki" | "szybko" | "zdania";
+
+export interface GameWord {
+  id: string;
+  pt: string;
+  display_pt: string;
+  pl: string;
+  article: string | null;
+  gender: string | null;
+  audio: string | null;
+  example: { pt: string; pl: string; audio: string | null } | null;
+}
+
+export interface GameWords {
+  known: number;
+  words: GameWord[];
+}
+
+export interface GameSummary {
+  games: Partial<Record<GameId, { best: number; played: number }>>;
+}
+
+export interface GameRoundResult {
+  xp_gained: number;
+  best: number;
+  record: boolean;
+}
+
+// ── czytanki ─────────────────────────────────────────────────────────────
+export type Scene =
+  | "cafe" | "eletrico" | "mercado" | "praia" | "chuva" | "ponte"
+  | "comboio" | "cozinha" | "casa" | "festa" | "noite" | "cidade";
+
+export interface ReadingCard {
+  id: string;
+  title_pt: string;
+  title_pl: string;
+  level: string;
+  scene: Scene;
+  words: number;
+  mine: boolean;
+  done: boolean;
+  correct: number | null;
+  questions: number;
+}
+
+export interface Reading {
+  id: string;
+  title_pt: string;
+  title_pl: string;
+  level: string;
+  scene: Scene;
+  words: number;
+  sentences: { pt: string; pl: string; audio: string | null }[];
+  questions: { pt: string; pl: string; options: string[]; answer: number }[];
 }

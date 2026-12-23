@@ -389,7 +389,9 @@ study.post('/sessions/:id/finish', async (c) => {
     .filter((r) => !bool(r.is_correct))
     .map((r) => {
       const task = r.question_index !== null ? (tasks.get(r.question_index) ?? ({} as Task)) : ({} as Task);
-      return { item_id: r.item_id, pt: (task.pt as string) ?? '', pl: (task.pl as string) ?? '', user_answer: r.user_answer, mode: r.mode };
+      // Rozgrzewka to jedno pytanie o kilka słów — liczy się to, na którym była pomyłka.
+      const word = ((task.pairs as { item_id: string; pt: string; pl: string }[] | undefined) ?? []).find((p) => p.item_id === r.item_id) ?? task;
+      return { item_id: r.item_id, pt: (word.pt as string) ?? '', pl: (word.pl as string) ?? '', user_answer: r.user_answer, mode: r.mode };
     });
   const answeredIdx = new Set(reviews.map((r) => r.question_index));
   const newCount = [...tasks.values()].filter((t) => t.is_new && answeredIdx.has(t.index)).length;

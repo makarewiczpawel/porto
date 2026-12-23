@@ -41,8 +41,8 @@ export function WordBank({
   return (
     <>
       <div className="flex flex-1 flex-col justify-center">
-        <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">Ułóż zdanie</div>
-        <p className="mt-2 text-lg font-semibold">{task.question}</p>
+        <div className="text-[16px] font-medium text-ink-2">Ułóż zdanie</div>
+        <p className="mt-2 text-[26px] font-semibold leading-snug">{task.question}</p>
       </div>
 
       <div className="grid gap-3">
@@ -53,7 +53,7 @@ export function WordBank({
               type="button"
               disabled={disabled}
               onClick={() => setChosen((current) => current.filter((_, i) => i !== index))}
-              className="pt rounded-lg border border-line bg-surface px-3 py-2 text-[17px]"
+              className="pt rounded-xl bg-rio px-3.5 py-2.5 text-[18px] text-white"
             >
               {brick.word}
             </button>
@@ -68,7 +68,7 @@ export function WordBank({
               disabled={disabled || used.has(brick.key)}
               onClick={() => setChosen((current) => [...current, brick])}
               className={cx(
-                "pt rounded-lg border border-line bg-surface px-3 py-2 text-[17px] hover:border-accent-line hover:bg-accent-soft",
+                "pt rounded-xl bg-surface px-3.5 py-2.5 text-[18px] hover:bg-rio-soft",
                 // Kept in place rather than removed, so the layout does not
                 // jump under the thumb mid-tap.
                 used.has(brick.key) && "invisible",

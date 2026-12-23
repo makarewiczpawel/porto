@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { ApiError } from "@/api/client";
 import { Button, ErrorNote } from "@/components/ui";
+import { Ribeira, skyFor } from "@/components/scene/Ribeira";
 import { useAuth } from "@/store/auth";
 
 export function LoginPage() {
@@ -31,25 +32,31 @@ export function LoginPage() {
     }
   }
 
+  const sky = skyFor(new Date().getHours());
   const field =
-    "w-full rounded-xl border border-line bg-surface-2 px-3.5 py-3 text-[15px] text-ink outline-none focus:border-accent";
+    "w-full rounded-xl border-[1.5px] border-line-strong bg-surface px-3.5 py-3 text-[16px] text-ink outline-none focus:border-accent";
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[460px] flex-col justify-center gap-7 px-5 py-10">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[1.2fr_1fr]">
+      <div
+        className="flex flex-col justify-end overflow-hidden"
+        style={{ background: `linear-gradient(${sky.from}, ${sky.to} 60%, var(--color-rio) 60%)` }}
+      >
+        <Ribeira ratio={0.6} level={12} width={390} className="lg:hidden" />
+        <Ribeira ratio={0.6} level={12} width={560} className="hidden lg:block" />
+      </div>
+    <div className="mx-auto flex w-full max-w-[460px] flex-col justify-center gap-6 px-5 py-8">
       <header>
-        <div className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">
-          Português europeu
-        </div>
-        <h1 className="pt mt-2 text-6xl leading-none">Porto</h1>
-        <p className="mt-3 text-[15px] text-ink-2">
-          Codzienna nauka portugalskiego. Powtórki planowane algorytmem FSRS.
+        <h1 className="display text-[52px]">Porto</h1>
+        <p className="mt-2 text-[16px] text-ink-2">
+          Portugalski z Portugalii: słowa, gry, mówienie na głos i krótkie czytanki.
         </p>
       </header>
 
       <form onSubmit={submit} className="grid gap-3">
         {mode === "register" && (
           <label className="grid gap-1.5">
-            <span className="text-[13px] font-semibold text-ink-2">Imię</span>
+            <span className="text-[14px] font-semibold text-ink-2">Imię</span>
             <input
               className={field}
               value={displayName}
@@ -61,7 +68,7 @@ export function LoginPage() {
         )}
 
         <label className="grid gap-1.5">
-          <span className="text-[13px] font-semibold text-ink-2">E-mail</span>
+          <span className="text-[14px] font-semibold text-ink-2">E-mail</span>
           <input
             className={field}
             type="email"
@@ -74,7 +81,7 @@ export function LoginPage() {
         </label>
 
         <label className="grid gap-1.5">
-          <span className="text-[13px] font-semibold text-ink-2">Hasło</span>
+          <span className="text-[14px] font-semibold text-ink-2">Hasło</span>
           <input
             className={field}
             type="password"
@@ -88,7 +95,7 @@ export function LoginPage() {
 
         {mode === "register" && (
           <label className="grid gap-1.5">
-            <span className="text-[13px] font-semibold text-ink-2">Kod zaproszenia</span>
+            <span className="text-[14px] font-semibold text-ink-2">Kod zaproszenia</span>
             <input
               className={field}
               value={inviteCode}
@@ -96,7 +103,7 @@ export function LoginPage() {
               required
               autoCapitalize="off"
             />
-            <span className="text-xs text-ink-3">Rejestracja jest zamknięta — aplikacja jest prywatna.</span>
+            <span className="text-[13px] text-ink-2">Rejestracja jest zamknięta — aplikacja jest prywatna.</span>
           </label>
         )}
 
@@ -117,6 +124,7 @@ export function LoginPage() {
       >
         {mode === "login" ? "Nie masz konta? Załóż je kodem zaproszenia." : "Mam już konto — zaloguj mnie."}
       </button>
+    </div>
     </div>
   );
 }

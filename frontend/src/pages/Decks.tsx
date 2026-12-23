@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ApiError, api } from "@/api/client";
 import type { Deck, DeckDetail, StudySession } from "@/api/types";
 import { ItemRow } from "./Dictionary";
-import { Button, Card, EmptyState, ErrorNote, Label, Pill, Spinner, plural } from "@/components/ui";
+import { BackLink, Button, Card, EmptyState, ErrorNote, Label, Pill, Spinner, cx, plural } from "@/components/ui";
+import { WordsTabs } from "@/components/WordsTabs";
 import { useSession } from "@/store/session";
 
 export function DecksPage() {
@@ -20,44 +21,30 @@ export function DecksPage() {
   const finished = decks.filter((deck) => deck.total > 0 && deck.learned >= deck.total).length;
 
   return (
-    <div className="safe-top-lg px-5">
-      <h1 className="display text-[40px]">Talie</h1>
-      <p className="mt-1 text-[14px] text-ink-3 tnum">
-        {decks.length} {plural(decks.length, "talia", "talie", "talii")} · {words}{" "}
-        {plural(words, "słowo", "słowa", "słów")}
-        {finished > 0 && ` · ukończone: ${finished}`}
+    <div className="safe-top-lg px-5 lg:px-0">
+      <WordsTabs />
+      <h1 className="display text-[36px] lg:text-[44px]">Talie</h1>
+      <p className="mt-1.5 text-[16px] text-ink-2 tnum">
+        {words} {plural(words, "słowo", "słowa", "słów")} w {decks.length} {plural(decks.length, "temacie", "tematach", "tematach")}
+        {finished > 0 && `, ukończone: ${finished}`}
       </p>
-      <ul className="mt-6 border-t border-line lg:grid lg:grid-cols-2 lg:gap-x-12">
-        {decks.map((deck) => {
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        {decks.map((deck, index) => {
           const done = deck.total > 0 && deck.learned >= deck.total;
-          const pct = deck.total ? Math.round((deck.learned / deck.total) * 100) : 0;
           return (
             <li key={deck.id}>
-              <Link
-                to={`/talie/${deck.id}`}
-                className="flex items-center gap-4 border-b border-line py-4 transition hover:opacity-80"
-              >
-                <span className="w-7 flex-none text-center text-[20px]" aria-hidden="true">
-                  {deck.icon ?? "·"}
+              <Link to={`/talie/${deck.id}`} className="flex h-full items-stretch overflow-hidden rounded-2xl bg-surface transition hover:brightness-[1.02] active:scale-[.99]">
+                <span className={cx("grid w-[68px] flex-none place-items-center text-[28px]", DECK_COLORS[index % DECK_COLORS.length])} aria-hidden="true">
+                  {deck.icon ?? "📘"}
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-[16px] font-medium leading-snug">{deck.name}</span>
-                    <span className="flex-none text-[13px] text-ink-3 tnum">
-                      {done ? "ukończona ✓" : `${pct}%`}
-                    </span>
-                  </span>
+                <span className="min-w-0 flex-1 px-4 py-3.5">
+                  <span className="block text-[17px] font-semibold leading-snug">{deck.name}</span>
                   <span className="mt-2 block">
                     <DeckBar deck={deck} />
                   </span>
-                  <span className="mt-1.5 block text-[13px] text-ink-3 tnum">
-                    {deck.learned} z {deck.total} {plural(deck.total, "słowa", "słów", "słów")}
-                    {deck.due > 0 && (
-                      <>
-                        {" · "}
-                        <span className="text-ink">{deck.due} na dziś</span>
-                      </>
-                    )}
+                  <span className="mt-1.5 flex justify-between gap-2 text-[14px] text-ink-2 tnum">
+                    <span>{done ? "Ukończona" : `${deck.learned} z ${deck.total}`}</span>
+                    {deck.due > 0 && <span className="font-semibold text-telha">{deck.due} na dziś</span>}
                   </span>
                 </span>
               </Link>
@@ -69,13 +56,15 @@ export function DecksPage() {
   );
 }
 
+const DECK_COLORS = ["bg-ocre-soft", "bg-telha-soft", "bg-rio-soft", "bg-verde-soft", "bg-vinho-soft"];
+
 function DeckBar({ deck }: { deck: Deck }) {
   const learned = deck.total ? (deck.learned / deck.total) * 100 : 0;
   const due = deck.total ? (deck.due / deck.total) * 100 : 0;
   return (
-    <div className="flex h-[3px] overflow-hidden rounded-full bg-surface-3">
-      <span className="block h-full bg-ink" style={{ width: `${learned}%` }} />
-      <span className="block h-full bg-ink-3" style={{ width: `${due}%` }} />
+    <div className="flex h-2 overflow-hidden rounded-full bg-surface-3">
+      <span className="block h-full bg-verde" style={{ width: `${learned}%` }} />
+      <span className="block h-full bg-ocre" style={{ width: `${due}%` }} />
     </div>
   );
 }
@@ -120,11 +109,9 @@ export function DeckDetailPage() {
       : null;
 
   return (
-    <div className="safe-top-lg px-5 lg:max-w-[880px]">
-      <Link to="/talie" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
-        <span aria-hidden="true">←</span> Talie
-      </Link>
-      <h1 className="display mb-4 text-[36px]">
+    <div className="safe-top-lg px-5 lg:max-w-[880px] lg:px-0">
+      <BackLink to="/talie">Talie</BackLink>
+      <h1 className="display mb-4 mt-3 text-[32px]">
         {deck.icon && <span className="mr-1.5">{deck.icon}</span>}
         {deck.name}
       </h1>
@@ -149,8 +136,8 @@ export function DeckDetailPage() {
         <div className="mt-3">
           <DeckBar deck={deck} />
         </div>
-        <div className="mt-2 text-[12px] text-ink-3 tnum">
-          {deck.learned} znanych · {deck.due} na dziś · {deck.untouched} jeszcze nieruszonych
+        <div className="mt-2 text-[14px] text-ink-2 tnum">
+          {deck.learned} znanych, {deck.due} na dziś, {deck.untouched} jeszcze nieruszonych
         </div>
       </Card>
 

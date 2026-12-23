@@ -3,7 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import type { Badge, SessionSummary } from "@/api/types";
-import { BadgeMedal, FlameIcon, XpBar, points, takeUnlocks, useMotivation } from "@/components/motivation";
+import { BadgeMedal, XpBar, points, takeUnlocks, useMotivation } from "@/components/motivation";
+import { Ribeira, skyFor } from "@/components/scene/Ribeira";
 import { Button, Card, Label, plural } from "@/components/ui";
 import { useSession } from "@/store/session";
 
@@ -29,6 +30,10 @@ export function SummaryPage() {
     if (!summary) navigate("/", { replace: true });
   }, [summary, navigate]);
 
+  const motivation = useMotivation();
+  const level = motivation.data?.xp.level ?? 1;
+  const sky = skyFor(new Date().getHours());
+
   if (!summary) return null;
 
   const minutes = Math.floor(summary.seconds / 60);
@@ -38,47 +43,43 @@ export function SummaryPage() {
     // Kolumna na całą wysokość: podsumowanie bywa krótkie, a wtedy treść
     // wisiała w górnej połowie ekranu nad pustką. Przycisk siada na dole, tam
     // gdzie i tak jest kciuk.
-    <div className="safe-top-lg safe-bottom flex min-h-dvh flex-col bg-ground px-5">
-      <div className="grid gap-1 pt-6">
-        <div className="display text-[44px]">
-          {summary.accuracy >= 90 ? "Excelente!" : summary.accuracy >= 70 ? "Muito bem!" : "Força!"}
-        </div>
-        <div className="mt-4 text-[72px] font-light leading-none tracking-[-0.05em] tnum">
-          {Math.round(summary.accuracy)}%
-        </div>
-        <p className="mt-1 text-[14px] text-ink-2">
-          Sesja skończona · {summary.completed_count}{" "}
-          {plural(summary.completed_count, "karta", "karty", "kart")}
-          {summary.offline ? "" : ` w ${minutes}:${String(seconds).padStart(2, "0")}`}
-        </p>
-        {summary.offline && (
-          <div className="mt-3 rounded-xl border border-line px-3 py-2 text-[13px] text-ink-2">
-            Bez połączenia — wynik policzony na urządzeniu. Odpowiedzi dolecą do serwera same,
-            gdy wróci sieć; seria i statystyki dnia zaktualizują się wtedy.
+    <div className="safe-bottom flex min-h-dvh flex-col bg-ground px-5">
+      {/* To samo nabrzeże co na „Dziś”: nowe okna zapalają się na oczach. */}
+      <div
+        className="safe-top-lg -mx-5 overflow-hidden lg:mx-0 lg:mt-6 lg:rounded-[28px]"
+        style={{ background: `linear-gradient(${sky.from}, ${sky.to} 60%)` }}
+      >
+        <div className="px-5 text-center">
+          <div className="display text-[38px]">
+            {summary.accuracy >= 90 ? "Excelente!" : summary.accuracy >= 70 ? "Muito bem!" : "Força!"}
           </div>
-        )}
-        {!summary.offline && summary.streak > 0 && (
-          <div className="mt-2 inline-flex items-center gap-1 text-[14px] text-ink-2">
-            <FlameIcon className="h-3.5 w-3.5 text-warm" />
-            {summary.streak} {plural(summary.streak, "dzień", "dni", "dni")} z rzędu
-          </div>
-        )}
+          <p className="mt-1 text-[16px] text-ink-2">
+            {summary.completed_count} {plural(summary.completed_count, "karta", "karty", "kart")}
+            {summary.offline ? "" : ` w ${minutes}:${String(seconds).padStart(2, "0")}`}
+          </p>
+        </div>
+        <Ribeira ratio={summary.offline ? summary.accuracy / 100 : summary.done_today / Math.max(summary.goal, 1)} level={level} />
+        <div className="grid grid-cols-3 gap-3 bg-rio px-5 pb-6 pt-3 text-center text-white">
+          <Tile value={`${Math.round(summary.accuracy)}%`} label="dobrze" />
+          <Tile value={String(summary.new_count)} label={plural(summary.new_count, "nowe słowo", "nowe słowa", "nowych słów")} />
+          <Tile value={summary.offline ? "–" : String(summary.streak)} label={summary.offline ? "seria" : `${plural(summary.streak, "dzień", "dni", "dni")} z rzędu`} />
+        </div>
       </div>
-
-      <div className="mt-8 grid gap-6">
-        {!summary.offline && <Earned gained={summary.xp_gained ?? 0} />}
-
-        <div className="grid grid-cols-3 gap-4 border-t border-line pt-5">
-          <Tile value={summary.correct_count} label="poprawnych" tone="text-good" />
-          <Tile value={summary.completed_count - summary.correct_count} label="pomyłek" tone="text-bad" />
-          <Tile value={summary.new_count} label="nowych słów" tone="" />
+      {summary.offline && (
+        <div className="mt-4 rounded-2xl bg-warm-soft px-4 py-3 text-[15px]">
+          Bez połączenia, więc wynik jest policzony na urządzeniu. Odpowiedzi dolecą same, gdy wróci sieć; seria i
+          statystyki dnia zaktualizują się wtedy.
         </div>
+      )}
+
+      <div className="mt-5 grid gap-4">
+        {!summary.offline && <Earned gained={summary.xp_gained ?? 0} />}
 
         {/* Cel dzienny i kolejka to liczby serwera — offline byłyby zerami
             udającymi wynik. */}
         {!summary.offline && (
         <Card>
-          <p className="text-[13.5px]">
+          <p className="text-[16px]">
             {summary.goal_met ? (
               <>Cel dzienny osiągnięty ({summary.done_today}/{summary.goal}).</>
             ) : (
@@ -101,17 +102,17 @@ export function SummaryPage() {
         {summary.mistakes.length > 0 && (
           <div className="mt-1">
             <Label className="mb-2">Do powtórzenia</Label>
-            <div className="border-t border-line">
+            <div className="divide-y divide-line rounded-2xl bg-surface px-4">
               {summary.mistakes.map((mistake, index) => (
-                <div key={`${mistake.item_id}-${index}`} className="border-b border-line py-3">
+                <div key={`${mistake.item_id}-${index}`} className="py-3">
                   {/* Poprawna odpowiedź pod hasłem, zwykłym tekstem. Wcześniej
                       siedziała w czerwonej plakietce po prawej — a czerwień w
                       całej aplikacji znaczy „błąd", więc dokładnie to, czego
                       trzeba się nauczyć, wyglądało na rzecz do odrzucenia. */}
                   <div className="pt text-[20px] leading-snug">{mistake.pt}</div>
-                  <div className="mt-0.5 text-[13.5px] text-ink-2">{mistake.pl}</div>
+                  <div className="mt-0.5 text-[15px] text-ink-2">{mistake.pl}</div>
                   {mistake.user_answer && (
-                    <div className="mt-1.5 text-[13px] text-ink-3">
+                    <div className="mt-1 text-[14px] text-ink-2">
                       twoja odpowiedź:{" "}
                       <span className="text-bad line-through decoration-bad/50">
                         {mistake.user_answer}
@@ -157,32 +158,32 @@ function Earned({ gained }: { gained: number }) {
 
   const xp = motivation.data?.xp;
   return (
-    <section className="border-t border-line pt-5" aria-label="Zdobyte punkty">
+    <section className="rounded-2xl bg-surface p-5" aria-label="Zdobyte punkty">
       <div className="flex items-baseline justify-between gap-3">
-        <div className="animate-pop text-[32px] font-light leading-none tracking-[-0.03em] tnum">+{gained}</div>
-        <div className="text-[13px] text-ink-3">{points(gained)} za tę sesję</div>
+        <div className="display animate-pop text-[34px] leading-none text-good tnum">+{gained}</div>
+        <div className="text-[15px] text-ink-2">{points(gained)} za tę sesję</div>
       </div>
       {xp && (
         <div className="mt-4">
           <div className="mb-2 text-[14px] text-ink-2">
-            Poziom {xp.level} · <span className="pt text-ink">{xp.title}</span>
+            Poziom {xp.level}, <span className="font-semibold text-ink">{xp.title}</span>
           </div>
           <XpBar xp={xp} />
         </div>
       )}
       {unlocks && (unlocks.levelUp || unlocks.badges.length > 0) && (
-        <ul className="mt-5 grid gap-4">
+        <ul className="mt-5 grid gap-4 border-t border-line pt-5">
           {unlocks.levelUp && xp && (
             <li className="animate-pop">
-              <div className="text-[13px] text-ink-3">Nowy poziom</div>
+              <div className="text-[15px] text-ink-2">Nowy poziom</div>
               <div className="display text-[28px]">{xp.title}</div>
             </li>
           )}
           {unlocks.badges.map((badge) => (
             <li key={badge.id} className="animate-pop flex items-center gap-4">
-              <BadgeMedal badge={badge} size={40} />
+              <BadgeMedal badge={badge} size={52} />
               <div className="min-w-0">
-                <div className="text-[13px] text-ink-3">Nowa odznaka · {badge.name}</div>
+                <div className="text-[15px] text-ink-2">Nowa odznaka: {badge.name}</div>
                 <div className="text-[16px] font-medium leading-snug">„{badge.title}”</div>
               </div>
             </li>
@@ -193,11 +194,11 @@ function Earned({ gained }: { gained: number }) {
   );
 }
 
-function Tile({ value, label, tone }: { value: number; label: string; tone: string }) {
+function Tile({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <div className={`text-[26px] font-light tracking-[-0.03em] tnum ${tone}`}>{value}</div>
-      <div className="text-[13px] text-ink-3">{label}</div>
+      <div className="display text-[30px] leading-none tnum">{value}</div>
+      <div className="mt-1.5 text-[14.5px] text-white/90">{label}</div>
     </div>
   );
 }

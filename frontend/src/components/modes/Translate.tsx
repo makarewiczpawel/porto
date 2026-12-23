@@ -57,7 +57,7 @@ export function Translate({
         isCorrect: grade.score >= 75,
         correctAnswer: grade.corrected || expected,
         summary: `${grade.score}/100 — ${grade.feedback}`,
-        heading: grade.score >= 92 ? "✓ Bez zarzutu" : grade.score >= 75 ? "✓ Dobrze" : "◐ Do poprawki",
+        heading: grade.score >= 92 ? "Bez zarzutu" : grade.score >= 75 ? "Dobrze" : "Do poprawki",
       });
     } catch {
       onAnswer({
@@ -67,7 +67,7 @@ export function Translate({
         correctAnswer: expected,
         summary:
           "Nie udało się ocenić tej odpowiedzi — porównaj sam z wersją poniżej. Karta wróci wcześniej.",
-        heading: "◐ Bez oceny",
+        heading: "Bez oceny",
       });
     } finally {
       setChecking(false);
@@ -79,7 +79,7 @@ export function Translate({
       resetKey={task.index}
       prompt={
         <div className="grid gap-2">
-          <div className="text-[12px] font-bold uppercase tracking-[0.1em] text-ink-3">
+          <div className="text-[16px] font-medium text-ink-2">
             Przetłumacz na portugalski
           </div>
           <div className="text-[22px] leading-snug">{task.question ?? task.pl}</div>

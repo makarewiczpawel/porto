@@ -72,20 +72,57 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
   za każdy dzień z wykonanym celem. Każdy poziom kosztuje o 100 punktów więcej
   od poprzedniego. Tytuły rosną od *Turista* przez *Morador* i *Tripeiro*
   (przezwisko mieszkańców Porto) do *Português de gema*.
-- **Odznaki** w siedmiu torach, każdy z kilkoma stopniami: słownictwo, seria
+  Poza fiszkami: 10 / 7 / 4 za zdanie na głos, do 40 za rundę gry (2 za dobrą
+  odpowiedź, przemnożone przez celność) i 20 za czytankę plus 5 za odpowiedź.
+- **Odznaki** w dziewięciu torach, każdy z kilkoma stopniami: słownictwo, seria
   (najdłuższa w historii), słowa utrwalone na długo (stabilność ≥ 21 dni),
   wytrwałość (liczba odpowiedzi), ukończone talie, sesje bez pomyłki (od 10 kart)
-  i „Na głos” (zdania powiedziane w „Mów na głos”).
-- **Ekran „Dziś”** pokazuje poziom z paskiem punktów, cel dnia, ostatni tydzień
-  (pełne kółko z ptaszkiem = cel zrobiony) i najbliższą odznakę z tym, ile brakuje.
+  „Na głos”, „Gry” i „Czytanie”.
+- **Ekran „Dziś”** to nabrzeże Ribeira: okna kamienic dzielą się po równo na
+  cel dnia i zapalają się z każdą kartą, a przy pełnym celu świeci cała ulica.
+  Z poziomami przybywa na niej życia (`STREET_LIFE` w `scene/Ribeira.tsx`).
 - **Podsumowanie sesji** mówi, ile punktów przyniosła, i gratuluje nowego
   poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
   wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
 
-### Mów na głos
+### Gry
 
-Ćwiczenie mówienia w stylu metody Callana, osobne od fiszek (`/mow`, przycisk
-pod „Ucz się”). Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos
+Pięć krótkich gier (`/gry`, `frontend/src/pages/games/`) na słowach, które uczeń
+już zaczął, z przewagą świeżych i mylonych (`GET /api/games/words`):
+
+| Gra | Na czym polega |
+|---|---|
+| Pary | minuta na łączenie słów ze znaczeniami |
+| Łodzie | słychać słowo, trzeba złapać łódź z jego znaczeniem |
+| Kafelki | układanie słowa z rozsypanych liter |
+| Szybko | „zgadza się czy nie” przez 45 sekund |
+| Zdania | układanie zdania przykładowego ze słów |
+
+Wynik nie rusza harmonogramu powtórek — presja czasu to za słaby sygnał, żeby
+przesuwać terminy. Rundy zapisują się w `game_rounds` (rekordy i punkty).
+
+### Czytanki
+
+Dwanaście tekstów A1–A2 leży w kodzie (`worker/src/data/readings.ts`), a nowe
+można poprosić ze swoich słów — pisze je model, w ramach tego samego budżetu co
+reszta AI. Każde zdanie da się usłyszeć, przetłumaczyć, rozebrać na słowa
+i przeczytać na głos. Na końcu są trzy pytania; ta sama czytanka daje punkty raz
+dziennie (`reading_rounds`).
+
+### Sprawdzanie wymowy
+
+Nagranie zamienia się w telefonie na WAV 16 kHz i idzie do
+`POST /api/speaking/check`, gdzie słucha go Whisper na Workers AI
+(`services/pronunciation.ts`, ok. 0,0005 USD za minutę). Serwer porównuje
+usłyszane słowa z oczekiwanym zdaniem i oddaje, które były zrozumiałe. Model nie
+dostaje oczekiwanego zdania — inaczej dopisywałby to, czego nie było. Nagrania
+nie są zapisywane. To nie jest ocena akcentu, tylko odpowiedź na pytanie „czy
+ktoś by to zrozumiał”. Działa w „Powtarzaj” (`/mow/powtarzaj`), „Pytaniach
+lektora” i czytankach; bez mikrofonu zostaje samoocena.
+
+### Pytania lektora
+
+Ćwiczenie mówienia w stylu metody Callana, osobne od fiszek (`/mow/pytania`). Aplikacja zadaje pytanie głosem, uczeń odpowiada na głos
 pełnym zdaniem, odsłania wzorcową odpowiedź i ocenia się sam: dobrze / prawie
 / źle. Błędne można od razu powtórzyć.
 
@@ -120,26 +157,24 @@ ekran (`tts.speak_many`) — wszystko brzmi tym samym głosem z ustawień co fis
 
 ### Wygląd
 
-Minimalizm: papier i atrament. Tło w jasnej szałwii zamiast bieli, prawie czarny tekst, a akcentem jest
-ten sam atrament — przycisk główny, aktywna zakładka, paski postępu. Kolor
-pojawia się tylko tam, gdzie coś znaczy: zieleń i czerwień przy wyniku
-odpowiedzi, pomarańczowy płomień przy serii. Bez cieni i bez kolorowych kafli —
-grupy oddziela powietrze i włosowa linia, a hierarchię niesie typografia:
-Instrument Serif tylko w dużych nagłówkach, Geist we wszystkim, co się czyta
-(interfejs, liczby, portugalskie słówka — te grubszym krojem, z wyraźnymi
-ã, ç, õ; wąski szeryf okazał się przy nich mało czytelny). Oba fonty są
-w paczce aplikacji, więc działają bez zasięgu. Tło jest zawsze jasne, także przy trybie ciemnym w telefonie — na jasnym czyta się lepiej.
-Ikona: dwie fiszki z literą „ã” na tej samej szałwii.
+Nabrzeże Ribeira w dziennym świetle. Kolory wzięte z miasta, po jednym na zajęcie,
+i trzymają się go na każdym ekranie: rzeka (nauka), ochra (gry), dachówka
+(mówienie), wino (czytanie), zieleń okiennic (słowa). Tło to jasna mgiełka, nigdy
+biel ani tryb ciemny. Zieleń i czerwień wyniku są osobnymi kolorami i znaczą tylko
+wynik. Tokeny leżą w `frontend/src/index.css`, a klasy zajęć w `AREAS`
+(`components/ui.tsx`).
+
+Nagłówki: Corben, jak z malowanego szyldu. Wszystko, co się czyta, także
+portugalskie słówka: Geist. Oba fonty są w paczce i działają bez zasięgu. Wszystkie
+ilustracje to SVG w kodzie (`components/scene/`), bez zewnętrznych obrazków.
 
 ### Na komputerze
 
 Od szerokości 1024 px dolny pasek zakładek zamienia się w boczny panel ze
-wszystkim, co aplikacja potrafi: Dziś, Talie, Słownik, Quizy, Postęp, a pod
-„Więcej” Mów na głos i Dodaj słowa; na dole poziom z punktami i Ustawienia.
+wszystkim, co aplikacja potrafi; na dole poziom z punktami i Ustawienia.
 Ekrany rozkładają się szerzej: Postęp na dwie kolumny (poziom i odznaki obok
-statystyk), Talie na dwie, Słownik na dwie–trzy, a Dziś od 1280 px stawia
-tydzień, poziom i najbliższą odznakę obok celu dnia. Nauka i „Mów na głos”
-zostają w jednej, wyśrodkowanej kolumnie — nic nie odciąga od pytania.
+statystyk), Talie i Słownik na dwie–trzy, a Dziś stawia tydzień i poziom
+obok drzwi do zajęć. Nauka, gry i mówienie zostają w jednej, wyśrodkowanej kolumnie — nic nie odciąga od pytania.
 
 Skróty klawiszowe (podpowiedzi widać tylko na komputerze):
 
@@ -149,9 +184,12 @@ Skróty klawiszowe (podpowiedzi widać tylko na komputerze):
 | Fiszka po odsłonięciu | 1–4 | Znów / Trudne / Dobrze / Łatwe |
 | Wybór z czterech | 1–4 | wybiera odpowiedź |
 | Po odpowiedzi | Enter | dalej |
-| Mów na głos | spacja lub Enter | pokazuje wzorcową odpowiedź |
-| Mów na głos | 1 / 2 / 3 | Źle / Prawie / Dobrze |
-| Mów na głos | R | odtwarza pytanie jeszcze raz |
+| Pytania lektora | spacja lub Enter | pokazuje wzorcową odpowiedź |
+| Pytania lektora | 1 / 2 / 3 | Źle / Prawie / Dobrze |
+| Pytania lektora | R | odtwarza pytanie jeszcze raz |
+| Łodzie | 1 / 2 / 3, R | wybór łodzi, powtórzenie słowa |
+| Kafelki | litery | układa słowo; „a” trafia też w „ã” |
+| Szybko | ← / → | nie / tak |
 
 ### Kolejność kart w sesji
 

@@ -6,8 +6,9 @@ import { ApiError, api } from "@/api/client";
 import type { ItemDetail, Page, Item } from "@/api/types";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TappableText } from "@/components/WordBubble";
+import { WordsTabs } from "@/components/WordsTabs";
 import { countWords } from "@/api/words";
-import { Button, Card, EmptyState, Label, Pill, Spinner, cx, plural } from "@/components/ui";
+import { BackLink, Button, Card, EmptyState, Label, Pill, Spinner, cx, plural } from "@/components/ui";
 
 const LEVELS = ["A1", "A2", "B1"];
 
@@ -32,19 +33,20 @@ export function DictionaryPage() {
   });
 
   return (
-    <div className="safe-top-lg px-5">
+    <div className="safe-top-lg px-5 lg:px-0">
+      <WordsTabs />
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h1 className="display text-[40px]">Słownik</h1>
+        <h1 className="display text-[36px] lg:text-[44px]">Słownik</h1>
         <Link
           to="/slownik/dodaj"
-          className="rounded-full border border-accent-line bg-accent-soft px-3 py-1.5 text-[13px] font-semibold text-accent"
+          className="rounded-xl bg-verde px-4 py-2 text-[15px] font-semibold text-white"
         >
-          + Dodaj
+          Dodaj
         </Link>
       </div>
 
       <div className="grid gap-2.5">
-        <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 lg:max-w-[560px]">
+        <div className="flex items-center gap-2 rounded-xl border-[1.5px] border-line-strong bg-surface px-3.5 py-3 lg:max-w-[560px]">
           <svg viewBox="0 0 24 24" className="h-4 w-4 text-ink-3" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" />
@@ -113,7 +115,7 @@ function Chip({
       aria-pressed={active}
       className={cx(
         "flex-none rounded-full border px-3 py-1.5 text-[13.5px] font-semibold",
-        active ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-ink-2",
+        active ? "border-verde bg-verde text-white" : "border-transparent bg-surface text-ink-2",
       )}
     >
       {children}
@@ -131,7 +133,7 @@ function Chip({
  */
 export function ItemRow({ item, showLevel = true }: { item: Item; showLevel?: boolean }) {
   return (
-    <div className="flex items-center gap-1 rounded-2xl border border-line bg-surface pr-2 transition hover:border-accent-line">
+    <div className="flex items-center gap-1 rounded-2xl bg-surface pr-2 transition hover:brightness-[1.02]">
       <Link to={`/slownik/${item.id}`} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pl-3.5">
         <div className="min-w-0">
           <div className="pt truncate text-[17px] leading-tight">{item.display_pt}</div>
@@ -163,9 +165,7 @@ export function ItemDetailPage() {
 
   return (
     <div className="safe-top-lg px-5 lg:max-w-[760px]">
-      <Link to="/slownik" className="mb-3 inline-flex items-center gap-1.5 text-sm text-ink-2">
-        <span aria-hidden="true">←</span> Słownik
-      </Link>
+      <BackLink to="/slownik">Słownik</BackLink>
 
       <Card className="text-center">
         {countWords(item.display_pt) < 2 ? (
