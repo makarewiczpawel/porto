@@ -10,10 +10,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "autoUpdate",
-      // Skrypt rejestrujący blokował pierwsze malowanie na blisko pół sekundy
-      // (Lighthouse: 466 ms). Service worker nie jest potrzebny do pokazania
-      // pierwszego ekranu, więc może poczekać na koniec parsowania dokumentu.
-      injectRegister: "script-defer",
+      // Service workera rejestruje `src/api/update.ts` — po wczytaniu strony, i to
+      // on pilnuje, żeby otwarta karta przeszła na nową wersję.
+      injectRegister: null,
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
         name: "Porto — nauka portugalskiego",
@@ -32,6 +31,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Bez tych dwóch nowa wersja czeka na zamknięcie wszystkich kart.
+        skipWaiting: true,
+        clientsClaim: true,
+        importScripts: ["sw-refresh.js"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         // Fonty przychodzą w zestawach znaków na różne alfabety. Polskiemu
         // i portugalskiemu wystarczy łacina — cyrylica, greka i wietnamski
@@ -41,6 +44,7 @@ export default defineConfig({
         // zepsuty plik nie trafi do zapasu na stałe. Sama do zapasu nie należy.
         globIgnores: [
           "assets/404.html",
+          "sw-refresh.js",
           "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols}-*.woff2",
         ],
         // Bez tego wejście na /nauka po zamknięciu aplikacji w trybie offline

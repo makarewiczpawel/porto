@@ -54,6 +54,7 @@ const TilesPage = lazy(() => import("@/pages/games/Tiles").then((m) => ({ defaul
 const QuickPage = lazy(() => import("@/pages/games/Quick").then((m) => ({ default: m.QuickPage })));
 const SentencesPage = lazy(() => import("@/pages/games/Sentences").then((m) => ({ default: m.SentencesPage })));
 import { AuthProvider, useAuth } from "@/store/auth";
+import { watchForUpdates } from "@/api/update";
 import { watchConnection } from "@/store/session";
 import "./index.css";
 
@@ -183,6 +184,8 @@ class CrashScreen extends Component<{ children: ReactNode }, { failed: boolean }
     );
   }
 }
+
+watchForUpdates();
 
 const queryClient = new QueryClient({
   defaultOptions: {

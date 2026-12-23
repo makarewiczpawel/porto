@@ -349,6 +349,11 @@ zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Trasy aplikacji Pages
 kieruje do `index.html` samo; `public/assets/404.html` pilnuje, żeby brakujący plik z builda dostał
 prawdziwe 404, a nie stronę udającą kod. Nie dodawaj `404.html` w katalogu głównym — wyłączyłby to.
 
+Nowa wersja wchodzi sama: service worker przejmuje stery od razu po pobraniu, a otwarte karty
+odświeżają się przy najbliższej okazji, która niczego nie przerwie (`src/api/update.ts`,
+`public/sw-refresh.js`). Wcześniej czekała na zamknięcie wszystkich kart, więc na komputerze stara
+wersja potrafiła zostać na stałe.
+
 > Vite wkleja `VITE_API_URL` **w czasie builda**. Zmiana tej zmiennej wymaga ponownego
 > uruchomienia deploya — inaczej w plikach zostanie stary adres.
 
