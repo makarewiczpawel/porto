@@ -64,25 +64,33 @@ export function SpeakPage() {
     return () => window.clearTimeout(timer);
   }, [drill]);
 
+  /** Przerwany zestaw też się liczy: te zdania naprawdę zostały powiedziane. */
+  function leave() {
+    stop();
+    const values = Object.values(grades);
+    if (values.length > 0 && gained === null) {
+      void saveSpoken(roundId.current, {
+        good: values.filter((g) => g === "good").length,
+        almost: values.filter((g) => g === "almost").length,
+        bad: values.filter((g) => g === "bad").length,
+      }).then(() => queryClient.invalidateQueries({ queryKey: ["motivation"] }));
+    }
+    navigate("/mow");
+  }
+
   // Koniec zestawu: wynik idzie na serwer — punkty i odznaka „Na głos”.
   const finished = queue !== null && queue.length > 0 && index >= queue.length;
   useEffect(() => {
     if (!finished || gained !== null) return;
     const values = Object.values(grades);
-    const body = {
-      id: roundId.current,
+    void saveSpoken(roundId.current, {
       good: values.filter((g) => g === "good").length,
       almost: values.filter((g) => g === "almost").length,
       bad: values.filter((g) => g === "bad").length,
-    };
-    api
-      .post<{ xp_gained: number }>("/api/speaking/rounds", body)
-      .then((result) => {
-        setGained(result.xp_gained);
-        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
-      })
-      // Bez zasięgu zestaw po prostu nie liczy się do punktów — ćwiczenie było.
-      .catch(() => setGained(0));
+    }).then((xp) => {
+      setGained(xp);
+      void queryClient.invalidateQueries({ queryKey: ["motivation"] });
+    });
   }, [finished, gained, grades, queryClient]);
 
   // Klawiatura na komputerze: spacja lub Enter odsłania odpowiedź,
@@ -232,10 +240,7 @@ export function SpeakPage() {
         area="mow"
         value={index / queue.length}
         right={`${index + 1}/${queue.length}`}
-        onClose={() => {
-          stop();
-          navigate("/mow");
-        }}
+        onClose={leave}
       />
 
       <div className="flex flex-1 flex-col justify-center py-4 text-center">
@@ -323,6 +328,14 @@ export function SpeakPage() {
       </div>
     </div>
   );
+}
+
+/** Wynik na serwer; bez zasięgu przepada po cichu, bo samo ćwiczenie już było. */
+export function saveSpoken(id: string, counts: { good: number; almost: number; bad: number }): Promise<number> {
+  return api
+    .post<{ xp_gained: number }>("/api/speaking/rounds", { id, ...counts })
+    .then((result) => result.xp_gained)
+    .catch(() => 0);
 }
 
 /** Wynik zestawu — wspólny dla pytań i powtarzania. */

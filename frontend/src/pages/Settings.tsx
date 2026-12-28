@@ -12,6 +12,7 @@ import type {
   Voice,
 } from "@/api/types";
 import { playRecording, unlockAudio } from "@/api/speech";
+import { ReminderSettings } from "@/components/Reminder";
 import { BackLink, Button, Card, Label, Spinner } from "@/components/ui";
 import { useAuth } from "@/store/auth";
 
@@ -93,6 +94,9 @@ export function SettingsPage() {
           last
         />
       </Card>
+
+      <Label className="mb-2 mt-5">Przypomnienie</Label>
+      <ReminderSettings />
 
       <Label className="mb-2 mt-5">Tryby ćwiczeń</Label>
       <Card className="grid gap-0 py-1">

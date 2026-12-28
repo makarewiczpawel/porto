@@ -1,0 +1,340 @@
+# Zdania do słów z bazy startowej, które ich nie miały: słowo|zdanie|tłumaczenie
+# Homonimy: słowo#początek polskiego znaczenia
+olá|Olá, tudo bem?|Cześć, wszystko w porządku?
+adeus|Adeus e boa viagem!|Do widzenia i szczęśliwej podróży!
+obrigada|Obrigada pela ajuda.|Dziękuję za pomoc. (mówi kobieta)
+sim|Sim, quero um café.|Tak, chcę kawę.
+não|Não, hoje não posso.|Nie, dzisiaj nie mogę.
+talvez|Talvez amanhã.|Może jutro.
+um|Quero só um bilhete.|Chcę tylko jeden bilet.
+dois|Tenho dois irmãos.|Mam dwóch braci.
+três|São três euros.|To trzy euro.
+quatro|Somos quatro à mesa.|Jesteśmy przy stole we czwórkę.
+cinco|Chego em cinco minutos.|Będę za pięć minut.
+seis|A loja abre às seis.|Sklep otwierają o szóstej.
+sete|Acordo às sete.|Budzę się o siódmej.
+oito|Trabalho oito horas por dia.|Pracuję osiem godzin dziennie.
+nove|O comboio parte às nove.|Pociąg odjeżdża o dziewiątej.
+dez|Custa dez euros.|Kosztuje dziesięć euro.
+vinte|Ela tem vinte anos.|Ona ma dwadzieścia lat.
+cem|O hotel custa cem euros.|Hotel kosztuje sto euro.
+mil|Há mil pessoas na praça.|Na placu jest tysiąc osób.
+hora|A viagem dura uma hora.|Podróż trwa godzinę.
+dia|Hoje é um dia bonito.|Dziś jest piękny dzień.
+semana|Volto na próxima semana.|Wracam w przyszłym tygodniu.
+mês|Fico cá um mês.|Zostaję tu na miesiąc.
+ano|Este ano vou a Portugal.|W tym roku jadę do Portugalii.
+hoje|Hoje não trabalho.|Dziś nie pracuję.
+amanhã|Amanhã vou à praia.|Jutro idę na plażę.
+ontem|Ontem choveu muito.|Wczoraj dużo padało.
+agora|Agora estou em casa.|Teraz jestem w domu.
+segunda-feira|Na segunda-feira tenho uma reunião.|W poniedziałek mam zebranie.
+terça-feira|Na terça-feira vou ao médico.|We wtorek idę do lekarza.
+quarta-feira|A loja fecha à quarta-feira.|Sklep jest zamknięty w środy.
+quinta-feira|Vemo-nos na quinta-feira.|Widzimy się w czwartek.
+sexta-feira|Na sexta-feira saio cedo.|W piątek wychodzę wcześnie.
+sábado|No sábado vou ao mercado.|W sobotę idę na targ.
+domingo|Ao domingo almoço com os pais.|W niedziele jem obiad z rodzicami.
+fim de semana|Bom fim de semana!|Miłego weekendu!
+família|A minha família é grande.|Moja rodzina jest duża.
+pai|O meu pai é cozinheiro.|Mój tata jest kucharzem.
+mãe|A minha mãe está em casa.|Moja mama jest w domu.
+pais|Os meus pais moram no Porto.|Moi rodzice mieszkają w Porto.
+filho|O meu filho tem seis anos.|Mój syn ma sześć lat.
+filha|A minha filha gosta de ler.|Moja córka lubi czytać.
+irmão|O meu irmão vive em Lisboa.|Mój brat mieszka w Lizbonie.
+irmã|A minha irmã é enfermeira.|Moja siostra jest pielęgniarką.
+avô|O meu avô conta boas histórias.|Mój dziadek opowiada dobre historie.
+avó|A minha avó faz bons bolos.|Moja babcia piecze dobre ciasta.
+marido|O marido dela é português.|Jej mąż jest Portugalczykiem.
+esposa|A esposa dele é médica.|Jego żona jest lekarką.
+namorado|O meu namorado chega hoje.|Mój chłopak przyjeżdża dzisiaj.
+namorada|A namorada dele é simpática.|Jego dziewczyna jest miła.
+amigo|Este é o meu amigo João.|To jest mój przyjaciel João.
+amiga|Vou ao cinema com uma amiga.|Idę do kina z przyjaciółką.
+criança|A criança está a dormir.|Dziecko śpi.
+homem|Quem é aquele homem?|Kim jest tamten mężczyzna?
+mulher|A mulher está à janela.|Kobieta stoi przy oknie.
+rapaz|O rapaz joga à bola.|Chłopak gra w piłkę.
+rapariga|A rapariga fala três línguas.|Dziewczyna mówi trzema językami.
+senhor|O senhor precisa de ajuda?|Czy pan potrzebuje pomocy?
+senhora|A senhora é daqui?|Czy pani jest stąd?
+vizinho|O vizinho tem um cão.|Sąsiad ma psa.
+almoço|O almoço está pronto.|Obiad jest gotowy.
+jantar|O jantar é às oito.|Kolacja jest o ósmej.
+vinho|Um copo de vinho tinto, por favor.|Poproszę kieliszek czerwonego wina.
+cerveja|A cerveja está fresca.|Piwo jest zimne.
+pão|O pão ainda está quente.|Chleb jest jeszcze ciepły.
+queijo|Quero pão com queijo.|Chcę chleb z serem.
+presunto|O presunto é muito bom.|Szynka surowa jest bardzo dobra.
+fiambre|Uma sandes de fiambre, por favor.|Poproszę kanapkę z szynką.
+bacalhau|Hoje há bacalhau com natas.|Dziś jest dorsz ze śmietaną.
+arroz|O arroz já está feito.|Ryż jest już gotowy.
+batata|Esta batata é grande.|Ten ziemniak jest duży.
+carne|Não como carne.|Nie jem mięsa.
+peixe|O peixe é fresco.|Ryba jest świeża.
+sobremesa|O que há de sobremesa?|Co jest na deser?
+garfo|Falta um garfo na mesa.|Na stole brakuje widelca.
+faca|Cuidado com a faca!|Uważaj na nóż!
+colher|Preciso de uma colher.|Potrzebuję łyżki.
+prato|O prato está vazio.|Talerz jest pusty.
+copo|Um copo de água, por favor.|Poproszę szklankę wody.
+empregado de mesa|O empregado de mesa traz a conta.|Kelner przynosi rachunek.
+comer|Vamos comer fora hoje.|Chodźmy dziś zjeść na mieście.
+beber|Queres beber alguma coisa?|Chcesz się czegoś napić?
+loja|A loja está fechada.|Sklep jest zamknięty.
+supermercado|Vou ao supermercado.|Idę do supermarketu.
+mercado|O mercado abre cedo.|Targ otwierają wcześnie.
+dinheiro|Não tenho dinheiro comigo.|Nie mam przy sobie pieniędzy.
+preço|Qual é o preço?|Jaka jest cena?
+caro|Este casaco é muito caro.|Ten płaszcz jest bardzo drogi.
+barato|O peixe hoje está barato.|Ryba jest dziś tania.
+cartão|Posso pagar com cartão?|Czy mogę zapłacić kartą?
+multibanco|Há um multibanco aqui perto?|Czy jest tu blisko bankomat?
+talão|Quer o talão?|Czy chce pan paragon?
+saco|Preciso de um saco.|Potrzebuję torby.
+caixa|Pague na caixa, por favor.|Proszę zapłacić w kasie.
+troco|Aqui está o seu troco.|Oto pana reszta.
+montra|O vestido está na montra.|Sukienka jest na wystawie.
+comprar|Quero comprar fruta.|Chcę kupić owoce.
+vender|Ele quer vender o carro.|On chce sprzedać samochód.
+farmácia|A farmácia fica na esquina.|Apteka jest na rogu.
+quiosque|Compro o jornal no quiosque.|Kupuję gazetę w kiosku.
+centro comercial|O centro comercial fecha às onze.|Centrum handlowe zamykają o jedenastej.
+aberto|O café já está aberto.|Kawiarnia jest już otwarta.
+fechado|O museu está fechado.|Muzeum jest zamknięte.
+casa|A minha casa é pequena.|Mój dom jest mały.
+apartamento|O apartamento tem dois quartos.|Mieszkanie ma dwie sypialnie.
+cozinha|A mãe está na cozinha.|Mama jest w kuchni.
+quarto|O meu quarto é azul.|Mój pokój jest niebieski.
+sala|Estamos na sala.|Jesteśmy w salonie.
+porta|Fecha a porta, por favor.|Zamknij drzwi, proszę.
+janela|Abre a janela, está calor.|Otwórz okno, jest gorąco.
+mesa|Os livros estão na mesa.|Książki są na stole.
+cadeira|Esta cadeira está livre?|Czy to krzesło jest wolne?
+cama|A cama é confortável.|Łóżko jest wygodne.
+chave|Não encontro a chave.|Nie mogę znaleźć klucza.
+luz|Apaga a luz, por favor.|Zgaś światło, proszę.
+frigorífico|O leite está no frigorífico.|Mleko jest w lodówce.
+fogão|O fogão ainda está quente.|Kuchenka jest jeszcze gorąca.
+máquina de lavar|A máquina de lavar é nova.|Pralka jest nowa.
+sofá|O gato dorme no sofá.|Kot śpi na kanapie.
+prédio|Moro naquele prédio.|Mieszkam w tamtym budynku.
+rés-do-chão|A loja fica no rés-do-chão.|Sklep jest na parterze.
+elevador|O elevador não funciona.|Winda nie działa.
+varanda|Tomo o café na varanda.|Piję kawę na balkonie.
+arrendar|Quero arrendar um apartamento.|Chcę wynająć mieszkanie.
+autocarro|O autocarro está atrasado.|Autobus jest spóźniony.
+elétrico|O elétrico passa aqui.|Tramwaj tędy przejeżdża.
+metro|Vou de metro para o trabalho.|Jadę do pracy metrem.
+carro|O carro está na rua.|Samochód stoi na ulicy.
+bicicleta|Ando de bicicleta ao domingo.|W niedziele jeżdżę na rowerze.
+avião|O avião parte às dez.|Samolot odlatuje o dziesiątej.
+barco|O barco passa debaixo da ponte.|Łódź przepływa pod mostem.
+paragem|Onde é a paragem?|Gdzie jest przystanek?
+bilhete|Um bilhete para Lisboa, por favor.|Poproszę bilet do Lizbony.
+bilheteira|A bilheteira abre às oito.|Kasę biletową otwierają o ósmej.
+aeroporto|Como vou para o aeroporto?|Jak dojadę na lotnisko?
+perto|O hotel fica perto.|Hotel jest blisko.
+longe|A praia fica longe?|Czy plaża jest daleko?
+rua|Esta rua é muito calma.|Ta ulica jest bardzo spokojna.
+praça|Encontramo-nos na praça.|Spotykamy się na placu.
+ponte|A ponte é muito alta.|Most jest bardzo wysoki.
+passeio|O carro está em cima do passeio.|Samochód stoi na chodniku.
+portagem|A portagem custa dois euros.|Opłata za przejazd wynosi dwa euro.
+trabalho|O meu trabalho é interessante.|Moja praca jest ciekawa.
+emprego|Ela procura emprego.|Ona szuka pracy.
+escritório|O escritório fica no centro.|Biuro jest w centrum.
+empresa|A empresa tem cem pessoas.|Firma ma sto osób.
+chefe|O chefe está numa reunião.|Szef jest na zebraniu.
+colega|O meu colega fala inglês.|Mój kolega z pracy mówi po angielsku.
+reunião|A reunião começa às três.|Zebranie zaczyna się o trzeciej.
+horário|Qual é o seu horário?|Jakie są pana godziny pracy?
+médico|O médico já chegou.|Lekarz już przyszedł.
+professor|O professor fala devagar.|Nauczyciel mówi wolno.
+enfermeiro|O enfermeiro é simpático.|Pielęgniarz jest miły.
+engenheiro|O meu irmão é engenheiro.|Mój brat jest inżynierem.
+advogado|Preciso de um advogado.|Potrzebuję prawnika.
+cozinheiro|O cozinheiro é italiano.|Kucharz jest Włochem.
+motorista|O motorista conhece a cidade.|Kierowca zna miasto.
+reforma|O meu avô vive da reforma.|Mój dziadek żyje z emerytury.
+ordenado|Recebo o ordenado no fim do mês.|Dostaję pensję na koniec miesiąca.
+entrevista|Amanhã tenho uma entrevista.|Jutro mam rozmowę kwalifikacyjną.
+estágio|O estágio dura três meses.|Staż trwa trzy miesiące.
+branco|O gato é branco.|Kot jest biały.
+preto|Bebo o café preto.|Piję czarną kawę.
+vermelho|O carro dela é vermelho.|Jej samochód jest czerwony.
+azul|O céu está azul.|Niebo jest niebieskie.
+verde|Gosto do casaco verde.|Podoba mi się zielony płaszcz.
+amarelo|O elétrico é amarelo.|Tramwaj jest żółty.
+cinzento|Hoje o céu está cinzento.|Dziś niebo jest szare.
+castanho|O sofá é castanho.|Kanapa jest brązowa.
+cor-de-rosa|O vestido é cor-de-rosa.|Sukienka jest różowa.
+grande|Lisboa é uma cidade grande.|Lizbona to duże miasto.
+pequeno|O quarto é pequeno.|Pokój jest mały.
+novo|Tenho um telemóvel novo.|Mam nowy telefon.
+velho|Este prédio é muito velho.|Ten budynek jest bardzo stary.
+bonito|Que jardim bonito!|Jaki ładny ogród!
+feio|O prédio é feio.|Budynek jest brzydki.
+alto|O meu irmão é alto.|Mój brat jest wysoki.
+baixo|O muro é baixo.|Mur jest niski.
+comprido|O caminho é comprido.|Droga jest długa.
+curto|O filme é curto.|Film jest krótki.
+rápido|Este comboio é muito rápido.|Ten pociąg jest bardzo szybki.
+lento|O computador está lento.|Komputer działa wolno.
+fácil|O exercício é fácil.|Ćwiczenie jest łatwe.
+difícil|O português não é difícil.|Portugalski nie jest trudny.
+giro|Que filme giro!|Jaki fajny film!
+esquisito|Este barulho é esquisito.|Ten hałas jest dziwny.
+tempo|Como está o tempo?|Jaka jest pogoda?
+sol|O sol está muito forte.|Słońce jest bardzo mocne.
+chuva|Não gosto de chuva.|Nie lubię deszczu.
+vento|Hoje há muito vento.|Dziś jest silny wiatr.
+neve|A neve é bonita.|Śnieg jest ładny.
+frio|Tenho muito frio.|Bardzo mi zimno.
+nuvem|Não há uma nuvem no céu.|Na niebie nie ma ani jednej chmury.
+nevoeiro|De manhã há nevoeiro.|Rano jest mgła.
+primavera|A primavera começa em março.|Wiosna zaczyna się w marcu.
+verão|No verão vou à praia.|Latem chodzę na plażę.
+outono|O outono é a minha estação preferida.|Jesień to moja ulubiona pora roku.
+inverno|No inverno chove muito no Porto.|Zimą w Porto dużo pada.
+quente|A sopa está quente.|Zupa jest gorąca.
+fresco|Este pão é fresco.|Ten chleb jest świeży.
+guarda-chuva|Leva o guarda-chuva!|Weź parasol!
+cabeça|Dói-me a cabeça.|Boli mnie głowa.
+braço|Dói-me o braço.|Boli mnie ręka.
+perna|Ele partiu a perna.|On złamał nogę.
+mão|Dá-me a mão.|Daj mi rękę.
+pé|O sapato magoa-me o pé.|But uwiera mnie w stopę.
+olho|Tenho o olho vermelho.|Mam czerwone oko.
+boca|Abra a boca, por favor.|Proszę otworzyć usta.
+nariz|Tenho o nariz frio.|Mam zimny nos.
+ouvido|Dói-me o ouvido.|Boli mnie ucho.
+costas|Doem-me as costas.|Bolą mnie plecy.
+barriga|O bebé tem dores de barriga.|Dziecko ma bóle brzucha.
+dente|Dói-me um dente.|Boli mnie ząb.
+doente|A minha filha está doente.|Moja córka jest chora.
+febre|Ele tem febre desde ontem.|On ma gorączkę od wczoraj.
+constipação|É só uma constipação.|To tylko przeziębienie.
+receita|Preciso de uma receita.|Potrzebuję recepty.
+comprimido|Tome um comprimido por dia.|Proszę brać jedną tabletkę dziennie.
+consulta|A consulta é às quatro.|Wizyta jest o czwartej.
+urgências|Vamos às urgências.|Jedziemy na ostry dyżur.
+estar|Quero estar em casa às seis.|Chcę być w domu o szóstej.
+ir|Vamos ir de comboio.|Pojedziemy pociągiem.
+fazer|O que vamos fazer hoje?|Co będziemy dziś robić?
+poder|Vais poder vir amanhã?|Będziesz mógł jutro przyjść?
+querer|Ele vai querer café.|On będzie chciał kawę.
+saber|Quero saber a verdade.|Chcę znać prawdę.
+ver|Vamos ver um filme.|Obejrzyjmy film.
+dizer|O que queres dizer?|Co chcesz powiedzieć?
+dar|Vou dar um presente à Ana.|Dam Anie prezent.
+vir|Podes vir às oito?|Możesz przyjść o ósmej?
+ficar|Vou ficar em casa.|Zostanę w domu.
+precisar|Podes precisar de ajuda.|Możesz potrzebować pomocy.
+morar|Gostava de morar no Porto.|Chciałbym mieszkać w Porto.
+falar|Podes falar mais alto?|Możesz mówić głośniej?
+andar|Gosto de andar a pé.|Lubię chodzić pieszo.
+aprender|Quero aprender português.|Chcę nauczyć się portugalskiego.
+esperar|Tenho de esperar dez minutos.|Muszę czekać dziesięć minut.
+abrir|Podes abrir a janela?|Możesz otworzyć okno?
+fechar|Vamos fechar a loja.|Zamykamy sklep.
+de|Sou de Varsóvia.|Jestem z Warszawy.
+em|Moro em Braga.|Mieszkam w Bradze.
+para|Este presente é para ti.|Ten prezent jest dla ciebie.
+por|O autocarro passa por Coimbra.|Autobus przejeżdża przez Coimbrę.
+com|Vou com a minha irmã.|Idę z siostrą.
+sem|Café sem açúcar, por favor.|Poproszę kawę bez cukru.
+entre|A loja fica entre o banco e o café.|Sklep jest między bankiem a kawiarnią.
+sobre|É um livro sobre Portugal.|To książka o Portugalii.
+até|Trabalho até às cinco.|Pracuję do piątej.
+desde|Estou cá desde ontem.|Jestem tu od wczoraj.
+e|Pão e manteiga, por favor.|Poproszę chleb i masło.
+mas|É caro, mas é bom.|Jest drogie, ale dobre.
+ou|Chá ou café?|Herbata czy kawa?
+porque|Fico em casa porque chove.|Zostaję w domu, bo pada.
+se|Se chover, não vou.|Jeśli będzie padać, nie idę.
+quando|Quando chegas?|Kiedy przyjeżdżasz?
+também|Eu também quero.|Ja też chcę.
+então#więc|Está a chover, então fico em casa.|Pada, więc zostaję w domu.
+então#no to|Então, vamos?|No to idziemy?
+bem|Dormi muito bem.|Bardzo dobrze spałem.
+mal|Hoje sinto-me mal.|Dziś źle się czuję.
+muito|Gosto muito de ti.|Bardzo cię lubię.
+pouco|Falo um pouco de português.|Mówię trochę po portugalsku.
+mais|Quero mais pão.|Chcę więcej chleba.
+menos|Hoje há menos pessoas.|Dziś jest mniej ludzi.
+já|Já comi.|Już jadłem.
+ainda|Ainda estou no trabalho.|Jeszcze jestem w pracy.
+só|Tenho só cinco euros.|Mam tylko pięć euro.
+sempre|Ela chega sempre cedo.|Ona zawsze przychodzi wcześnie.
+nunca|Nunca bebo cerveja.|Nigdy nie piję piwa.
+bastante|A casa é bastante grande.|Dom jest dość duży.
+demasiado|Este café é demasiado doce.|Ta kawa jest za słodka.
+depressa|Ele fala muito depressa.|On mówi bardzo szybko.
+cedo|Amanhã levanto-me cedo.|Jutro wstaję wcześnie.
+tarde|Já é tarde.|Już jest późno.
+quase|São quase dez horas.|Jest prawie dziesiąta.
+pois|Pois, tens razão.|No właśnie, masz rację.
+claro|Claro que sim!|Jasne, że tak!
+afinal|Afinal, ele não vem.|Ostatecznie on nie przychodzi.
+café|O café está muito quente.|Kawa jest bardzo gorąca.
+bica|Uma bica, por favor.|Poproszę espresso.
+galão|Um galão e uma torrada.|Kawa z mlekiem w szklance i tost.
+meia de leite|Uma meia de leite, por favor.|Poproszę kawę z mlekiem w filiżance.
+abatanado|Quero um abatanado.|Chcę dużą, słabszą kawę.
+torrada|A torrada tem muita manteiga.|Tost ma dużo masła.
+sandes|Quero uma sandes de queijo.|Chcę kanapkę z serem.
+sumo|Um sumo de laranja, por favor.|Poproszę sok pomarańczowy.
+chá|Queres chá ou café?|Chcesz herbatę czy kawę?
+bolo|Este bolo é da minha avó.|To ciasto jest od mojej babci.
+leite|O leite acabou.|Mleko się skończyło.
+açúcar|Quer açúcar no café?|Chce pan cukier do kawy?
+chávena|A chávena está na mesa.|Filiżanka jest na stole.
+computador|O computador não liga.|Komputer się nie włącza.
+ecrã|O ecrã está partido.|Ekran jest pęknięty.
+rato|O rato não funciona.|Myszka nie działa.
+teclado|O teclado é novo.|Klawiatura jest nowa.
+palavra-passe|Esqueci-me da palavra-passe.|Zapomniałem hasła.
+rede|Aqui não há rede.|Tu nie ma zasięgu.
+ligar|Vou ligar ao médico.|Zadzwonię do lekarza.
+desligar|Podes desligar a televisão?|Możesz wyłączyć telewizor?
+chamada|Tenho uma chamada do chefe.|Mam telefon od szefa.
+mensagem|Recebi a tua mensagem.|Dostałem twoją wiadomość.
+correio eletrónico|Mande por correio eletrónico.|Proszę wysłać e-mailem.
+descarregar|Vou descarregar a aplicação.|Pobiorę aplikację.
+carregar|Preciso de carregar o telemóvel.|Muszę naładować telefon.
+aplicação|Esta aplicação é útil.|Ta aplikacja jest przydatna.
+carregador|Onde está o carregador?|Gdzie jest ładowarka?
+viagem|Boa viagem!|Szczęśliwej podróży!
+viajar|Gosto de viajar de comboio.|Lubię podróżować pociągiem.
+hotel|O hotel fica perto da praia.|Hotel jest blisko plaży.
+quarto duplo|Queria um quarto duplo.|Poproszę pokój dwuosobowy.
+receção|A receção está aberta até às onze.|Recepcja jest czynna do jedenastej.
+passaporte|O seu passaporte, por favor.|Poproszę pana paszport.
+mala|A minha mala é pesada.|Moja walizka jest ciężka.
+bagagem|Só tenho bagagem de mão.|Mam tylko bagaż podręczny.
+toalha|A toalha está molhada.|Ręcznik jest mokry.
+praia|Vamos à praia amanhã?|Idziemy jutro na plażę?
+piscina|O hotel tem piscina.|Hotel ma basen.
+mapa|Tem um mapa da cidade?|Czy ma pan mapę miasta?
+alugar|Queremos alugar um carro.|Chcemy wynająć samochód.
+miradouro|O miradouro tem uma vista bonita.|Z punktu widokowego jest ładny widok.
+alojamento|O alojamento inclui pequeno-almoço.|Nocleg obejmuje śniadanie.
+chegada|A chegada é às nove.|Przyjazd jest o dziewiątej.
+partida|A partida está atrasada.|Odjazd jest opóźniony.
+combinado|Às oito no café? Combinado!|O ósmej w kawiarni? Umowa stoi!
+igualmente|Bom fim de semana! Igualmente!|Miłego weekendu! Nawzajem!
+obrigado|Muito obrigado pela ajuda.|Bardzo dziękuję za pomoc.
+desculpe|Desculpe, cheguei tarde.|Przepraszam, spóźniłem się.
+pronto|Pronto, já está!|No, gotowe!
+exato|Exato, é isso mesmo.|Dokładnie, właśnie o to chodzi.
+calma|Calma, temos tempo.|Spokojnie, mamy czas.
+espere|Espere um momento, por favor.|Proszę chwilę poczekać.
+fixe|Que fixe!|Ale fajnie!
+boa|Boa! Conseguiste!|Super! Udało ci się!
+logo|Até logo!|Do zobaczenia!
+devagar|Fale mais devagar, por favor.|Proszę mówić wolniej.
+coitado|Coitado, está doente.|Biedak, jest chory.
+olha|Olha, começou a chover.|Słuchaj, zaczęło padać.
+porquê?|Não vens? Porquê?|Nie przychodzisz? Dlaczego?

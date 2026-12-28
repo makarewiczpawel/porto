@@ -23,13 +23,20 @@
   // Rozpoznawanie mowy przy ćwiczeniach na głos (services/pronunciation.ts).
   "ai": { "binding": "AI" },
 
+  // Przypomnienia o nauce i dogrywanie wymowy (scheduled w src/index.ts).
+  "triggers": { "crons": ["*/15 * * * *"] },
+
   "vars": {
     "CORS_ORIGINS": "https://porto.pmakarewicz.com,http://localhost:5173",
     "COOKIE_DOMAIN": ".pmakarewicz.com",
     "COOKIE_SECURE": "true",
     "COOKIE_SAMESITE": "lax",
     "AI_MODEL": "claude-opus-5",
-    "AI_MONTHLY_BUDGET_USD": "5"
+    "AI_MONTHLY_BUDGET_USD": "5",
+    // Klucz publiczny powiadomień; prywatny to sekret VAPID_PRIVATE_KEY. Wymiana
+    // pary unieważnia zgody na wszystkich urządzeniach.
+    "VAPID_PUBLIC_KEY": "BNlpnijJzfncQ2lk0wJW9BVIocIrDDYtVIM_UBUGwMier4IXH45aYSpfmHrE-ngVY8JUAOZyraIDtk_ohKrONmM",
+    "VAPID_SUBJECT": "https://porto.pmakarewicz.com"
   },
 
   // Sekrety (npx wrangler secret put NAZWA), nigdy w repo. Lista tutaj
@@ -43,7 +50,8 @@
       "PASSWORD_PEPPER",
       "INVITE_CODE",
       "GOOGLE_TTS_API_KEY",
-      "ANTHROPIC_API_KEY"
+      "ANTHROPIC_API_KEY",
+      "VAPID_PRIVATE_KEY"
     ]
   },
 

@@ -34,7 +34,7 @@ export default defineConfig({
         // Bez tych dwóch nowa wersja czeka na zamknięcie wszystkich kart.
         skipWaiting: true,
         clientsClaim: true,
-        importScripts: ["sw-refresh.js"],
+        importScripts: ["sw-refresh.js", "sw-push.js"],
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         // Fonty przychodzą w zestawach znaków na różne alfabety. Polskiemu
         // i portugalskiemu wystarczy łacina — cyrylica, greka i wietnamski
@@ -45,6 +45,7 @@ export default defineConfig({
         globIgnores: [
           "assets/404.html",
           "sw-refresh.js",
+          "sw-push.js",
           "**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese,math,symbols}-*.woff2",
         ],
         // Bez tego wejście na /nauka po zamknięciu aplikacji w trybie offline

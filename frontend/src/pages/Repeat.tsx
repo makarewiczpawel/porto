@@ -14,7 +14,7 @@ import { say, stop } from "@/api/speech";
 import type { RepeatSet } from "@/api/types";
 import { MicButton, PlayOwn, SpokenSentence, useSpeechCheck, verdict } from "@/components/SpeechCheck";
 import { Button, EmptyState, Spinner, TopBar, newId } from "@/components/ui";
-import { SpokenSummary } from "./Speak";
+import { SpokenSummary, saveSpoken } from "./Speak";
 
 export function RepeatPage() {
   const navigate = useNavigate();
@@ -61,13 +61,10 @@ export function RepeatPage() {
   useEffect(() => {
     if (!done || gained !== null) return;
     if (counts.good + counts.almost + counts.bad === 0) return;
-    api
-      .post<{ xp_gained: number }>("/api/speaking/rounds", { id: roundId.current, ...counts })
-      .then((result) => {
-        setGained(result.xp_gained);
-        void queryClient.invalidateQueries({ queryKey: ["motivation"] });
-      })
-      .catch(() => setGained(0));
+    void saveSpoken(roundId.current, counts).then((xp) => {
+      setGained(xp);
+      void queryClient.invalidateQueries({ queryKey: ["motivation"] });
+    });
   }, [done, gained, counts, queryClient]);
 
   if (query.isLoading) return <Spinner label="Przygotowuję zdania i nagrania…" />;
@@ -88,6 +85,17 @@ export function RepeatPage() {
     const result = grade ?? (best.current === null ? null : verdict(best.current).grade);
     if (result) setCounts((c) => ({ ...c, [result]: c[result] + 1 }));
     setIndex((n) => n + 1);
+  }
+
+  /** Przerwanie w połowie zapisuje to, co już zostało powiedziane. */
+  function leave() {
+    stop();
+    const last = best.current === null ? null : verdict(best.current).grade;
+    const total = last ? { ...counts, [last]: counts[last] + 1 } : counts;
+    if (total.good + total.almost + total.bad > 0) {
+      void saveSpoken(roundId.current, total).then(() => queryClient.invalidateQueries({ queryKey: ["motivation"] }));
+    }
+    navigate("/mow");
   }
 
   if (!sentence) {
@@ -123,7 +131,7 @@ export function RepeatPage() {
   const revealed = shown || speech.result !== null;
   return (
     <div className="safe-top safe-bottom flex min-h-dvh flex-col px-5">
-      <TopBar area="mow" value={index / sentences.length} right={`${index + 1}/${sentences.length}`} onClose={() => navigate("/mow")} />
+      <TopBar area="mow" value={index / sentences.length} right={`${index + 1}/${sentences.length}`} onClose={leave} />
 
       <div className="flex flex-1 flex-col justify-center py-4 text-center">
         <div className="rounded-[28px] bg-telha-soft px-5 py-8">

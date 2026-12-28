@@ -1,0 +1,348 @@
+# Nowe talie. Nagłówek: ## slug | nazwa | ikona | poziom | opis
+# Wiersz: rodzaj | słowo | znaczenie | zdanie | tłumaczenie
+# rodzaj: o, a, os, as (rzeczownik z rodzajnikiem) albo v, adj, adv, conj, prep
+
+## roupa | Ubrania | 👕 | A2 | Co na siebie włożyć i jak poprosić o inny rozmiar.
+a | camisa | koszula | Esta camisa é muito larga. | Ta koszula jest bardzo szeroka.
+a | camisola | sweter | Leva uma camisola, está frio. | Weź sweter, jest zimno.
+a | t-shirt | koszulka | A t-shirt custa dez euros. | Koszulka kosztuje dziesięć euro.
+as | calças | spodnie | Estas calças são novas. | Te spodnie są nowe.
+os | calções | szorty | No verão uso calções. | Latem noszę szorty.
+a | saia | spódnica | A saia fica-te bem. | Dobrze ci w tej spódnicy.
+o | vestido | sukienka | O vestido está na montra. | Sukienka jest na wystawie.
+o | casaco | płaszcz, kurtka | Esqueci-me do casaco no café. | Zapomniałem kurtki w kawiarni.
+o | fato | garnitur | Ele usa fato no trabalho. | On nosi garnitur w pracy.
+os | sapatos | buty | Estes sapatos são caros. | Te buty są drogie.
+os | ténis | buty sportowe | Preciso de uns ténis novos. | Potrzebuję nowych butów sportowych.
+as | meias | skarpetki | As meias estão na gaveta. | Skarpetki są w szufladzie.
+o | cinto | pasek | O cinto é de pele. | Pasek jest ze skóry.
+o | chapéu | kapelusz | O vento levou o chapéu. | Wiatr porwał kapelusz.
+o | cachecol | szalik | O cachecol é quente. | Szalik jest ciepły.
+as | luvas | rękawiczki | Perdi as luvas. | Zgubiłem rękawiczki.
+os | óculos | okulary | Onde estão os meus óculos? | Gdzie są moje okulary?
+o | relógio | zegarek | O relógio está atrasado. | Zegarek się spóźnia.
+a | carteira | portfel, torebka | Deixei a carteira em casa. | Zostawiłem portfel w domu.
+o | tamanho | rozmiar | Tem um tamanho maior? | Czy jest większy rozmiar?
+o | bolso | kieszeń | Tenho as chaves no bolso. | Mam klucze w kieszeni.
+v | vestir | zakładać, ubierać | Vou vestir o casaco. | Założę płaszcz.
+
+## frutas-legumes | Owoce i warzywa | 🍊 | A2 | Na targ i do sklepu.
+a | fruta | owoce | A fruta aqui é boa. | Owoce są tu dobre.
+a | maçã | jabłko | Como uma maçã por dia. | Jem jedno jabłko dziennie.
+a | laranja | pomarańcza | Esta laranja é muito doce. | Ta pomarańcza jest bardzo słodka.
+o | limão | cytryna | Quero chá com limão. | Chcę herbatę z cytryną.
+a | banana | banan | A banana está madura. | Banan jest dojrzały.
+o | morango | truskawka | O morango é doce. | Truskawka jest słodka.
+a | uva | winogrono | Esta uva não tem grainhas. | To winogrono nie ma pestek.
+o | pêssego | brzoskwinia | O pêssego é do nosso jardim. | Brzoskwinia jest z naszego ogrodu.
+a | melancia | arbuz | No verão como melancia. | Latem jem arbuza.
+o | ananás | ananas | O ananás vem dos Açores. | Ananas jest z Azorów.
+os | legumes | warzywa | Os legumes são frescos. | Warzywa są świeże.
+o | tomate | pomidor | O tomate está na salada. | Pomidor jest w sałatce.
+a | cebola | cebula | Corta a cebola, por favor. | Pokrój cebulę, proszę.
+o | alho | czosnek | Este prato tem muito alho. | To danie ma dużo czosnku.
+a | cenoura | marchewka | O coelho come uma cenoura. | Królik je marchewkę.
+o | pepino | ogórek | Não gosto de pepino. | Nie lubię ogórka.
+o | pimento | papryka | O pimento é vermelho. | Papryka jest czerwona.
+a | alface | sałata | A alface está lavada. | Sałata jest umyta.
+a | couve | kapusta | A sopa leva couve. | Do zupy daje się kapustę.
+o | cogumelo | grzyb | Este cogumelo é grande. | Ten grzyb jest duży.
+o | feijão | fasola | Arroz com feijão, por favor. | Poproszę ryż z fasolą.
+a | azeitona | oliwka | Comi só uma azeitona. | Zjadłem tylko jedną oliwkę.
+
+## cozinhar | Gotowanie i smaki | 🍳 | A2 | Składniki, garnki i jak to smakuje.
+o | sal | sól | A sopa precisa de sal. | Zupa potrzebuje soli.
+a | pimenta | pieprz | Passa-me a pimenta. | Podaj mi pieprz.
+o | azeite | oliwa | O azeite português é ótimo. | Portugalska oliwa jest świetna.
+a | manteiga | masło | A manteiga está no frigorífico. | Masło jest w lodówce.
+o | ovo | jajko | Quero um ovo cozido. | Chcę gotowane jajko.
+a | farinha | mąka | Falta farinha para o bolo. | Brakuje mąki na ciasto.
+a | sopa | zupa | A sopa do dia é boa. | Zupa dnia jest dobra.
+a | salada | sałatka | A salada tem tomate. | W sałatce jest pomidor.
+o | frango | kurczak | Hoje há frango assado. | Dziś jest pieczony kurczak.
+o | porco | wieprzowina, świnia | Não como carne de porco. | Nie jem wieprzowiny.
+o | camarão | krewetka | O arroz tem camarão. | W ryżu są krewetki.
+o | gelado | lody | Queres um gelado? | Chcesz loda?
+a | panela | garnek | A panela está no fogão. | Garnek jest na kuchence.
+a | frigideira | patelnia | A frigideira está quente. | Patelnia jest gorąca.
+o | forno | piekarnik | O bolo está no forno. | Ciasto jest w piekarniku.
+v | cozinhar | gotować | Gosto de cozinhar ao domingo. | Lubię gotować w niedzielę.
+v | cortar | kroić, ciąć | Podes cortar o pão? | Możesz pokroić chleb?
+v | provar | próbować, kosztować | Quero provar este queijo. | Chcę spróbować tego sera.
+adj | doce | słodki | Este bolo é muito doce. | To ciasto jest bardzo słodkie.
+adj | salgado | słony | O peixe está salgado. | Ryba jest słona.
+adj | amargo | gorzki | O café está amargo. | Kawa jest gorzka.
+adj | picante | ostry | Este molho é picante? | Czy ten sos jest ostry?
+
+## casa-tarefas | Dom: sprzęty i porządki | 🧹 | A2 | To, co w domu trzeba mieć i zrobić.
+a | parede | ściana | A parede é branca. | Ściana jest biała.
+o | chão | podłoga | O chão está limpo. | Podłoga jest czysta.
+o | teto | sufit | O teto é alto. | Sufit jest wysoki.
+as | escadas | schody | Subo as escadas a pé. | Wchodzę po schodach pieszo.
+o | jardim | ogród | As crianças estão no jardim. | Dzieci są w ogrodzie.
+o | armário | szafa | A roupa está no armário. | Ubrania są w szafie.
+a | gaveta | szuflada | Abre a gaveta de cima. | Otwórz górną szufladę.
+o | espelho | lustro | O espelho está partido. | Lustro jest stłuczone.
+o | tapete | dywan | O gato dorme no tapete. | Kot śpi na dywanie.
+o | candeeiro | lampa | O candeeiro está na mesa. | Lampa jest na stole.
+a | almofada | poduszka | A almofada é macia. | Poduszka jest miękka.
+o | cobertor | koc | Preciso de outro cobertor. | Potrzebuję jeszcze jednego koca.
+o | chuveiro | prysznic | O chuveiro não tem água quente. | Pod prysznicem nie ma ciepłej wody.
+o | sabonete | mydło | O sabonete acabou. | Mydło się skończyło.
+a | escova de dentes | szczoteczka do zębów | A escova de dentes é nova. | Szczoteczka do zębów jest nowa.
+o | lixo | śmieci | Podes levar o lixo? | Możesz wynieść śmieci?
+v | limpar | sprzątać, czyścić | Vou limpar a cozinha. | Posprzątam kuchnię.
+v | lavar | myć, prać | Tenho de lavar a loiça. | Muszę umyć naczynia.
+v | arrumar | porządkować | Vou arrumar o quarto. | Posprzątam pokój.
+v | arranjar | naprawić, załatwić | Podes arranjar a porta? | Możesz naprawić drzwi?
+adj | limpo | czysty | O copo está limpo. | Szklanka jest czysta.
+adj | sujo | brudny | O carro está sujo. | Samochód jest brudny.
+
+## caracter | Jacy są ludzie | 🙂 | A2 | Opisywanie charakteru i wyglądu.
+adj | simpático | miły, sympatyczny | O teu amigo é simpático. | Twój przyjaciel jest miły.
+adj | inteligente | inteligentny | O filho dela é inteligente. | Jej syn jest inteligentny.
+adj | divertido | zabawny | Ele é muito divertido. | On jest bardzo zabawny.
+adj | aborrecido | nudny, zirytowany | O filme é aborrecido. | Film jest nudny.
+adj | calmo | spokojny | O bebé está calmo. | Dziecko jest spokojne.
+adj | nervoso | zdenerwowany, nerwowy | Estou nervoso com o exame. | Denerwuję się egzaminem.
+adj | tímido | nieśmiały | O rapaz é tímido. | Chłopak jest nieśmiały.
+adj | preguiçoso | leniwy | O gato é preguiçoso. | Kot jest leniwy.
+adj | trabalhador | pracowity | O João é trabalhador. | João jest pracowity.
+adj | educado | grzeczny, uprzejmy | O empregado é educado. | Kelner jest uprzejmy.
+adj | honesto | uczciwy | Ele é um homem honesto. | To uczciwy człowiek.
+adj | generoso | hojny | O avô é generoso. | Dziadek jest hojny.
+adj | teimoso | uparty | O meu irmão é teimoso. | Mój brat jest uparty.
+adj | curioso | ciekawy, ciekawski | O vizinho é curioso. | Sąsiad jest ciekawski.
+adj | corajoso | odważny | O menino foi corajoso. | Chłopiec był odważny.
+adj | jovem | młody | O professor é jovem. | Nauczyciel jest młody.
+adj | magro | szczupły, chudy | O cão está magro. | Pies jest chudy.
+adj | gordo | gruby | O gato está gordo. | Kot jest gruby.
+adj | loiro | blond | O filho dela é loiro. | Jej syn jest blondynem.
+adj | careca | łysy | O meu tio é careca. | Mój wujek jest łysy.
+o | cabelo | włosy | Ela tem o cabelo comprido. | Ona ma długie włosy.
+a | barba | broda | Ele tem barba. | On ma brodę.
+
+## emocoes | Emocje i samopoczucie | 💛 | A2 | Jak się czuję i dlaczego.
+adj | feliz | szczęśliwy | Estou muito feliz. | Jestem bardzo szczęśliwy.
+adj | triste | smutny | Porque estás triste? | Dlaczego jesteś smutny?
+adj | contente | zadowolony | O chefe está contente. | Szef jest zadowolony.
+adj | cansado | zmęczony | Hoje estou cansado. | Dziś jestem zmęczony.
+adj | zangado | zły, rozgniewany | O vizinho está zangado. | Sąsiad jest zły.
+adj | preocupado | zmartwiony | Estou preocupado com ela. | Martwię się o nią.
+adj | surpreendido | zaskoczony | Fiquei surpreendido. | Byłem zaskoczony.
+adj | orgulhoso | dumny | O pai está orgulhoso. | Tata jest dumny.
+adj | sozinho | sam, samotny | Ele mora sozinho. | On mieszka sam.
+adj | apaixonado | zakochany | O Pedro está apaixonado. | Pedro jest zakochany.
+adj | tranquilo | spokojny, wyluzowany | Fica tranquilo. | Bądź spokojny.
+o | medo | strach | Tenho medo de aranhas. | Boję się pająków.
+a | vergonha | wstyd | Tenho vergonha de falar. | Wstydzę się mówić.
+a | alegria | radość | Que alegria ver-te! | Co za radość cię widzieć!
+a | saudade | tęsknota | Sinto muita saudade de casa. | Bardzo tęsknię za domem.
+a | sorte | szczęście, fart | Boa sorte no exame! | Powodzenia na egzaminie!
+o | sonho | sen, marzenie | Tive um sonho estranho. | Miałem dziwny sen.
+o | sorriso | uśmiech | Ela tem um sorriso bonito. | Ona ma ładny uśmiech.
+v | rir | śmiać się | Ela faz-me rir. | Ona mnie rozśmiesza.
+v | chorar | płakać | O bebé começou a chorar. | Dziecko zaczęło płakać.
+v | gritar | krzyczeć | Não precisas de gritar. | Nie musisz krzyczeć.
+
+## natureza | Przyroda i zwierzęta | 🌿 | A2 | Spacer za miasto i kto tam mieszka.
+o | mar | morze | O mar está calmo. | Morze jest spokojne.
+o | rio | rzeka | O rio passa pela cidade. | Rzeka płynie przez miasto.
+a | montanha | góra | A montanha tem neve. | Na górze leży śnieg.
+a | floresta | las | Há um caminho na floresta. | W lesie jest ścieżka.
+a | árvore | drzewo | A árvore é muito velha. | Drzewo jest bardzo stare.
+a | flor | kwiat | Esta flor é para ti. | Ten kwiat jest dla ciebie.
+a | folha | liść, kartka | A folha caiu da árvore. | Liść spadł z drzewa.
+a | ilha | wyspa | A Madeira é uma ilha. | Madera to wyspa.
+a | areia | piasek | A areia está quente. | Piasek jest gorący.
+a | onda | fala | Esta onda é grande! | Ta fala jest duża!
+o | céu | niebo | O céu está limpo. | Niebo jest czyste.
+a | lua | księżyc | Hoje a lua está cheia. | Dziś jest pełnia księżyca.
+a | estrela | gwiazda | Vejo uma estrela. | Widzę gwiazdę.
+o | cão | pies | O cão quer sair. | Pies chce wyjść.
+o | gato | kot | O gato está em cima da mesa. | Kot jest na stole.
+o | pássaro | ptak | O pássaro canta de manhã. | Ptak śpiewa rano.
+o | cavalo | koń | O cavalo corre no campo. | Koń biegnie po polu.
+a | vaca | krowa | A vaca dá leite. | Krowa daje mleko.
+a | gaivota | mewa | A gaivota roubou o pão! | Mewa ukradła chleb!
+a | sardinha | sardynka | A sardinha é boa no verão. | Sardynka jest dobra latem.
+o | campo | wieś, pole | Os avós vivem no campo. | Dziadkowie mieszkają na wsi.
+a | aldeia | wioska | A aldeia tem cem pessoas. | Wioska liczy sto osób.
+
+## cidade-servicos | Miasto i urzędy | 🏛️ | A2 | Gdzie co załatwić i jak tam trafić.
+a | cidade | miasto | O Porto é uma cidade bonita. | Porto to ładne miasto.
+a | esquina | róg (ulicy) | O café fica na esquina. | Kawiarnia jest na rogu.
+o | semáforo | sygnalizacja świetlna | Vire à direita no semáforo. | Proszę skręcić w prawo na światłach.
+a | passadeira | przejście dla pieszych | Atravesse na passadeira. | Proszę przejść po pasach.
+a | rotunda | rondo | Na rotunda, siga em frente. | Na rondzie prosto.
+o | banco | bank, ławka | O banco fecha às três. | Bank zamykają o trzeciej.
+os | correios | poczta | Vou aos correios. | Idę na pocztę.
+a | biblioteca | biblioteka | Estudo na biblioteca. | Uczę się w bibliotece.
+a | escola | szkoła | A escola fica perto. | Szkoła jest blisko.
+a | igreja | kościół | A igreja é muito antiga. | Kościół jest bardzo stary.
+o | museu | muzeum | O museu é grátis ao domingo. | Muzeum jest darmowe w niedzielę.
+a | câmara municipal | urząd miasta | A câmara municipal abre às nove. | Urząd miasta otwierają o dziewiątej.
+a | polícia | policja | Chame a polícia! | Proszę wezwać policję!
+os | bombeiros | straż pożarna | Os bombeiros chegaram depressa. | Straż pożarna szybko przyjechała.
+a | padaria | piekarnia | A padaria abre às seis. | Piekarnię otwierają o szóstej.
+o | talho | sklep mięsny | Compro carne no talho. | Kupuję mięso w sklepie mięsnym.
+o | cabeleireiro | fryzjer | Tenho hora no cabeleireiro. | Jestem umówiony u fryzjera.
+a | fila | kolejka | A fila é muito grande. | Kolejka jest bardzo długa.
+o | documento | dokument | Falta um documento. | Brakuje jednego dokumentu.
+a | assinatura | podpis | Falta a sua assinatura. | Brakuje pana podpisu.
+o | formulário | formularz | Preencha o formulário. | Proszę wypełnić formularz.
+a | morada | adres | Qual é a sua morada? | Jaki jest pana adres?
+v | virar | skręcać | Tem de virar à esquerda. | Musi pan skręcić w lewo.
+v | atravessar | przechodzić (przez) | Vamos atravessar a rua. | Przejdźmy przez ulicę.
+
+## corpo-saude-2 | Zdrowie: ciąg dalszy | 🩹 | A2 | Dokładniejsze słowa u lekarza i w aptece.
+o | ombro | bark, ramię | Dói-me o ombro. | Boli mnie bark.
+o | joelho | kolano | Caí e magoei o joelho. | Upadłem i stłukłem kolano.
+o | pescoço | szyja | Tenho dores no pescoço. | Boli mnie szyja.
+a | garganta | gardło | Dói-me a garganta. | Boli mnie gardło.
+o | dedo | palec | Cortei o dedo. | Skaleczyłem się w palec.
+a | orelha | ucho (zewnętrzne) | O cão tem uma orelha branca. | Pies ma jedno białe ucho.
+a | cara | twarz | Vou lavar a cara. | Umyję twarz.
+a | pele | skóra | A minha pele é sensível. | Moja skóra jest wrażliwa.
+o | coração | serce | O coração bate depressa. | Serce szybko bije.
+o | estômago | żołądek | Dói-me o estômago. | Boli mnie żołądek.
+o | sangue | krew | Amanhã faço análises ao sangue. | Jutro robię badanie krwi.
+a | ferida | rana | A ferida não é grave. | Rana nie jest poważna.
+o | penso | plaster | Tem um penso? | Ma pan plaster?
+o | xarope | syrop | Tome o xarope à noite. | Proszę brać syrop wieczorem.
+a | alergia | alergia | Tenho alergia ao leite. | Mam alergię na mleko.
+a | gravidez | ciąża | A gravidez correu bem. | Ciąża przebiegła dobrze.
+o | hospital | szpital | O hospital fica longe. | Szpital jest daleko.
+o | dentista | dentysta | Tenho dentista na terça. | We wtorek mam dentystę.
+adj | saudável | zdrowy | Quero comer de forma saudável. | Chcę się zdrowo odżywiać.
+adj | grave | poważny | O problema não é grave. | Problem nie jest poważny.
+v | descansar | odpoczywać | Tens de descansar. | Musisz odpocząć.
+v | respirar | oddychać | Não consigo respirar bem. | Nie mogę dobrze oddychać.
+v | melhorar | zdrowieć, poprawiać się | Vais melhorar depressa. | Szybko wyzdrowiejesz.
+
+## trabalho-2 | Praca: ciąg dalszy | 📎 | A2 | Biuro, spotkania i umowy.
+o | projeto | projekt | O projeto acaba em maio. | Projekt kończy się w maju.
+a | equipa | zespół | A nossa equipa é pequena. | Nasz zespół jest mały.
+o | cliente | klient | O cliente tem razão. | Klient ma rację.
+o | prazo | termin | O prazo é na sexta. | Termin jest w piątek.
+o | contrato | umowa | Já assinei o contrato. | Już podpisałem umowę.
+o | relatório | raport | O relatório está pronto. | Raport jest gotowy.
+a | tarefa | zadanie | Esta tarefa é urgente. | To zadanie jest pilne.
+o | erro | błąd | Há um erro na fatura. | Na fakturze jest błąd.
+a | fatura | faktura | Pode mandar a fatura? | Czy może pan wysłać fakturę?
+o | imposto | podatek | Pago o imposto em agosto. | Płacę podatek w sierpniu.
+a | secretária | biurko, sekretarka | O portátil está na secretária. | Laptop jest na biurku.
+o | portátil | laptop | O meu portátil é leve. | Mój laptop jest lekki.
+a | impressora | drukarka | A impressora não tem papel. | W drukarce nie ma papieru.
+as | férias | urlop, wakacje | Estou de férias em agosto. | W sierpniu mam urlop.
+o | feriado | dzień wolny, święto | Amanhã é feriado. | Jutro jest dzień wolny.
+a | experiência | doświadczenie | Tenho experiência nesta área. | Mam doświadczenie w tej dziedzinie.
+v | assinar | podpisać | Pode assinar aqui? | Czy może pan tu podpisać?
+v | enviar | wysłać | Vou enviar o relatório. | Wyślę raport.
+v | responder | odpowiadać | Tenho de responder ao cliente. | Muszę odpowiedzieć klientowi.
+v | acabar | kończyć | Quero acabar hoje. | Chcę dziś skończyć.
+adj | urgente | pilny | É um assunto urgente. | To pilna sprawa.
+adj | ocupado | zajęty | Agora estou ocupado. | Teraz jestem zajęty.
+
+## verbos-dia | Czasowniki na co dzień | 🏃 | A2 | Co się robi od rana do wieczora.
+v | acordar | budzić się | Não gosto de acordar cedo. | Nie lubię wcześnie się budzić.
+v | dormir | spać | Preciso de dormir mais. | Muszę więcej spać.
+v | sair | wychodzić | Vou sair às nove. | Wychodzę o dziewiątej.
+v | entrar | wchodzić | Posso entrar? | Mogę wejść?
+v | chegar | przybywać, docierać | Vamos chegar tarde. | Spóźnimy się.
+v | voltar | wracać | Quero voltar a Lisboa. | Chcę wrócić do Lizbony.
+v | começar | zaczynać | A aula vai começar. | Lekcja się zaraz zacznie.
+v | parar | zatrzymywać się | O autocarro vai parar aqui. | Autobus się tu zatrzyma.
+v | levar | brać (ze sobą), zanosić | Podes levar a mala? | Możesz wziąć walizkę?
+v | trazer | przynosić | Pode trazer a conta? | Czy może pan przynieść rachunek?
+v | pôr | kłaść, stawiać | Vou pôr a mesa. | Nakryję do stołu.
+v | tirar | zdejmować, wyjmować | Vou tirar o casaco. | Zdejmę płaszcz.
+v | usar | używać, nosić | Posso usar o telemóvel? | Czy mogę użyć telefonu?
+v | procurar | szukać | Tenho de procurar as chaves. | Muszę poszukać kluczy.
+v | encontrar | znajdować, spotykać | Não consigo encontrar a rua. | Nie mogę znaleźć ulicy.
+v | perder | gubić, tracić | Não quero perder o comboio. | Nie chcę spóźnić się na pociąg.
+v | ajudar | pomagać | Pode ajudar-me? | Czy może mi pan pomóc?
+v | mostrar | pokazywać | Vou mostrar-te a casa. | Pokażę ci dom.
+v | conduzir | prowadzić (auto) | Não sei conduzir. | Nie umiem prowadzić.
+v | correr | biegać | Gosto de correr no parque. | Lubię biegać w parku.
+v | subir | wchodzić (na górę) | Vamos subir ao miradouro. | Wejdźmy na punkt widokowy.
+v | descer | schodzić | Tens de descer na próxima. | Musisz wysiąść na następnej.
+v | sentar-se | siadać | Ela quer sentar-se à janela. | Ona chce usiąść przy oknie.
+v | levantar-se | wstawać | Ele não quer levantar-se. | On nie chce wstać.
+
+## verbos-pensar | Czasowniki: myśli i rozmowa | 💭 | A2 | Myśleć, pamiętać, pytać, tłumaczyć.
+v | pensar | myśleć | Tenho de pensar nisso. | Muszę o tym pomyśleć.
+v | achar | uważać, sądzić | Ele vai achar estranho. | On uzna to za dziwne.
+v | acreditar | wierzyć | Não posso acreditar! | Nie mogę uwierzyć!
+v | lembrar-se | pamiętać, przypominać sobie | Ela não quer lembrar-se disso. | Ona nie chce o tym pamiętać.
+v | esquecer | zapominać | Não vou esquecer este dia. | Nie zapomnę tego dnia.
+v | conhecer | znać, poznawać | Quero conhecer o Porto. | Chcę poznać Porto.
+v | perguntar | pytać | Posso perguntar uma coisa? | Czy mogę o coś zapytać?
+v | explicar | wyjaśniać | Podes explicar outra vez? | Możesz wyjaśnić jeszcze raz?
+v | contar | opowiadać, liczyć | Vou contar-te um segredo. | Opowiem ci sekret.
+v | ouvir | słyszeć, słuchać | Gosto de ouvir música. | Lubię słuchać muzyki.
+v | ler | czytać | Quero ler este livro. | Chcę przeczytać tę książkę.
+v | escrever | pisać | Tenho de escrever ao João. | Muszę napisać do João.
+v | estudar | uczyć się, studiować | Vou estudar à noite. | Będę się uczyć wieczorem.
+v | ensinar | uczyć (kogoś) | Podes ensinar-me? | Możesz mnie nauczyć?
+v | traduzir | tłumaczyć | Podes traduzir esta frase? | Możesz przetłumaczyć to zdanie?
+v | escolher | wybierać | Não sei o que escolher. | Nie wiem, co wybrać.
+v | decidir | decydować | Temos de decidir hoje. | Musimy dziś zdecydować.
+v | tentar | próbować | Vou tentar outra vez. | Spróbuję jeszcze raz.
+v | conseguir | zdołać, udać się | Vais conseguir! | Uda ci się!
+v | mudar | zmieniać, przeprowadzać się | Quero mudar de casa. | Chcę zmienić mieszkanie.
+v | prometer | obiecywać | Não posso prometer nada. | Nie mogę nic obiecać.
+v | convidar | zapraszać | Vou convidar os vizinhos. | Zaproszę sąsiadów.
+v | mentir | kłamać | Não vale a pena mentir. | Nie warto kłamać.
+
+## tempos-livres | Wolny czas i sport | ⚽ | A2 | Kino, muzyka, mecz i książka.
+o | livro | książka | Este livro é interessante. | Ta książka jest ciekawa.
+o | jornal | gazeta | O meu pai lê o jornal. | Mój tata czyta gazetę.
+o | filme | film | O filme começa às nove. | Film zaczyna się o dziewiątej.
+a | música | muzyka | Esta música é triste. | Ta muzyka jest smutna.
+o | cinema | kino | Vamos ao cinema hoje? | Idziemy dziś do kina?
+o | teatro | teatr | O teatro está cheio. | Teatr jest pełny.
+o | concerto | koncert | O concerto foi ótimo. | Koncert był świetny.
+a | festa | impreza, święto | A festa é no sábado. | Impreza jest w sobotę.
+o | jogo | mecz, gra | O jogo acabou empatado. | Mecz zakończył się remisem.
+o | futebol | piłka nożna | Ele joga futebol ao domingo. | On w niedziele gra w piłkę.
+a | bola | piłka | A bola está no jardim. | Piłka jest w ogrodzie.
+o | ginásio | siłownia | Vou ao ginásio duas vezes por semana. | Chodzę na siłownię dwa razy w tygodniu.
+a | corrida | bieg | A corrida tem dez quilómetros. | Bieg ma dziesięć kilometrów.
+a | fotografia | zdjęcie | Podes tirar uma fotografia? | Możesz zrobić zdjęcie?
+a | pintura | malarstwo, obraz | A pintura é do século vinte. | Obraz jest z dwudziestego wieku.
+a | guitarra | gitara | Ele toca guitarra. | On gra na gitarze.
+o | passatempo | hobby | Qual é o teu passatempo? | Jakie jest twoje hobby?
+v | jogar | grać (w grę) | Queres jogar às cartas? | Chcesz pograć w karty?
+v | tocar | grać (na czymś), dotykać | Sei tocar piano. | Umiem grać na pianinie.
+v | nadar | pływać | As crianças sabem nadar. | Dzieci umieją pływać.
+v | dançar | tańczyć | Vamos dançar! | Zatańczmy!
+v | cantar | śpiewać | Ela gosta de cantar. | Ona lubi śpiewać.
+v | passear | spacerować | Vamos passear junto ao rio. | Przejdźmy się nad rzeką.
+
+## conversa-ligar | Łączenie zdań i opinie | 🧩 | B1 | Małe słowa, dzięki którym mówi się pełnymi zdaniami.
+adv | geralmente | zazwyczaj | Geralmente almoço em casa. | Zazwyczaj jem obiad w domu.
+adv | às vezes | czasami, czasem | Às vezes trabalho em casa. | Czasami pracuję w domu.
+adv | raramente | rzadko | Raramente vejo televisão. | Rzadko oglądam telewizję.
+adv | normalmente | normalnie, zwykle | Normalmente vou de metro. | Zwykle jeżdżę metrem.
+adv | finalmente | wreszcie | Finalmente chegou o verão! | Wreszcie przyszło lato!
+adv | felizmente | na szczęście | Felizmente, não choveu. | Na szczęście nie padało.
+adv | infelizmente | niestety | Infelizmente, não posso ir. | Niestety nie mogę iść.
+adv | provavelmente | prawdopodobnie | Provavelmente vai chover. | Prawdopodobnie będzie padać.
+adv | realmente | naprawdę, rzeczywiście | Isto é realmente bom. | To jest naprawdę dobre.
+adv | sobretudo | przede wszystkim | Gosto sobretudo de peixe. | Lubię przede wszystkim ryby.
+adv | pelo menos | przynajmniej | Fica pelo menos uma hora. | Zostań przynajmniej godzinę.
+adv | de repente | nagle | De repente, a luz apagou-se. | Nagle zgasło światło.
+adv | entretanto | tymczasem | Entretanto, faço o jantar. | Tymczasem robię kolację.
+adv | primeiro | najpierw | Primeiro, vamos comer. | Najpierw zjedzmy.
+adv | depois | potem, po | Depois vou para casa. | Potem idę do domu.
+adv | antes | wcześniej, przed | Telefona antes de vir. | Zadzwoń, zanim przyjdziesz.
+adv | juntos | razem | Vamos juntos? | Idziemy razem?
+adv | lá | tam | O carro está lá fora. | Samochód jest tam na zewnątrz.
+adv | cá | tutaj | Moro cá há dois anos. | Mieszkam tu od dwóch lat.
+conj | portanto | dlatego, a więc | É tarde, portanto vou dormir. | Jest późno, więc idę spać.
+conj | embora | chociaż | Embora chova, vou sair. | Chociaż pada, wychodzę.
+conj | enquanto | podczas gdy | Ouço música enquanto cozinho. | Słucham muzyki, gdy gotuję.
+prep | durante | podczas, przez | Dormi durante a viagem. | Spałem podczas podróży.
+prep | contra | przeciw | Sou contra essa ideia. | Jestem przeciw temu pomysłowi.
+prep | segundo | według | Segundo ela, é verdade. | Według niej to prawda.
