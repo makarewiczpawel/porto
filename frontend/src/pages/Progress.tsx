@@ -368,9 +368,10 @@ function HardestWords() {
           </Link>
         ))}
       </div>
-      <p className="mt-2 text-[12.5px] text-ink-3">
-        Wejdź w pozycję, żeby ją zawiesić albo zacząć jej naukę od zera.
-      </p>
+      <Link to="/gry?slowa=trudne" className="mt-3 block rounded-2xl bg-ocre px-5 py-3.5 text-center text-[16px] font-semibold text-ink hover:brightness-105">
+        Zagraj trudnymi słowami
+      </Link>
+      <p className="mt-2 text-[14px] text-ink-2">Dotknij słowa, żeby je zawiesić albo zacząć jego naukę od zera.</p>
     </div>
   );
 }

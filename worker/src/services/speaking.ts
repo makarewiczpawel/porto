@@ -56,8 +56,10 @@ const PLACES: Record<string, Record<string, [string, string]>> = {
   'sofá': { on: ['em cima do sofá', 'na kanapie'], under: ['debaixo do sofá', 'pod kanapą'], beside: ['ao lado do sofá', 'obok kanapy'] },
   cadeira: { on: ['em cima da cadeira', 'na krześle'], under: ['debaixo da cadeira', 'pod krzesłem'], beside: ['ao lado da cadeira', 'obok krzesła'] },
 };
-const SKIP_DECKS = new Set(['liczby-i-czas', 'pogoda']);
-const MASS_NOUNS = new Set(['arroz', 'carne', 'cerveja', 'vinho', 'água', 'pão', 'queijo', 'fiambre', 'presunto', 'bacalhau', 'peixe', 'açúcar', 'leite', 'dinheiro', 'trabalho', 'febre']);
+const SKIP_DECKS = new Set(['liczby-i-czas', 'pogoda', 'emocoes']);
+const MASS_NOUNS = new Set(['arroz', 'carne', 'cerveja', 'vinho', 'água', 'pão', 'queijo', 'fiambre', 'presunto', 'bacalhau', 'peixe', 'açúcar', 'leite', 'dinheiro', 'trabalho', 'febre',
+  'fruta', 'alho', 'couve', 'feijão', 'sal', 'pimenta', 'azeite', 'manteiga', 'farinha', 'frango', 'porco', 'camarão', 'cabelo', 'areia', 'mar', 'céu', 'campo',
+  'pele', 'sangue', 'gravidez', 'lixo', 'música', 'futebol', 'experiência', 'pintura', 'passatempo', 'tamanho', 'polícia']);
 const NUMBERS: Record<string, number> = { um: 1, dois: 2, 'três': 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10 };
 const NUMBER_WORDS: Record<number, string> = Object.fromEntries(Object.entries(NUMBERS).map(([w, n]) => [n, w]));
 const POLISH_NUMBERS: Record<number, string> = { 1: 'jeden', 2: 'dwa', 3: 'trzy', 4: 'cztery', 5: 'pięć', 6: 'sześć', 7: 'siedem', 8: 'osiem', 9: 'dziewięć', 10: 'dziesięć' };

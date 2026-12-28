@@ -15,12 +15,15 @@ import { quizzes } from './routes/quizzes';
 import { statsRoutes, overview } from './routes/stats';
 import { speakingRoutes } from './routes/speaking';
 import { gamesRoutes } from './routes/games';
+import { reminderRoutes } from './routes/reminders';
 import { readingRoutes } from './routes/reading';
 import { audio } from './routes/audio';
 import { aiRoutes } from './routes/ai';
 import { admin } from './routes/admin';
 import { requireUser } from './auth';
 import { logError } from './log';
+import { sendDue } from './services/reminders';
+import { topUpLibrary } from './services/voiceLibrary';
 import type { Env } from './env';
 
 const VERSION = '0.1.0';
@@ -79,6 +82,7 @@ app.route('/api/stats', statsRoutes);
 app.route('/api/speaking', speakingRoutes);
 app.route('/api/games', gamesRoutes);
 app.route('/api/reading', readingRoutes);
+app.route('/api/reminders', reminderRoutes);
 app.route('/api/audio', audio);
 app.route('/api/ai', aiRoutes);
 app.route('/api/admin', admin);
@@ -87,4 +91,16 @@ app.route('/api', content);
 // Stary adres statystyk — aplikacja w telefonie może być starsza niż serwer.
 app.get('/api/study/stats/overview', requireUser, async (c) => c.json(await overview(c.env.DB, c.get('user'))));
 
-export default { fetch: app.fetch } satisfies ExportedHandler<Env>;
+export default {
+  fetch: app.fetch,
+  // Co kwadrans: przypomnienia, a przy okazji nagrania do nowych słów. Jedno
+  // nie może przewrócić drugiego.
+  async scheduled(controller, env) {
+    const [reminders, clips] = await Promise.allSettled([sendDue(env, controller.scheduledTime), topUpLibrary(env)]);
+    if (reminders.status === 'rejected') logError('Przypomnienia padły', reminders.reason);
+    if (clips.status === 'rejected') logError('Dogrywanie wymowy padło', clips.reason);
+    const sent = reminders.status === 'fulfilled' ? reminders.value : null;
+    const recorded = clips.status === 'fulfilled' ? clips.value : 0;
+    if (sent?.sent || recorded) console.log(JSON.stringify({ message: 'Cron', ...sent, recorded }));
+  },
+} satisfies ExportedHandler<Env>;

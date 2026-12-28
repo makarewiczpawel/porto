@@ -136,6 +136,23 @@ function flatten(text: string): [string, number[]] {
   return [flat.join(''), indexMap];
 }
 
+const isLetter = (char: string | undefined) => char !== undefined && /[\p{L}\p{M}\p{N}]/u.test(char);
+
+/**
+ * Gdzie w zdaniu stoi to słowo — najpierw jako cały wyraz. Bez tego luka na „e”
+ * albo „um” wypadała w środku innego wyrazu. Dłuższe słowo może być też początkiem
+ * wyrazu („laranja” w „laranjas”), krótkie nie.
+ */
+function findWord(sentence: string, word: string): number {
+  let loose = -1;
+  for (let at = sentence.indexOf(word); at >= 0; at = sentence.indexOf(word, at + 1)) {
+    if (isLetter(sentence[at - 1])) continue;
+    if (!isLetter(sentence[at + word.length])) return at;
+    if (loose < 0 && word.length >= 4) loose = at;
+  }
+  return loose;
+}
+
 export function clozeParts(item: Item, example: Example): { before: string; answer: string; after: string } | null {
   const pt = example.pt;
   if (example.cloze_start !== null && example.cloze_end !== null && example.cloze_start !== undefined && example.cloze_end !== undefined) {
@@ -151,7 +168,7 @@ export function clozeParts(item: Item, example: Example): { before: string; answ
   for (const needle of candidates) {
     const [flatNeedle] = flatten(needle);
     if (!flatNeedle) continue;
-    const position = flatSentence.indexOf(flatNeedle);
+    const position = findWord(flatSentence, flatNeedle);
     if (position < 0) continue;
     const start = indexMap[position];
     const lastIndex = indexMap[position + flatNeedle.length - 1];

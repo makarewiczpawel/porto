@@ -141,3 +141,23 @@ export async function synthesizeForItems(env: Env, itemIds: string[], voice: str
   }
   return done;
 }
+
+/** Ile nagrań najwyżej dogrywa jedno uruchomienie crona. */
+const CRON_CLIPS = 120;
+
+/**
+ * Nagrania do słów, które ich jeszcze nie mają — głosami, których ktoś używa.
+ * Bez tego nowe słowo przy pierwszym spotkaniu mówiłby głos wbudowany w telefon.
+ */
+export async function topUpLibrary(env: Env): Promise<number> {
+  if (!tts.isConfigured(env)) return 0;
+  const voices = await all<{ voice: string }>(env.DB, 'SELECT DISTINCT tts_voice AS voice FROM user_settings');
+  let done = 0;
+  for (const { voice } of voices) {
+    if (done >= CRON_CLIPS) break;
+    const result = await synthesizeBatch(env, voice, CRON_CLIPS - done);
+    done += result.done;
+    if (result.error) break;
+  }
+  return done;
+}

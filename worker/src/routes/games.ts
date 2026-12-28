@@ -16,6 +16,15 @@ gamesRoutes.use('*', requireUser);
 
 export const GAMES = ['pary', 'lodzie', 'kafelki', 'szybko', 'zdania'];
 
+/** Słowa, na których pada najwięcej pomyłek: co najmniej jedna, najgorsze najpierw. */
+const HARD_WORDS = `
+  SELECT r.item_id AS id FROM reviews r
+    JOIN items i ON i.id = r.item_id AND i.type = 'word' AND i.verified = 1
+    JOIN user_item_state s ON s.item_id = r.item_id AND s.user_id = r.user_id AND s.direction = 'recognition' AND s.suspended = 0
+   WHERE r.user_id = ? AND r.reviewed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-60 days')
+   GROUP BY r.item_id HAVING sum(r.is_correct = 0) > 0
+   ORDER BY avg(r.is_correct), sum(r.is_correct = 0) DESC LIMIT ?`;
+
 /**
  * Słowa do jednej rundy: najpierw te świeże i te, na których zdarzały się
  * pomyłki, a gdy zaczętych jest za mało — dobierane z poziomu A1.
@@ -23,10 +32,17 @@ export const GAMES = ['pary', 'lodzie', 'kafelki', 'szybko', 'zdania'];
 gamesRoutes.get('/words', async (c) => {
   const user = c.get('user');
   const db = c.env.DB;
-  const q = parse<any>({ count: { t: 'int', ge: 6, le: 60, def: 24 } }, c.req.query(), 'query');
+  const q = parse<any>(
+    { count: { t: 'int', ge: 6, le: 60, def: 24 }, focus: { t: 'str', values: ['all', 'hard'], def: 'all' } },
+    c.req.query(),
+    'query',
+  );
+  const hard = q.focus === 'hard';
   const started = await all<{ id: string }>(
     db,
-    `SELECT i.id FROM items i JOIN user_item_state s ON s.item_id = i.id
+    hard
+      ? HARD_WORDS
+      : `SELECT i.id FROM items i JOIN user_item_state s ON s.item_id = i.id
       WHERE s.user_id = ? AND s.direction = 'recognition' AND s.suspended = 0 AND i.type = 'word' AND i.verified = 1
       ORDER BY (abs(random()) % 100) + CASE WHEN s.lapses > 0 OR coalesce(s.stability, 0) < 10 THEN 0 ELSE 40 END
       LIMIT ?`,
@@ -34,7 +50,8 @@ gamesRoutes.get('/words', async (c) => {
     q.count + 12,
   );
   const ids = started.map((r) => r.id);
-  if (ids.length < q.count) {
+  // Trening trudnych słów nie dobiera łatwych — wtedy przestałby nim być.
+  if (!hard && ids.length < q.count) {
     const extra = await all<{ id: string }>(
       db,
       `SELECT id FROM items WHERE type = 'word' AND verified = 1 AND cefr_level = 'A1'

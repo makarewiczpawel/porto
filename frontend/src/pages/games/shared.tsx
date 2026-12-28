@@ -1,7 +1,7 @@
 /** Wspólna oprawa gier: słowa do rundy, rama ekranu, wynik i punkty. */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { stop } from "@/api/speech";
@@ -73,6 +73,9 @@ export function GameShell({
   children: (words: GameWord[], finish: (outcome: Outcome) => void, close: () => void) => ReactNode;
 }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const hard = params.get("slowa") === "trudne";
+  const hub = hard ? "/gry?slowa=trudne" : "/gry";
   const queryClient = useQueryClient();
   const [round, setRound] = useState(0);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -81,8 +84,8 @@ export function GameShell({
   const roundId = useRef(newId());
 
   const query = useQuery({
-    queryKey: ["game-words", game, round],
-    queryFn: () => api.get<GameWords>(`/api/games/words?count=${count}`),
+    queryKey: ["game-words", game, round, hard],
+    queryFn: () => api.get<GameWords>(`/api/games/words?count=${count}${hard ? "&focus=hard" : ""}`),
     staleTime: Infinity,
     gcTime: 0,
   });
@@ -91,8 +94,8 @@ export function GameShell({
 
   const close = useCallback(() => {
     stop();
-    navigate("/gry");
-  }, [navigate]);
+    navigate(hub);
+  }, [navigate, hub]);
 
   const finished = useRef(false);
   const finish = useCallback(
@@ -141,8 +144,8 @@ export function GameShell({
     return (
       <div className="safe-top-lg px-5">
         <EmptyState
-          title="Za mało słów na tę grę"
-          hint="Poznaj kilka nowych słów w zwykłej nauce i wróć tutaj."
+          title={hard ? "Za mało trudnych słów na tę grę" : "Za mało słów na tę grę"}
+          hint={hard ? "To dobra wiadomość. Zagraj wszystkimi słowami albo wybierz inną grę." : "Poznaj kilka nowych słów w zwykłej nauce i wróć tutaj."}
           action={{ label: "Wróć do gier", to: "/gry" }}
         />
       </div>

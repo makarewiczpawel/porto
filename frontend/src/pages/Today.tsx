@@ -6,6 +6,7 @@ import { ApiError, api } from "@/api/client";
 import type { CatchUp, QueueSummary, StudySession } from "@/api/types";
 import { BookGlyph, Door, GamesGlyph, MicGlyph } from "@/components/Door";
 import { FlameIcon, NextGoal, WeekStrip, XpBar, useMotivation } from "@/components/motivation";
+import { ReminderOffer } from "@/components/Reminder";
 import { Ribeira, skyFor } from "@/components/scene/Ribeira";
 import { Bar, Button, Card, ErrorNote, Label, Spinner, plural } from "@/components/ui";
 import { useAuth } from "@/store/auth";
@@ -13,9 +14,9 @@ import { useSession } from "@/store/session";
 
 function greeting(name: string) {
   const hour = new Date().getHours();
-  if (hour < 12) return `Bom dia, ${name}`;
-  if (hour < 19) return `Boa tarde, ${name}`;
-  return `Boa noite, ${name}`;
+  if (hour < 12) return `Bom\u00a0dia, ${name}`;
+  if (hour < 19) return `Boa\u00a0tarde, ${name}`;
+  return `Boa\u00a0noite, ${name}`;
 }
 
 export function TodayPage() {
@@ -204,6 +205,18 @@ export function TodayPage() {
                 <CatchUpCard plan={data.catch_up} />
               </div>
             )}
+            <div className="mt-8 grid gap-3 empty:hidden">
+              {data.new_available === 0 && (
+                <Card>
+                  <h2 className="text-[17px] font-semibold">Wszystkie słowa z bazy są już w nauce</h2>
+                  <p className="mt-0.5 text-[15px] text-ink-2">Podaj temat, a powstanie z niego nowa talia.</p>
+                  <Link to="/slownik/dodaj" className="mt-3 inline-block rounded-xl bg-verde px-4 py-2 text-[15px] font-semibold text-white">
+                    Dodaj słowa
+                  </Link>
+                </Card>
+              )}
+              <ReminderOffer />
+            </div>
           </div>
 
           <aside className="min-w-0">

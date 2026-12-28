@@ -98,6 +98,8 @@ już zaczął, z przewagą świeżych i mylonych (`GET /api/games/words`):
 | Szybko | „zgadza się czy nie” przez 45 sekund |
 | Zdania | układanie zdania przykładowego ze słów |
 
+Przełącznik „Tylko trudne” zawęża każdą grę do słów mylonych w ostatnich 60 dniach.
+
 Wynik nie rusza harmonogramu powtórek — presja czasu to za słaby sygnał, żeby
 przesuwać terminy. Rundy zapisują się w `game_rounds` (rekordy i punkty).
 
@@ -119,6 +121,24 @@ dostaje oczekiwanego zdania — inaczej dopisywałby to, czego nie było. Nagran
 nie są zapisywane. To nie jest ocena akcentu, tylko odpowiedź na pytanie „czy
 ktoś by to zrozumiał”. Działa w „Powtarzaj” (`/mow/powtarzaj`), „Pytaniach
 lektora” i czytankach; bez mikrofonu zostaje samoocena.
+
+### Przypomnienia
+
+Raz dziennie o wybranej porze, tylko gdy cel dnia nie jest zrobiony. Włącza się je na „Dziś” albo
+w ustawieniach, osobno na każdym urządzeniu; na iPhonie działa to w Porto dodanym do ekranu
+początkowego. Cron Workera (co kwadrans) sprawdza porę w strefie użytkownika
+(`services/reminders.ts`) i wysyła web push bez żadnej biblioteki (`services/push.ts`: RFC 8291
+i 8292, sprawdzone przykładem z RFC). Treść jest zaszyfrowana kluczem urządzenia. Klucz publiczny
+jest w `wrangler.jsonc`, prywatny to sekret `VAPID_PRIVATE_KEY` — wymiana pary unieważnia zgody.
+
+### Skąd się biorą słowa
+
+Baza startowa pochodzi z `backend/app/seed/`, następne porcje z `worker/content/`: `decks.txt`
+(nowe talie, każde słowo ze zdaniem) i `sentences.txt` (zdania do starszych słów).
+`node scripts/build_content.mjs migrations/NNNN_nazwa.sql` układa z nich migrację, która tylko
+dodaje. Test `content.test.ts` pilnuje powtórek, długości zdań i tego, czy zdanie zawiera swoje
+słowo. Zastosowanej migracji się nie przebudowuje — nowa porcja to nowe pliki i nowa migracja.
+Nagrania do nowych słów dogrywa w tle ten sam cron.
 
 ### Pytania lektora
 

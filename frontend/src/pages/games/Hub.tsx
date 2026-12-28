@@ -1,7 +1,7 @@
 /** Wybór gry. Każda ma własny obrazek z tego, co się w niej robi. */
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 import { api } from "@/api/client";
 import type { GameId, GameSummary } from "@/api/types";
@@ -89,20 +89,39 @@ const GAMES: { id: GameId; name: string; hint: string; tone: string; art: ReactN
 export function GamesPage() {
   const summary = useQuery({ queryKey: ["games-summary"], queryFn: () => api.get<GameSummary>("/api/games/summary") });
 
+  const [params, setParams] = useSearchParams();
+  const hard = params.get("slowa") === "trudne";
+
   return (
     <div className="safe-top-lg px-5 lg:px-0">
       <h1 className="display text-[36px] lg:text-[44px]">Gry</h1>
       <p className="mt-1.5 max-w-[46ch] text-[16px] text-ink-2">
         Na słowach, które już znasz, a najczęściej na tych świeżych i trudnych. Wynik nie zmienia planu powtórek.
       </p>
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
+      <div className="mt-5 flex gap-1 rounded-2xl bg-surface-2 p-1 sm:max-w-[380px]" role="group" aria-label="Którymi słowami grać">
+        {[
+          [false, "Wszystkie słowa"],
+          [true, "Tylko trudne"],
+        ].map(([value, label]) => (
+          <button
+            key={String(label)}
+            type="button"
+            aria-pressed={hard === value}
+            onClick={() => setParams(value ? { slowa: "trudne" } : {}, { replace: true })}
+            className={cx("flex-1 rounded-xl py-2.5 text-[16px] font-semibold", hard === value ? "bg-ocre text-ink" : "text-ink-2")}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6 lg:gap-4">
         {GAMES.map((game, index) => {
           const stats = summary.data?.games[game.id];
           return (
             // Dwie duże na górze, trzy mniejsze pod nimi — pierwsze dwie wciągają najbardziej.
             <li key={game.id} className={cx("sm:last:col-span-2", index < 2 ? "lg:col-span-3" : "lg:col-span-2 lg:last:col-span-2")}>
               <Link
-                to={`/gry/${game.id}`}
+                to={`/gry/${game.id}${hard ? "?slowa=trudne" : ""}`}
                 className={cx("flex h-full items-center gap-4 rounded-3xl py-4 pl-4 pr-5 transition hover:brightness-105 active:scale-[.99] lg:min-h-[168px]", game.tone)}
               >
                 <svg viewBox="0 0 100 80" className="w-[104px] flex-none lg:w-[116px]" aria-hidden="true">
