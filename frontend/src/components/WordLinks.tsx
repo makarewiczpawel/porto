@@ -19,19 +19,25 @@ const TITLE: Record<WordLink["kind"], (link: WordLink) => string> = {
 export function WordLinks({
   links = [],
   opposites = [],
+  plain = false,
   className,
 }: {
   links?: WordLink[];
   opposites?: Opposite[];
+  /** Bez własnych kafelków — na odwrocie fiszki, która sama jest jasna.
+   *  Pułapka zachowuje tło, bo jest ostrzeżeniem. */
+  plain?: boolean;
   className?: string;
 }) {
   if (!links.length && !opposites.length) return null;
+  const tile = (filled: boolean) =>
+    plain ? (filled ? "rounded-2xl px-4 py-3" : "px-4") : "rounded-xl px-3.5 py-2.5";
   return (
-    <ul className={cx("grid gap-2 text-left", className)}>
+    <ul className={cx("grid text-left", plain ? "gap-3.5" : "gap-2", className)}>
       {links.map((link) => (
         <li
           key={`${link.kind}-${link.word}`}
-          className={cx("rounded-xl px-3.5 py-2.5 text-ink", link.kind === "trap" ? "bg-warm-soft" : "bg-surface")}
+          className={cx("text-ink", link.kind === "trap" ? "bg-warm-soft" : !plain && "bg-surface", tile(link.kind === "trap"))}
         >
           <div className="text-[14px] font-medium text-ink-2">{TITLE[link.kind](link)}</div>
           <div className="text-[16px] leading-snug">
@@ -41,7 +47,7 @@ export function WordLinks({
         </li>
       ))}
       {opposites.length > 0 && (
-        <li className="rounded-xl bg-surface px-3.5 py-2.5 text-ink">
+        <li className={cx("text-ink", !plain && "bg-surface", tile(false))}>
           <div className="text-[14px] font-medium text-ink-2">
             {opposites.length > 1 ? "Przeciwieństwa" : "Przeciwieństwo"}
           </div>

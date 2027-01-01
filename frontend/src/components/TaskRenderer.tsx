@@ -191,85 +191,100 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
   const front = task.front ?? task.pt;
   const back = task.back ?? task.pl;
   const frontIsPortuguese = task.direction === "recognition";
+  const longestWord = Math.max(...front.split(/\s+/).map((word) => word.length));
 
   return (
     <>
-      <div className="flex flex-1 flex-col justify-center">
-        {/* Głośnik jest rodzeństwem karty, nie jej dzieckiem: przycisk w
-            przycisku to nieprawidłowy HTML, a tapnięcie w wymowę odsłaniałoby
-            przy okazji odpowiedź. Kotwiczy go ten `relative` opinający samą
-            kartę — na całej kolumnie odjechałby nad nią. */}
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => !revealed && setRevealed(true)}
-            disabled={revealed}
+      <div className="flex flex-1 flex-col justify-center pb-5">
+        {/* Przed odsłonięciem cała karta jest kolorowa. Po odsłonięciu kolor
+            zostaje przy pytaniu, a odpowiedź ma jasne pole pod paskiem
+            kafelków — od razu widać, co było pytaniem, a co odpowiedzią. */}
+        <div className="overflow-hidden rounded-[28px] bg-surface">
+          <div
             className={cx(
-              "grid min-h-[320px] w-full content-center justify-items-center gap-4 rounded-[28px] px-5 py-9 text-center text-white",
+              "relative grid content-center justify-items-center gap-4 px-5 text-center text-white",
+              revealed ? "py-7" : "min-h-[320px] py-9",
               // Kierunek widać po kolorze: rzeka pyta po portugalsku, zieleń po polsku.
               frontIsPortuguese ? "bg-rio" : "bg-verde",
             )}
           >
             <div
               className={cx(
-                "text-[42px] font-semibold leading-tight tracking-[-0.02em]",
+                "max-w-full font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]",
+                // Długie słowo ma zmieścić się w jednym wierszu na telefonie.
+                longestWord > 13 ? "text-[32px]" : "text-[42px]",
                 frontIsPortuguese && "pt",
               )}
             >
               {front}
             </div>
-            {!revealed ? (
-              <div className="text-[15px] text-white/85">
-                <span className="lg:hidden">Tapnij, żeby odsłonić</span>
-                <span className="hidden lg:inline">
-                  Kliknij albo naciśnij <Kbd className="mx-0.5 border-white/50 align-middle text-white">spacja</Kbd>, żeby odsłonić
-                </span>
-              </div>
-            ) : (
-              <div className="animate-reveal grid justify-items-center gap-3">
-                <div
-                  className={cx(
-                    "border-t-2 border-white/30 pt-4 text-[27px] font-semibold",
-                    !frontIsPortuguese && "pt",
-                  )}
-                >
-                  {back}
-                </div>
-                {task.example && (
-                  <div className="pt text-[17px] font-medium text-white/90">
-                    {task.example.pt}
-                  </div>
-                )}
-                {task.notes && (
-                  <div className="rounded-xl bg-white/15 px-3.5 py-2.5 text-left text-[14.5px] text-white">
-                    {task.notes}
-                  </div>
-                )}
-                <WordLinks links={task.links} opposites={task.opposites} />
-              </div>
-            )}
-          </button>
-
-          {(frontIsPortuguese || revealed) && (
-            <div className="absolute right-3 top-3 grid justify-items-end gap-2">
-              {/* Samo odtworzenie tylko wtedy, gdy portugalski jest pytaniem.
-                  Na karcie produkcyjnej (polski na wierzchu) to Ty masz
-                  powiedzieć słowo — usłyszenie go w chwili odsłonięcia
-                  odbiera sens ćwiczeniu. Przycisk zostaje, cisza jest
-                  domyślna. */}
+            {/* Samo odtworzenie tylko wtedy, gdy portugalski jest pytaniem.
+                Na karcie produkcyjnej (polski na wierzchu) to Ty masz
+                powiedzieć słowo — usłyszenie go w chwili odsłonięcia odbiera
+                sens ćwiczeniu. Głośnik leży nad przyciskiem odsłaniania,
+                żeby tapnięcie w wymowę nie pokazywało odpowiedzi — i przy
+                dolnej krawędzi, bo w środek karty tapie się, żeby ją odsłonić. */}
+            {frontIsPortuguese && (
               <SpeakButton
-                text={frontIsPortuguese ? front : back}
+                text={front}
                 url={task.audio?.pt}
                 slowUrl={task.audio?.pt_slow}
-                autoPlay={autoPlay && frontIsPortuguese}
+                autoPlay={autoPlay}
+                className={cx("z-10", revealed ? "relative" : "absolute bottom-6")}
               />
-              {revealed && task.example && (
-                <SpeakButton
-                  text={task.example.pt}
-                  url={task.audio?.example}
-                  size="sm"
+            )}
+            {!revealed && (
+              <>
+                <div className="text-[15px] text-white/85">
+                  <span className="lg:hidden">Tapnij, żeby odsłonić</span>
+                  <span className="hidden lg:inline">
+                    Kliknij albo naciśnij <Kbd className="mx-0.5 border-white/50 align-middle text-white">spacja</Kbd>, żeby odsłonić
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Odsłoń odpowiedź"
+                  onClick={() => setRevealed(true)}
+                  className="absolute inset-0 rounded-[28px] focus-visible:-outline-offset-8 focus-visible:outline-white"
                 />
-              )}
+              </>
+            )}
+          </div>
+
+          {revealed && (
+            <div className="animate-reveal">
+              <div className="azulejo h-6 [background-position:0_12px] [background-repeat:round_repeat] [background-size:24px_24px]" aria-hidden="true" />
+              <div className="grid gap-4 px-5 pb-5 pt-5">
+                <div className="flex items-center justify-center gap-3">
+                  <div
+                    className={cx(
+                      "min-w-0 text-center text-[28px] font-semibold leading-tight",
+                      !frontIsPortuguese && "pt",
+                    )}
+                  >
+                    {back}
+                  </div>
+                  {!frontIsPortuguese && (
+                    <SpeakButton text={back} url={task.audio?.pt} slowUrl={task.audio?.pt_slow} />
+                  )}
+                </div>
+                {task.example && (
+                  <div
+                    className={cx(
+                      "flex items-center gap-3 rounded-2xl px-4 py-3",
+                      frontIsPortuguese ? "bg-rio-soft" : "bg-verde-soft",
+                    )}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="pt text-[18px] leading-snug" lang="pt-PT">{task.example.pt}</div>
+                      <div className="mt-1 text-[16px] leading-snug text-ink-2">{task.example.pl}</div>
+                    </div>
+                    <SpeakButton text={task.example.pt} url={task.audio?.example} />
+                  </div>
+                )}
+                {task.notes && <p className="px-4 text-[15px] leading-snug text-ink-2">{task.notes}</p>}
+                <WordLinks links={task.links} opposites={task.opposites} plain />
+              </div>
             </div>
           )}
         </div>
@@ -297,7 +312,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                   rating.tone,
                 )}
               >
-                <Kbd className="absolute left-1.5 top-1.5 border-current/40 text-current">{position + 1}</Kbd>
+                <Kbd className="absolute left-1.5 top-1.5 border-current/40 !text-inherit">{position + 1}</Kbd>
                 {rating.label}
                 <small className="text-[13px] font-medium">
                   {task.intervals?.[String(rating.value)] ?? ""}
