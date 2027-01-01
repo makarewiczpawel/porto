@@ -5,6 +5,7 @@
  * słowniku wczytanym raz (patrz catalog.ts), a nie zapytaniem na pytanie.
  */
 import type { CurrentUser } from '../env';
+import { linksFor } from '../data/links';
 import { all, iso, json } from '../db';
 import { type Catalog, type Example, type Item, displayPt, isWord, randomChoice, shuffle } from './catalog';
 import { normalize, pySplit, stripAccents } from './grader';
@@ -21,6 +22,8 @@ export const WORD_BANK_EXTRA = 3;
 export const SPEAKABLE_TYPES = ['phrase', 'sentence'];
 export const PRODUCTION_UNLOCK_AT = 2;
 export const MIN_DECK_WORDS = 5;
+/** Przy ilu powtórkach słowo w nauce dostaje jeszcze odpowiedzi do wyboru. */
+export const SUPPORTED_REPS = 2;
 
 export interface Task {
   index: number;
@@ -34,14 +37,22 @@ export interface Task {
 type Rand = () => number;
 
 // ── wybór formy pytania ──────────────────────────────────────────────────
-export function pickMode(state: Pick<StateRow, 'state' | 'stability'> | null, direction: string, enabled: string[]): string {
+/**
+ * Test wyboru pomaga tylko przy pierwszym powrocie słowa. Potem trzeba je
+ * przypomnieć samemu: z czterech odpowiedzi da się zgadnąć, a przypominanie
+ * uczy zwykle mocniej niż rozpoznawanie (Rowland 2014: g = 0,61 wobec 0,29;
+ * Adesope 2017 widzi to odwrotnie, więc pierwszy powrót zostaje z wyborem).
+ */
+const needsSupport = (state: Pick<StateRow, 'state' | 'reps'>) => state.state === 'learning' && state.reps < SUPPORTED_REPS;
+
+export function pickMode(state: Pick<StateRow, 'state' | 'stability' | 'reps'> | null, direction: string, enabled: string[]): string {
   const first = (...candidates: string[]) => {
     for (const mode of candidates) if (enabled.includes(mode)) return mode;
     return enabled.length ? enabled[0] : 'flashcard';
   };
   const mcq = direction === 'recognition' ? 'mcq_pt_pl' : 'mcq_pl_pt';
   if (state === null || state.state === 'new') return first('flashcard', mcq);
-  if (state.state === 'learning' || state.state === 'relearning') return first(mcq, 'flashcard');
+  if (needsSupport(state)) return first(mcq, 'flashcard');
   const fragile = (state.stability || 0) < FRAGILE_STABILITY_DAYS;
   if (direction === 'recognition') {
     return !fragile ? first('listening', 'flashcard', mcq) : first('flashcard', mcq, 'listening');
@@ -50,7 +61,7 @@ export function pickMode(state: Pick<StateRow, 'state' | 'stability'> | null, di
 }
 
 export function chooseMode(
-  state: Pick<StateRow, 'state' | 'stability'> | null,
+  state: Pick<StateRow, 'state' | 'stability' | 'reps'> | null,
   direction: string,
   enabled: string[],
   item: Item,
@@ -250,6 +261,7 @@ export function buildTask(
     cefr_level: item.cefr_level,
     part_of_speech: item.part_of_speech,
     notes: item.notes,
+    links: linksFor(item),
     example: example ? { pt: example.pt, pl: example.pl } : null,
     reply: item.reply_pt ? { pt: item.reply_pt, pl: item.reply_pl } : null,
     audio: audio ?? {},

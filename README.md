@@ -11,7 +11,7 @@ FSRS, streak, quizy z historią wyników, słownik z 430 pozycjami, własne sł�
 wymowa pt-PT, praca bez zasięgu i PWA instalowalna na telefonie.
 
 **Tryby ćwiczeń.** Ten sam materiał wraca w coraz trudniejszej formie, zależnie od tego, jak
-dobrze znasz słowo: fiszka → test wyboru → wpisywanie z pamięci → luka w zdaniu. Do tego
+dobrze znasz słowo: fiszka → test wyboru → luka w zdaniu → wpisywanie z pamięci. Do tego
 dopasowywanie par jako rozgrzewka i rozsypanka słów dla całych zdań. Odpowiedzi pisane mają trzy
 wyniki, nie dwa — literówka i brakujący akcent liczą się jako „prawie", wracają szybciej niż
 poprawna odpowiedź, ale nie kasują postępu jak błąd.
@@ -60,6 +60,22 @@ odsianiu zostało mniej niż pięć słów (`MIN_DECK_WORDS`), znika z listy tal
 jej słowa dalej są w nauce i w słowniku. Nowej pozycji innego typu nie da się już
 dodać: formularz i generator AI przyjmują tylko słowa, a import odkłada zdania
 i zadeklarowane zwroty do raportu z numerem wiersza.
+
+### Techniki nauki i badania, na których stoją
+
+| Co robi Porto | Na czym to oparte | Siła dowodów |
+|---|---|---|
+| **Runda „Utrwalenie”** na koniec sesji: nowe słowa i pomyłki wracają, aż raz zostaną przypomniane (najwyżej 3 próby). Działa na urządzeniu i nie rusza terminów. | Nauka do trafienia, a potem powtórki w kolejnych dniach: d = 1,52–4,19 wobec jednej sesji ([Rawson i in., 2018](https://doi.org/10.1037/xap0000146)). Więcej niż jedno trafienie pierwszego dnia traci znaczenie przy późniejszych powtórkach ([Vaughn i in., 2016](https://doi.org/10.3758/s13421-016-0606-y)). | mocne dla powtórek; sama runda to nasz wybór |
+| **Mniej testów wyboru**: odpowiedzi do wyboru tylko przy pierwszym powrocie słowa (`SUPPORTED_REPS`), potem przypominanie. | Przypominanie z podpowiedzią g = 0,61, rozpoznawanie g = 0,29 ([Rowland, 2014](https://doi.org/10.1037/a0037559)). Druga metaanaliza wskazuje odwrotnie ([Adesope i in., 2017](https://doi.org/10.3102/0034654316689306)). | sporne |
+| **Trafienie z wyboru to najwyżej „Dobrze”** (`ratingFromChoice`), nawet szybkie. | Jedną z czterech odpowiedzi da się zgadnąć. | nasz wniosek |
+| **Skojarzenia** z polskim lub angielskim (`worker/src/data/links.ts`), zawsze po odpowiedzi. | Słowa podobne do znanych łatwiej wchodzą i wolniej uciekają ([de Groot i Keijzer, 2000](https://doi.org/10.1111/0023-8333.00110)). Słowa-klucze pomagają razem z przypominaniem ([Miyatsu i McDaniel, 2019](https://doi.org/10.3758/s13421-019-00936-2)), ale same szybciej się zacierają ([Wang i in., 1992](https://doi.org/10.1037/0022-0663.84.4.520)). | umiarkowane dla podobnych słów, słabe i sporne dla słów-kluczy |
+
+Czy to działa, pokazuje **„Pamięć po przerwie”** w Postępie (`GET /api/stats/delayed`): dobre
+odpowiedzi po ok. 1, 7 i 30 dniach, osobno z pamięci i z wyborem. To obserwacja, nie eksperyment:
+dłuższe przerwy dostają słowa lepiej znane.
+
+Nowe skojarzenie to jeden wiersz w `links.ts`; `test/links.test.ts` pilnuje formatu. Słowo bez
+dobrego skojarzenia zostaje bez niego.
 
 ### Motywacja
 

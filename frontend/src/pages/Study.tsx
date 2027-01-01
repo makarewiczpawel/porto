@@ -18,12 +18,21 @@ const MODE_LABELS: Partial<Record<string, string>> = {
   translate_ai: "Przetłumacz zdanie",
 };
 
+/** W rundzie utrwalającej nie ma terminu ani „liczy się jako trudne”. */
+function retrySummary(feedback: { isCorrect: boolean; match?: string; diff?: string; correctAnswer: string }) {
+  if (!feedback.isCorrect) return undefined;
+  return feedback.match === "accent" || feedback.match === "typo"
+    ? `Poprawnie: ${feedback.diff ?? feedback.correctAnswer}.`
+    : "Przypomniane. Sprawdzimy znowu w kolejnych powtórkach.";
+}
+
 export function StudyPage() {
   const navigate = useNavigate();
   const { settings } = useAuth();
   const {
     session,
     position,
+    retry,
     feedback,
     error,
     online,
@@ -78,6 +87,9 @@ export function StudyPage() {
   }, [session, task, feedback, loading]);
 
   async function leave() {
+    // W rundzie utrwalającej wszystko jest już odpowiedziane, więc wyjście
+    // zamyka sesję. Otwarta blokowałaby rozpoczęcie następnej.
+    if (task?.retry) return finish();
     await flush();
     navigate("/", { replace: true });
   }
@@ -134,7 +146,7 @@ export function StudyPage() {
         <TopBar
           area="nauka"
           value={total ? done / total : 0}
-          right={`${Math.min(position + 1, total)}/${total}`}
+          right={task?.retry ? `jeszcze ${retry.length}` : `${Math.min(position + 1, total)}/${total}`}
           onClose={() => void leave()}
           closeLabel="Przerwij sesję"
         />
@@ -151,13 +163,18 @@ export function StudyPage() {
         {task && (
           <>
             <span className="mb-3 self-start rounded-full bg-rio-soft px-3 py-1 text-[13px] font-semibold text-rio-deep">
-              {MODE_LABELS[task.mode] ??
+              {task.retry ? "Utrwalenie" : MODE_LABELS[task.mode] ??
                 (task.is_new
                   ? "Nowe słowo"
                   : task.direction === "recognition"
                     ? "Rozpoznawanie"
                     : "Produkcja")}
             </span>
+            {task.retry && !feedback && (
+              <p className="mb-3 text-[15px] text-ink-2">
+                Nowe słowa i pomyłki wracają, aż je sobie przypomnisz. Terminy powtórek się nie zmienią.
+              </p>
+            )}
             <TaskRenderer
               task={task}
               locked={feedback !== null}
@@ -176,7 +193,8 @@ export function StudyPage() {
             note={feedback.note}
             match={feedback.match}
             diff={feedback.diff}
-            summary={feedback.summary}
+            summary={task?.retry ? retrySummary(feedback) : feedback.summary}
+            links={task && task.mode !== "flashcard" && (!feedback.isCorrect || task.is_new) ? task.links : undefined}
             heading={feedback.heading}
             reply={feedback.reply}
             speak={speakOnFeedback}

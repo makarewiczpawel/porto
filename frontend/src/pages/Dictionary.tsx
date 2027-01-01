@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router-dom";
 import { ApiError, api } from "@/api/client";
 import type { ItemDetail, Page, Item } from "@/api/types";
 import { SpeakButton } from "@/components/SpeakButton";
+import { WordLinks } from "@/components/WordLinks";
 import { TappableText } from "@/components/WordBubble";
 import { WordsTabs } from "@/components/WordsTabs";
 import { countWords } from "@/api/words";
@@ -215,6 +216,12 @@ export function ItemDetailPage() {
             <SpeakButton text={item.reply_pt} url={item.reply_audio_url} size="sm" />
           </div>
         </Card>
+      )}
+
+      {item.links && item.links.length > 0 && (
+        <div className="mt-3">
+          <WordLinks links={item.links} />
+        </div>
       )}
 
       {item.notes && (

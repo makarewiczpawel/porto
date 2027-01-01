@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/api/client";
 import { diffHint, feedbackLabel, gradeAnswer } from "@/api/grade";
-import type { AiExplanation, MatchPair, Task } from "@/api/types";
+import type { AiExplanation, MatchPair, Task, WordLink } from "@/api/types";
 import { TappableText } from "@/components/WordBubble";
 import { countWords } from "@/api/words";
 import { Listening } from "./modes/Listening";
 import { Matching } from "./modes/Matching";
 import { SpeakButton } from "./SpeakButton";
+import { WordLinks } from "./WordLinks";
 import { Translate } from "./modes/Translate";
 import { TypeAnswer } from "./modes/TypeAnswer";
 import { WordBank } from "./modes/WordBank";
@@ -152,8 +153,15 @@ const RATINGS = [
   { value: 4, label: "Łatwe", tone: "bg-rio text-white" },
 ];
 
+/** W rundzie utrwalającej liczy się tylko to, czy słowo się przypomniało. */
+const RETRY_RATINGS = [
+  { value: 1, label: "Jeszcze nie", tone: "bg-bad text-white" },
+  { value: 3, label: "Pamiętam", tone: "bg-good text-white" },
+];
+
 function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
   const [revealed, setRevealed] = useState(false);
+  const ratings = task.retry ? RETRY_RATINGS : RATINGS;
 
   useEffect(() => {
     setRevealed(false);
@@ -167,8 +175,8 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
         setRevealed(true);
         return;
       }
-      if (revealed && ["1", "2", "3", "4"].includes(event.key)) {
-        const rating = Number(event.key);
+      const rating = ratings[Number(event.key) - 1]?.value;
+      if (revealed && rating) {
         onAnswer({
           rating,
           isCorrect: rating > 1,
@@ -178,7 +186,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [revealed, locked, onAnswer, task]);
+  }, [revealed, locked, onAnswer, task, ratings]);
 
   const front = task.front ?? task.pt;
   const back = task.back ?? task.pl;
@@ -237,6 +245,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                     {task.notes}
                   </div>
                 )}
+                <WordLinks links={task.links} />
               </div>
             )}
           </button>
@@ -271,8 +280,8 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
           <div className="mb-2 text-center text-[15px] text-ink-2">
             Jak poszło?
           </div>
-          <div className="grid grid-cols-4 gap-2">
-            {RATINGS.map((rating) => (
+          <div className={cx("grid gap-2", task.retry ? "grid-cols-2" : "grid-cols-4")}>
+            {ratings.map((rating, position) => (
               <button
                 key={rating.value}
                 type="button"
@@ -288,7 +297,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                   rating.tone,
                 )}
               >
-                <Kbd className="absolute left-1.5 top-1.5 border-current/40 text-current">{rating.value}</Kbd>
+                <Kbd className="absolute left-1.5 top-1.5 border-current/40 text-current">{position + 1}</Kbd>
                 {rating.label}
                 <small className="text-[13px] font-medium">
                   {task.intervals?.[String(rating.value)] ?? ""}
@@ -515,6 +524,7 @@ export function Feedback({
   explain,
   reply,
   breakdown,
+  links,
   onNext,
 }: {
   isCorrect: boolean;
@@ -540,6 +550,8 @@ export function Feedback({
    *  przy rozpoznawaniu poprawną odpowiedzią jest polskie tłumaczenie, a
    *  polskich słów nie ma po co stukać. */
   breakdown?: { itemId: string; text: string };
+  /** Skojarzenia — po pomyłce, gdy most do znanego słowa jest najbardziej potrzebny. */
+  links?: WordLink[];
   onNext: () => void;
 }) {
   // Enter przechodzi dalej — ale dopiero ten Enter, który zaczął się już przy
@@ -650,6 +662,8 @@ export function Feedback({
         )}
         {note && <div className="mt-1 text-[13.5px] text-ink-3">{note}</div>}
       </div>
+
+      <WordLinks links={links} />
 
       {breakdown && countWords(breakdown.text) > 1 && (
         // Zwrot wchodzi do głowy jako jeden dźwięk i tak zostaje, dopóki nie

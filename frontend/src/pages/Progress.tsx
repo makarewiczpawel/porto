@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 
 import { api } from "@/api/client";
-import type { Forecast, HardItem, Heatmap, HeatmapDay, Overview, QueueSummary } from "@/api/types";
+import type { DelayedRecall, Forecast, HardItem, Heatmap, HeatmapDay, Overview, QueueSummary } from "@/api/types";
 import type { Badge } from "@/api/types";
 import { BADGE_HINTS, BadgeMedal, points, useMotivation } from "@/components/motivation";
 import { Ribeira, STREET_LIFE, skyFor } from "@/components/scene/Ribeira";
@@ -54,6 +54,7 @@ export function ProgressPage() {
         />
       </div>
 
+      <MemoryAfterDelay />
       <ActivityHeatmap />
       <ReviewForecast />
 
@@ -202,6 +203,69 @@ function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.round((seconds % 3600) / 60);
   return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
+}
+
+const DELAY_LABELS: Record<DelayedRecall["delays"][number]["delay"], string> = {
+  day: "ok. 1 dnia",
+  week: "ok. tygodnia",
+  month: "ok. miesiąca",
+};
+/** Poniżej tylu odpowiedzi procent skacze od przypadku, więc go nie pokazujemy. */
+const MIN_ANSWERS = 10;
+
+/**
+ * Ile zostaje w głowie po przerwie — jedyna liczba, która mówi, czy nauka działa.
+ *
+ * Dwa paski, bo wybór z czterech odpowiedzi zawyża wynik: część trafień to
+ * zgadnięcia. To pasek „z pamięci” jest tym, na który warto patrzeć.
+ */
+function MemoryAfterDelay() {
+  const query = useQuery({
+    queryKey: ["delayed-recall"],
+    queryFn: () => api.get<DelayedRecall>("/api/stats/delayed"),
+    retry: false,
+  });
+  const delays = query.data?.delays ?? [];
+  if (!delays.some((entry) => entry.recall.total + entry.choice.total > 0)) return null;
+  return (
+    <Card className="mt-3">
+      <Label className="mb-3">Pamięć po przerwie</Label>
+      <div className="grid gap-4">
+        {delays.map((entry) => (
+          <div key={entry.delay}>
+            <div className="mb-1.5 text-[15px] font-semibold">Po {DELAY_LABELS[entry.delay]}</div>
+            <DelayBar label="z pamięci" tone="bg-rio" value={entry.recall} />
+            <DelayBar label="z wyborem" tone="bg-rio/40" value={entry.choice} />
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-[14px] text-ink-2">
+        Dobre odpowiedzi po takiej przerwie od poprzedniej. Z wyborem bywa wyżej, bo można zgadnąć. Dłuższe przerwy
+        dostają słowa lepiej znane, więc paski nie pokazują samego zapominania.
+      </p>
+    </Card>
+  );
+}
+
+function DelayBar({ label, tone, value }: { label: string; tone: string; value: { total: number; percent: number | null } }) {
+  const enough = value.percent !== null && value.total >= MIN_ANSWERS;
+  return (
+    <div className="mt-1 grid grid-cols-[84px_1fr_104px] items-center gap-2.5 text-[14px]">
+      <span className="text-ink-2">{label}</span>
+      <span className="h-2.5 overflow-hidden rounded-full bg-surface-3">
+        {enough && <span className={`block h-full rounded-full ${tone}`} style={{ width: `${value.percent}%` }} />}
+      </span>
+      <span className="text-right tnum">
+        {enough ? (
+          <>
+            <b className="font-semibold">{value.percent}%</b> <span className="text-ink-2">z {value.total}</span>
+          </>
+        ) : (
+          <span className="text-ink-2">za mało danych</span>
+        )}
+      </span>
+    </div>
+  );
 }
 
 /**

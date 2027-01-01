@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { ApiError, api } from "@/api/client";
+import { type RetryEntry, advanceRetry, queueRetry } from "@/api/retry";
 import type { AnswerPayload, AnswerResult, SessionSummary, StudySession, Task } from "@/api/types";
 
 /**
@@ -45,6 +46,8 @@ interface SessionState {
   session: StudySession | null;
   position: number;
   queue: AnswerPayload[];
+  /** Nowe słowa i pomyłki, które wrócą na koniec — patrz `api/retry.ts`. */
+  retry: RetryEntry[];
   pending: boolean;
   feedback: Feedback | null;
   correct: number;
@@ -97,6 +100,7 @@ export const useSession = create<SessionState>()(
       session: null,
       position: 0,
       queue: [],
+      retry: [],
       pending: false,
       feedback: null,
       correct: 0,
@@ -111,6 +115,7 @@ export const useSession = create<SessionState>()(
           session,
           position: 0,
           queue: [],
+          retry: [],
           feedback: null,
           correct: 0,
           answered: 0,
@@ -120,9 +125,9 @@ export const useSession = create<SessionState>()(
         }),
 
       current: () => {
-        const { session, position } = get();
+        const { session, position, retry } = get();
         if (!session) return null;
-        return session.tasks[position] ?? null;
+        return session.tasks[position] ?? retry[0]?.task ?? null;
       },
 
       answer: async (payload, localResult) => {
@@ -153,7 +158,14 @@ export const useSession = create<SessionState>()(
           userAnswer: payload.user_answer ?? undefined,
         };
 
+        // Runda utrwalająca kończy się na ekranie: nic z niej nie idzie na serwer.
+        if (task.retry) {
+          set({ feedback: optimistic });
+          return;
+        }
+
         set({
+          retry: queueRetry(state.retry, task, payload, optimistic.isCorrect),
           queue: [...state.queue, entry],
           feedback: optimistic,
           answered: state.answered + 1,
@@ -177,7 +189,14 @@ export const useSession = create<SessionState>()(
       },
 
       next: () => {
-        set({ position: get().position + 1, feedback: null, startedAt: Date.now() });
+        const { session, position, retry, feedback } = get();
+        if (session?.tasks[position]) {
+          set({ position: position + 1, feedback: null, startedAt: Date.now() });
+          // Właściwa sesja skończona — odpowiedzi nie czekają na koniec rundy.
+          if (position + 1 >= session.tasks.length && retry.length) void get().flush();
+        } else {
+          set({ retry: advanceRetry(retry, feedback?.isCorrect ?? true), feedback: null, startedAt: Date.now() });
+        }
       },
 
       flush: async () => {
@@ -219,7 +238,10 @@ export const useSession = create<SessionState>()(
       finish: async () => {
         const state = get();
         if (!state.session) throw new Error("Nie ma sesji do zamknięcia.");
-        set({ finishRequested: true });
+        set({ finishRequested: true, retry: [] });
+        // Wysyłka sprzed chwili może jeszcze trwać; druga naraz nie rusza, a bez
+        // jej wyniku podsumowanie udawałoby brak sieci.
+        for (let waited = 0; get().pending && waited < 50; waited++) await new Promise((done) => setTimeout(done, 100));
         await get().flush();
 
         if (get().queue.length > 0) {
@@ -261,6 +283,7 @@ export const useSession = create<SessionState>()(
           session: null,
           position: 0,
           queue: [],
+          retry: [],
           feedback: null,
           correct: 0,
           answered: 0,
@@ -276,6 +299,7 @@ export const useSession = create<SessionState>()(
         session: state.session,
         position: state.position,
         queue: state.queue,
+        retry: state.retry,
         correct: state.correct,
         answered: state.answered,
         finishRequested: state.finishRequested,

@@ -24,7 +24,7 @@ const PLACEMENT_INTERVAL_DAYS = 3;
 function publicQuestions(questions: Task[]) {
   return questions.map((q) => {
     const clean: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(q)) if (!['answer_index', 'expected', 'alternatives', 'back'].includes(k)) clean[k] = v;
+    for (const [k, v] of Object.entries(q)) if (!['answer_index', 'expected', 'alternatives', 'back', 'links'].includes(k)) clean[k] = v;
     if (['typing', 'cloze', 'word_bank'].includes(q.mode)) {
       delete clean.pt;
       const audio = { ...((clean.audio as Record<string, string>) ?? {}) };
