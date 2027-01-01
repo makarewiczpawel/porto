@@ -218,11 +218,11 @@ export function ItemDetailPage() {
         </Card>
       )}
 
-      {item.links && item.links.length > 0 && (
+      {(item.links?.length || item.opposites?.length) ? (
         <div className="mt-3">
-          <WordLinks links={item.links} />
+          <WordLinks links={item.links} opposites={item.opposites} />
         </div>
-      )}
+      ) : null}
 
       {item.notes && (
         <Card className="mt-3 border-accent-line bg-accent-soft">

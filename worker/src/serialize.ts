@@ -1,6 +1,7 @@
 /** Kształty odpowiedzi — te same pola co modele Pydantic w app/schemas. */
 import type { CurrentUser, SettingsRow, UserRow } from './env';
 import { linksFor } from './data/links';
+import { oppositesFor } from './data/opposites';
 import { bool, json } from './db';
 import { type Deck, type Item, displayPt } from './services/catalog';
 
@@ -35,6 +36,7 @@ export const itemOut = (item: Item, audio: Record<string, string> = {}) => ({
   cefr_level: item.cefr_level,
   notes: item.notes,
   links: linksFor(item),
+  opposites: oppositesFor(item),
   reply_pt: item.reply_pt,
   reply_pl: item.reply_pl,
   source: item.source,

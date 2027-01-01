@@ -140,6 +140,10 @@ export function StudyPage() {
   const breakdownOnFeedback =
     task && speakOnFeedback ? { itemId: task.item_id, text: speakOnFeedback.text } : undefined;
 
+  // Przy fiszce skojarzenia są już na jej odwrocie; przy dobrej odpowiedzi na
+  // znane słowo tylko by rozpraszały.
+  const showLinks = !!task && task.mode !== "flashcard" && !!feedback && (!feedback.isCorrect || task.is_new);
+
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="safe-top px-5">
@@ -194,7 +198,8 @@ export function StudyPage() {
             match={feedback.match}
             diff={feedback.diff}
             summary={task?.retry ? retrySummary(feedback) : feedback.summary}
-            links={task && task.mode !== "flashcard" && (!feedback.isCorrect || task.is_new) ? task.links : undefined}
+            links={showLinks ? task?.links : undefined}
+            opposites={showLinks ? task?.opposites : undefined}
             heading={feedback.heading}
             reply={feedback.reply}
             speak={speakOnFeedback}

@@ -6,6 +6,7 @@
  */
 import type { CurrentUser } from '../env';
 import { linksFor } from '../data/links';
+import { oppositesFor, type Opposite } from '../data/opposites';
 import { all, iso, json } from '../db';
 import { type Catalog, type Example, type Item, displayPt, isWord, randomChoice, shuffle } from './catalog';
 import { normalize, pySplit, stripAccents } from './grader';
@@ -367,7 +368,32 @@ function dueStates(catalog: Catalog, states: StateRow[], now: string, limit: num
     .slice(0, limit);
 }
 
-function newItems(catalog: Catalog, user: CurrentUser, seen: Set<string>, limit: number, deckIds: string[] | null): Item[] {
+type Word = Pick<Item, 'id' | 'pt' | 'pl' | 'type'>;
+
+/** Przeciwieństwa do pokazania po odpowiedzi: już utrwalone i niepytane w tej sesji
+ *  (inaczej byłyby podpowiedzią do karty, która dopiero przyjdzie). */
+export function shownOpposites(item: Word, known: Set<string>, inSession: Set<string>): Opposite[] {
+  return oppositesFor(item).filter((o) => known.has(o.pt) && !inSession.has(o.pt));
+}
+
+/** Nowe słowa bez par przeciwieństw: drugie z pary czeka, aż pierwsze się utrwali.
+ *  Odłożone wchodzą tylko wtedy, gdy innych nowych słów zabrakło. */
+export function splitOpposites<T extends Word>(items: T[], learning: Set<string>, limit: number): T[] {
+  const taken = new Set(learning);
+  const out: T[] = [];
+  const waiting: T[] = [];
+  for (const item of items) {
+    if (out.length >= limit) break;
+    if (oppositesFor(item).some((o) => taken.has(o.pt))) waiting.push(item);
+    else {
+      taken.add(item.pt);
+      out.push(item);
+    }
+  }
+  return [...out, ...waiting].slice(0, limit);
+}
+
+function newItems(catalog: Catalog, user: CurrentUser, seen: Set<string>, learning: Set<string>, limit: number, deckIds: string[] | null): Item[] {
   if (limit <= 0) return [];
   const rows: { item: Item; deckPos: number; pos: number }[] = [];
   for (const link of catalog.links) {
@@ -386,9 +412,8 @@ function newItems(catalog: Catalog, user: CurrentUser, seen: Set<string>, limit:
     if (ids.has(item.id)) continue;
     ids.add(item.id);
     out.push(item);
-    if (out.length >= limit) break;
   }
-  return out;
+  return splitOpposites(out, learning, limit);
 }
 
 const SPREAD_WINDOW = 3;
@@ -575,7 +600,14 @@ export async function buildSession(
   if (await unlockProduction(db, user.id, iso(now))) states = await userStates(db, user.id);
 
   let due = dueStates(catalog, states, iso(now), reviewCap, resolvedDecks);
-  let fresh = newItems(catalog, user, new Set(states.map((s) => s.item_id)), newCap, resolvedDecks);
+  // Słowo jest utrwalone, gdy jego rozpoznawanie przeszło z nauki do powtórek.
+  const known = new Set<string>();
+  const learning = new Set<string>();
+  for (const s of states) {
+    const item = s.direction === 'recognition' ? catalog.get(s.item_id) : undefined;
+    if (item) (s.state === 'review' ? known : learning).add(item.pt);
+  }
+  let fresh = newItems(catalog, user, new Set(states.map((s) => s.item_id)), learning, newCap, resolvedDecks);
 
   const spots = placement(catalog, [...due.map((s) => s.item_id), ...fresh.map((i) => i.id)]);
   const where = (itemId: string): Spot => {
@@ -613,6 +645,7 @@ export async function buildSession(
     const item = catalog.get(state.item_id);
     if (item) heard.push(item);
   }
+  const inSession = new Set(heard.map((item) => item.pt));
   const recordings = await audioIndex(db, heard, settings.tts_voice);
   if (tasks.length && tasks[0].mode === 'matching') {
     for (const pair of tasks[0].pairs as Record<string, unknown>[]) {
@@ -622,9 +655,10 @@ export async function buildSession(
   for (const [isNew, item, state, direction] of queue) {
     const audio = recordings.get(item.id) ?? {};
     const mode = chooseMode(state, direction, enabled, item, 'pt' in audio, opts.aiConfigured);
-    tasks.push(
-      buildTask(catalog, tasks.length, item, direction, mode, isNew, resolvedDecks, state, Number(settings.desired_retention), audio, rand),
-    );
+    tasks.push({
+      ...buildTask(catalog, tasks.length, item, direction, mode, isNew, resolvedDecks, state, Number(settings.desired_retention), audio, rand),
+      opposites: shownOpposites(item, known, inSession),
+    });
   }
   return { tasks, resolvedDecks };
 }

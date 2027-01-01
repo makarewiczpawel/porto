@@ -1,4 +1,4 @@
-import type { WordLink } from "@/api/types";
+import type { Opposite, WordLink } from "@/api/types";
 import { cx } from "./ui";
 
 const LANG: Record<WordLink["lang"], string> = { pl: "po polsku", en: "po angielsku", pt: "po portugalsku" };
@@ -16,8 +16,16 @@ const TITLE: Record<WordLink["kind"], (link: WordLink) => string> = {
  * Pokazuje się dopiero po odpowiedzi: przed nią byłby podpowiedzią i zabrał
  * to, co uczy najmocniej, czyli samo przypominanie.
  */
-export function WordLinks({ links, className }: { links?: WordLink[]; className?: string }) {
-  if (!links?.length) return null;
+export function WordLinks({
+  links = [],
+  opposites = [],
+  className,
+}: {
+  links?: WordLink[];
+  opposites?: Opposite[];
+  className?: string;
+}) {
+  if (!links.length && !opposites.length) return null;
   return (
     <ul className={cx("grid gap-2 text-left", className)}>
       {links.map((link) => (
@@ -32,6 +40,19 @@ export function WordLinks({ links, className }: { links?: WordLink[]; className?
           </div>
         </li>
       ))}
+      {opposites.length > 0 && (
+        <li className="rounded-xl bg-surface px-3.5 py-2.5 text-ink">
+          <div className="text-[14px] font-medium text-ink-2">
+            {opposites.length > 1 ? "Przeciwieństwa" : "Przeciwieństwo"}
+          </div>
+          {opposites.map((opposite) => (
+            <div key={opposite.pt} className="text-[16px] leading-snug">
+              <b className="pt font-semibold">{opposite.pt}</b>
+              <span className="text-ink-2">: {opposite.pl}</span>
+            </div>
+          ))}
+        </li>
+      )}
     </ul>
   );
 }

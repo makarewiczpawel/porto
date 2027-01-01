@@ -70,12 +70,19 @@ export interface Item {
   cefr_level: string;
   notes: string | null;
   links?: WordLink[];
+  opposites?: Opposite[];
   source: string;
   verified: boolean;
   audio_url: string | null;
   /** Nagranie odpowiedzi rozmówcy — jej rozpoznanie ze słuchu jest trudniejsze
    *  niż wypowiedzenie własnego zwrotu. */
   reply_audio_url?: string | null;
+}
+
+/** Słowo o przeciwnym znaczeniu. */
+export interface Opposite {
+  pt: string;
+  pl: string;
 }
 
 /** Skojarzenie portugalskiego słowa z polskim albo angielskim. */
@@ -168,6 +175,7 @@ export interface Task {
   notes: string | null;
   /** Brak w sesjach rozpoczętych przed dodaniem skojarzeń. */
   links?: WordLink[];
+  opposites?: Opposite[];
   /** Pytanie z rundy „Utrwalenie” — ocenia się je, ale nie wysyła. */
   retry?: boolean;
   example: { pt: string; pl: string } | null;
