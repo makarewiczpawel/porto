@@ -133,6 +133,41 @@ export async function retention(db: D1Database, user: CurrentUser, now: number, 
   return round1((row.correct / row.total) * 100);
 }
 
+export const DELAYS = [
+  { key: 'day', from: 0.5, to: 2.5 },
+  { key: 'week', from: 5, to: 11 },
+  { key: 'month', from: 21, to: 46 },
+] as const;
+/** Formy, w których odpowiedź trzeba przypomnieć, a nie wybrać. */
+const RECALL_MODES = "'flashcard', 'typing', 'cloze'";
+
+/**
+ * Ile zostaje w głowie po około dniu, tygodniu i miesiącu przerwy.
+ *
+ * Liczone z historii: przerwa to czas od poprzedniej odpowiedzi na tę samą kartę,
+ * więc pierwszy kontakt ze słowem nie wchodzi. Osobno przypominanie i wybór, bo
+ * z czterech odpowiedzi co czwartą da się trafić na ślepo.
+ */
+export async function delayedRecall(db: D1Database, user: CurrentUser) {
+  const buckets = DELAYS.map((d) => `WHEN gap >= ${d.from} AND gap < ${d.to} THEN '${d.key}'`).join(' ');
+  const rows = await all<{ delay: string | null; recall: number; n: number; ok: number }>(
+    db,
+    `SELECT CASE ${buckets} END AS delay, recall, count(*) AS n, sum(is_correct) AS ok
+       FROM (SELECT r.is_correct, r.mode IN (${RECALL_MODES}) AS recall,
+                    julianday(r.reviewed_at) - julianday(lag(r.reviewed_at) OVER (PARTITION BY r.item_id, r.direction ORDER BY r.reviewed_at, r.id)) AS gap
+               FROM reviews r JOIN items i ON i.id = r.item_id
+              WHERE r.user_id = ? AND i.type = 'word')
+      GROUP BY 1, 2`,
+    user.id,
+  );
+  const pick = (key: string, recall: number) => {
+    const row = rows.find((r) => r.delay === key && Number(r.recall) === recall);
+    const total = Number(row?.n ?? 0);
+    return { total, percent: total ? Math.round((Number(row!.ok) / total) * 100) : null };
+  };
+  return DELAYS.map(({ key }) => ({ delay: key, recall: pick(key, 1), choice: pick(key, 0) }));
+}
+
 export async function hardest(db: D1Database, user: CurrentUser, limit = 10, minReviews = 3) {
   const rows = await all<any>(
     db,

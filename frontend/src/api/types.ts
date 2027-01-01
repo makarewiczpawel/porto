@@ -69,12 +69,21 @@ export interface Item {
   reply_pl: string | null;
   cefr_level: string;
   notes: string | null;
+  links?: WordLink[];
   source: string;
   verified: boolean;
   audio_url: string | null;
   /** Nagranie odpowiedzi rozmówcy — jej rozpoznanie ze słuchu jest trudniejsze
    *  niż wypowiedzenie własnego zwrotu. */
   reply_audio_url?: string | null;
+}
+
+/** Skojarzenie portugalskiego słowa z polskim albo angielskim. */
+export interface WordLink {
+  kind: "similar" | "keyword" | "parts" | "trap";
+  lang: "pl" | "en" | "pt";
+  word: string;
+  note: string | null;
 }
 
 export interface CardState {
@@ -157,6 +166,10 @@ export interface Task {
   cefr_level: string;
   part_of_speech: string | null;
   notes: string | null;
+  /** Brak w sesjach rozpoczętych przed dodaniem skojarzeń. */
+  links?: WordLink[];
+  /** Pytanie z rundy „Utrwalenie” — ocenia się je, ale nie wysyła. */
+  retry?: boolean;
   example: { pt: string; pl: string } | null;
   /** Spodziewana odpowiedź rozmówcy — tylko przy zwrotach. */
   reply?: { pt: string; pl: string } | null;
@@ -438,6 +451,15 @@ export interface ForecastDay {
 export interface Forecast {
   days: ForecastDay[];
   total: number;
+}
+
+/** Ile zostaje w głowie po przerwie danej długości. */
+export interface DelayedRecall {
+  delays: {
+    delay: "day" | "week" | "month";
+    recall: { total: number; percent: number | null };
+    choice: { total: number; percent: number | null };
+  }[];
 }
 
 export interface HardItem {

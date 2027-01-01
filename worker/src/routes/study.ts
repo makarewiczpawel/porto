@@ -167,7 +167,7 @@ function gradeAnswer(task: Task, answer: any, accentStrict: boolean) {
         itemId: pair.item_id,
         direction: 'recognition',
         isCorrect: pair.is_correct,
-        rating: sched.ratingFromOutcome(pair.is_correct, answer.elapsed_ms),
+        rating: sched.ratingFromChoice(pair.is_correct),
         userAnswer: null,
       });
     }
@@ -182,7 +182,7 @@ function gradeAnswer(task: Task, answer: any, accentStrict: boolean) {
         ? options[answer.selected_index]
         : null;
     const isCorrect = answer.selected_index !== undefined && answer.selected_index !== null && answer.selected_index === answerIndex;
-    return { outcomes: one(isCorrect, sched.ratingFromOutcome(isCorrect, answer.elapsed_ms), picked), correctAnswer: correctText, match: null, diff: null };
+    return { outcomes: one(isCorrect, sched.ratingFromChoice(isCorrect), picked), correctAnswer: correctText, match: null, diff: null };
   }
   if (mode === 'typing' || mode === 'cloze' || mode === 'word_bank') {
     const expected = (task.expected as string) || (task.pt as string) || '';

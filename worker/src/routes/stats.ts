@@ -59,6 +59,8 @@ statsRoutes.get('/forecast', async (c) => {
   return c.json({ days: entries, total: entries.reduce((s, d) => s + d.due, 0) });
 });
 
+statsRoutes.get('/delayed', async (c) => c.json({ delays: await stats.delayedRecall(c.env.DB, c.get('user')) }));
+
 statsRoutes.get('/hardest', async (c) => {
   const q = parse<any>({ limit: { t: 'int', ge: 1, le: 50, def: 10 } }, c.req.query(), 'query');
   return c.json({ items: await stats.hardest(c.env.DB, c.get('user'), q.limit) });

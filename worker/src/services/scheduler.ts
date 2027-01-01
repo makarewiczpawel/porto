@@ -78,6 +78,13 @@ export function humanizeInterval(deltaMs: number): string {
   return `${years.toFixed(1)} roku`.replace('.', ',');
 }
 
+/**
+ * Trafienie spośród podanych odpowiedzi to najwyżej „Dobrze”. Szybkie tapnięcie
+ * w jedną z czterech bywa zgadnięciem, a „Łatwe” odkładało takie słowo na tak
+ * długo, jakby zostało przypomniane z głowy.
+ */
+export const ratingFromChoice = (isCorrect: boolean): number => (isCorrect ? GOOD : AGAIN);
+
 export function ratingFromOutcome(isCorrect: boolean, elapsedMs: number, partial = false, fastThresholdMs = 4000): number {
   if (!isCorrect) return AGAIN;
   if (partial) return HARD;
