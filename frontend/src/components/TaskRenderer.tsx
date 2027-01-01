@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { ApiError, api } from "@/api/client";
 import { diffHint, feedbackLabel, gradeAnswer } from "@/api/grade";
-import type { AiExplanation, MatchPair, Task, WordLink } from "@/api/types";
+import type { AiExplanation, MatchPair, Opposite, Task, WordLink } from "@/api/types";
 import { TappableText } from "@/components/WordBubble";
 import { countWords } from "@/api/words";
 import { Listening } from "./modes/Listening";
@@ -245,7 +245,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
                     {task.notes}
                   </div>
                 )}
-                <WordLinks links={task.links} />
+                <WordLinks links={task.links} opposites={task.opposites} />
               </div>
             )}
           </button>
@@ -525,6 +525,7 @@ export function Feedback({
   reply,
   breakdown,
   links,
+  opposites,
   onNext,
 }: {
   isCorrect: boolean;
@@ -552,6 +553,7 @@ export function Feedback({
   breakdown?: { itemId: string; text: string };
   /** Skojarzenia — po pomyłce, gdy most do znanego słowa jest najbardziej potrzebny. */
   links?: WordLink[];
+  opposites?: Opposite[];
   onNext: () => void;
 }) {
   // Enter przechodzi dalej — ale dopiero ten Enter, który zaczął się już przy
@@ -663,7 +665,7 @@ export function Feedback({
         {note && <div className="mt-1 text-[13.5px] text-ink-3">{note}</div>}
       </div>
 
-      <WordLinks links={links} />
+      <WordLinks links={links} opposites={opposites} />
 
       {breakdown && countWords(breakdown.text) > 1 && (
         // Zwrot wchodzi do głowy jako jeden dźwięk i tak zostaje, dopóki nie
