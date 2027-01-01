@@ -236,6 +236,11 @@ ilustracje to SVG w kodzie (`components/scene/`), bez zewnętrznych obrazków.
 Ikona: łódź rabelo, ta sama, która pływa na „Dziś”. Po zmianie plików ikony podnieś `?v=` w
 `index.html` i `vite.config.ts` — inaczej telefon weźmie starą z pamięci.
 
+Fiszka: przed odsłonięciem cała w kolorze kierunku (rzeka pyta po portugalsku,
+zieleń po polsku), po odsłonięciu kolor zostaje przy pytaniu, a pod paskiem
+kafelków jest odpowiedź i przykładowe zdanie z polskim tłumaczeniem. Tłumaczenie
+widać dopiero po odsłonięciu, bo wcześniej byłoby podpowiedzią.
+
 ### Na komputerze
 
 Od szerokości 1024 px dolny pasek zakładek zamienia się w boczny panel ze
