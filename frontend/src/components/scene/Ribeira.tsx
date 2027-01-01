@@ -296,7 +296,7 @@ function Hill({ width, color }: { width: number; color: string }) {
   );
 }
 
-function Rabelo({ x, sail }: { x: number; sail: string }) {
+export function Rabelo({ x, sail }: { x: number; sail: string }) {
   return (
     <g transform={`translate(${x} 250)`}>
       <g className="animate-bob">

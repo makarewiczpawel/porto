@@ -30,6 +30,7 @@ const ItemDetailPage = lazy(() =>
 const ProgressPage = lazy(() =>
   import("@/pages/Progress").then((m) => ({ default: m.ProgressPage })),
 );
+const RegattaPage = lazy(() => import("@/pages/Regatta").then((m) => ({ default: m.RegattaPage })));
 const QuizzesPage = lazy(() => import("@/pages/Quiz").then((m) => ({ default: m.QuizzesPage })));
 const QuizAttemptPage = lazy(() =>
   import("@/pages/Quiz").then((m) => ({ default: m.QuizAttemptPage })),
@@ -243,6 +244,7 @@ function Shell() {
           <Route path="/czytaj" element={<ReadingListPage />} />
           <Route path="/quizy" element={<QuizzesPage />} />
           <Route path="/postep" element={<ProgressPage />} />
+          <Route path="/regaty" element={<RegattaPage />} />
           <Route path="/ustawienia" element={<SettingsPage />} />
         </Route>
         <Route element={<FullScreenLayout />}>

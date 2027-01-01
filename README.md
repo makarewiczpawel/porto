@@ -102,6 +102,26 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
   poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
   wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
 
+### Regaty
+
+Tygodniowy wyścig wszystkich kont (`/regaty`, `GET /api/stats/race`, `services/race.ts`), liczony
+z historii nauki jak reszta motywacji. W poniedziałek o północy w Warszawie każdy zaczyna od zera;
+obok stoi suma od startu (`RACE_START`) i liczba wygranych tygodni. Inne konta widzą tylko imię
+i kilometry.
+
+- **2 km** za słowo napisane z pamięci, **1 km** za dobry wybór, **1 km** za fiszkę bez względu na
+  ocenę. Fiszkę ocenia się samemu, więc nagroda za „Dobrze” psułaby terminy powtórek.
+- Liczy się tylko słowo, które wraca co najmniej pół dnia po poprzedniej odpowiedzi. Nowe słowa,
+  gry i quizy nie dają kilometrów.
+
+Dowody są **sporne**. Grywalizacja średnio pomaga w nauce (g = 0,49; 19 badań, 1686 osób; [Sailer
+i Homner, 2020](https://doi.org/10.1007/s10648-019-09498-w)), ale to wynik dla całej grywalizacji,
+nie dla samych tabel wyników. W jednym badaniu (71 studentów, 16 tygodni) kurs z tabelą i odznakami
+dał niższą motywację i słabszy egzamin ([Hanus i Fox,
+2015](https://doi.org/10.1016/j.compedu.2014.08.019)). Zerowanie co tydzień i kilometry tylko za
+powtórki po przerwie to nasz wybór, nie wynik badań. Czy pomaga, pokaże „Pamięć po przerwie”
+i liczba dni z nauką: jeśli spadną, regaty trzeba zmienić albo wyłączyć.
+
 ### Gry
 
 Pięć krótkich gier (`/gry`, `frontend/src/pages/games/`) na słowach, które uczeń

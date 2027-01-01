@@ -77,6 +77,7 @@ const EXTRA: Entry[] = [
       </>
     ),
   },
+  { to: "/regaty", label: "Regaty", area: "nauka", icon: <path d="M11 15V3M11 4.5l7.5 8H11M3 16h18l-3 4.5H6z" /> },
   { to: "/postep", label: "Postęp", area: "nauka", icon: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /> },
 ];
 

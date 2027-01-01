@@ -6,6 +6,7 @@ import { requireUser } from '../auth';
 import { parse } from '../validate';
 import * as stats from '../services/stats';
 import * as motivation from '../services/motivation';
+import { race } from '../services/race';
 
 export const statsRoutes = new Hono<AppEnv>();
 statsRoutes.use('*', requireUser);
@@ -67,3 +68,6 @@ statsRoutes.get('/hardest', async (c) => {
 });
 
 statsRoutes.get('/motivation', async (c) => c.json(await motivation.overview(c.env.DB, c.get('user'), Date.now())));
+
+/** Regaty: wszyscy z kontem widzą swoje imiona i kilometry, nic więcej. */
+statsRoutes.get('/race', async (c) => c.json(await race(c.env.DB, c.get('user'), Date.now())));

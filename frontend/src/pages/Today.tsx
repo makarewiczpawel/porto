@@ -6,6 +6,7 @@ import { ApiError, api } from "@/api/client";
 import type { CatchUp, QueueSummary, StudySession } from "@/api/types";
 import { BookGlyph, Door, GamesGlyph, MicGlyph } from "@/components/Door";
 import { FlameIcon, NextGoal, WeekStrip, XpBar, useMotivation } from "@/components/motivation";
+import { RaceCard } from "@/components/race";
 import { ReminderOffer } from "@/components/Reminder";
 import { Ribeira, skyFor } from "@/components/scene/Ribeira";
 import { Bar, Button, Card, ErrorNote, Label, Spinner, plural } from "@/components/ui";
@@ -220,6 +221,7 @@ export function TodayPage() {
           </div>
 
           <aside className="min-w-0">
+            <RaceCard />
             <Motivation />
           </aside>
         </div>
