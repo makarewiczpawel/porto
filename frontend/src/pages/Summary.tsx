@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import type { Badge, SessionSummary } from "@/api/types";
+import type { Badge, Race, SessionSummary } from "@/api/types";
 import { BadgeMedal, XpBar, points, takeUnlocks, useMotivation } from "@/components/motivation";
+import { RaceResult } from "@/components/race";
 import { Ribeira, skyFor } from "@/components/scene/Ribeira";
 import { Button, Card, Label, plural } from "@/components/ui";
 import { useSession } from "@/store/session";
@@ -15,6 +16,9 @@ export function SummaryPage() {
   const reset = useSession((s) => s.reset);
   const summary = location.state as SessionSummary | null;
 
+  // Regaty sprzed sesji, zanim odświeżenie je nadpisze — z nich wiadomo, kogo się właśnie minęło.
+  const [raceBefore] = useState(() => queryClient.getQueryData<Race>(["race"]));
+
   useEffect(() => {
     // Przy wyniku policzonym offline stan sesji MUSI zostać: w kolejce leżą
     // nieprzesłane odpowiedzi, a `reset()` skasowałby je razem z sesją.
@@ -24,6 +28,7 @@ export function SummaryPage() {
     queryClient.invalidateQueries({ queryKey: ["active-session"] });
     queryClient.invalidateQueries({ queryKey: ["decks"] });
     queryClient.invalidateQueries({ queryKey: ["motivation"] });
+    queryClient.invalidateQueries({ queryKey: ["race"] });
   }, [reset, queryClient, summary?.offline]);
 
   useEffect(() => {
@@ -74,6 +79,7 @@ export function SummaryPage() {
 
       <div className="mt-5 grid gap-4">
         {!summary.offline && <Earned gained={summary.xp_gained ?? 0} />}
+        {!summary.offline && <RaceResult before={raceBefore} />}
 
         {/* Cel dzienny i kolejka to liczby serwera — offline byłyby zerami
             udającymi wynik. */}

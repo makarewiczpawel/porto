@@ -470,6 +470,23 @@ export interface DelayedRecall {
   }[];
 }
 
+/** Regaty: kilometry wszystkich kont, w kolejności ich zakładania. */
+export interface Rider {
+  name: string;
+  me: boolean;
+  week: number;
+  total: number;
+  /** Ile skończonych tygodni ta osoba wygrała. */
+  wins: number;
+}
+
+export interface Race {
+  started: string;
+  week_start: string;
+  days_left: number;
+  riders: Rider[];
+}
+
 export interface HardItem {
   item_id: string;
   pt: string;
