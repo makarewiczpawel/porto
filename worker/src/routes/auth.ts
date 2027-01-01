@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { config, type AppEnv, type Ctx } from '../env';
 import { first, iso, run, uuid } from '../db';
-import { conflict, forbidden, unauthorized } from '../http';
+import { conflict, forbidden, notFound, unauthorized } from '../http';
 import { jsonBody, parse } from '../validate';
 import {
   REFRESH,
@@ -17,6 +17,7 @@ import {
 } from '../auth';
 import { meOut, userOut } from '../serialize';
 import { secretEquals } from '../log';
+import { linkOwner, usePasswordLink } from '../services/passwordLinks';
 
 export const DEFAULT_MODES = ['flashcard', 'mcq_pt_pl', 'mcq_pl_pt', 'typing', 'cloze', 'matching', 'word_bank', 'listening'];
 const REFRESH_COOKIE = 'porto_refresh';
@@ -94,6 +95,29 @@ auth.post('/login', async (c) => {
     await run(c.env.DB, 'UPDATE users SET last_login_at = ? WHERE id = ?', iso(), row.id);
   }
   const user = (await loadUser(c.env.DB, row.id))!;
+  await setRefresh(c, user.id);
+  return c.json({ access_token: await createAccessToken(c.env, user.id), token_type: 'bearer', user: userOut(user) });
+});
+
+const LinkIn = { token: { t: 'str' as const, min: 1, max: 200 } };
+const deadLink = () => notFound('LINK_INVALID', 'Link jest zużyty albo wygasł. Poproś o nowy.');
+
+/** Czyj to link — ekran wita po imieniu i podpowiada adres do logowania. */
+auth.post('/link', async (c) => {
+  await rateLimit(c, 'auth', 10, 60, 'AUTH_RATE_LIMITED');
+  const { token } = parse<{ token: string }>(LinkIn, await jsonBody(c.req.raw));
+  const owner = await linkOwner(c.env.DB, token, Date.now());
+  if (!owner) throw deadLink();
+  return c.json({ email: owner.email, display_name: owner.display_name });
+});
+
+/** Nowe hasło z linku; od razu loguje. */
+auth.post('/link/password', async (c) => {
+  await rateLimit(c, 'auth', 10, 60, 'AUTH_RATE_LIMITED');
+  const body = parse<{ token: string; password: string }>({ ...LinkIn, password: RegisterIn.password }, await jsonBody(c.req.raw));
+  const owner = await linkOwner(c.env.DB, body.token, Date.now());
+  if (!owner || !(await usePasswordLink(c.env.DB, body.token, await hashPassword(c.env, body.password), Date.now()))) throw deadLink();
+  const user = (await loadUser(c.env.DB, owner.id))!;
   await setRefresh(c, user.id);
   return c.json({ access_token: await createAccessToken(c.env, user.id), token_type: 'bearer', user: userOut(user) });
 });

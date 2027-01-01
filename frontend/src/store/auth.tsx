@@ -12,6 +12,7 @@ interface AuthValue {
   /** Wpuszczeni na podstawie zapisanego profilu, bo serwer był nieosiągalny. */
   offline: boolean;
   login: (email: string, password: string) => Promise<void>;
+  setPasswordFromLink: (token: string, password: string) => Promise<void>;
   register: (body: { email: string; password: string; display_name: string; invite_code: string }) => Promise<void>;
   logout: () => Promise<void>;
   refreshMe: () => Promise<void>;
@@ -128,6 +129,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [refreshMe],
   );
 
+  const setPasswordFromLink = useCallback(
+    async (token: string, password: string) => {
+      const body = await api.post<AuthResponse>("/api/auth/link/password", { token, password });
+      // Na tym urządzeniu mogła być zalogowana inna osoba; jej rozpoczęta sesja nie może przejść na to konto.
+      useSession.getState().reset();
+      setAccessToken(body.access_token);
+      localStorage.setItem(SESSION_MARK, "1");
+      setUser(body.user);
+      await refreshMe();
+    },
+    [refreshMe],
+  );
+
   const logout = useCallback(async () => {
     try {
       await api.post("/api/auth/logout");
@@ -143,8 +157,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clear]);
 
   const value = useMemo(
-    () => ({ user, settings, ready, offline, login, register, logout, refreshMe }),
-    [user, settings, ready, offline, login, register, logout, refreshMe],
+    () => ({ user, settings, ready, offline, login, register, setPasswordFromLink, logout, refreshMe }),
+    [user, settings, ready, offline, login, register, setPasswordFromLink, logout, refreshMe],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

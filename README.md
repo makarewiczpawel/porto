@@ -401,6 +401,11 @@ sprawdza je przy logowaniu (`worker/src/services/argon2.ts`, wymaga płatnego pl
 Workers: ~64 MB pamięci na jedno sprawdzenie) i od razu zapisuje hasło na nowo jako
 PBKDF2. Dla użytkownika nic się nie zmienia.
 
+**Zapomniane hasło.** Właściciel wystawia jednorazowy link `https://porto.pmakarewicz.com/haslo#<kod>`:
+losowy kod (32 bajty), a w bazie wiersz w `password_links` z jego skrótem SHA-256, kontem i terminem
+ważności (`services/passwordLinks.ts`). Kod zna tylko osoba z linkiem; po użyciu gaśnie razem
+z innymi linkami tego konta.
+
 **Frontend — Cloudflare Pages.** Root directory `frontend`, build `npm run build`, output `dist`,
 zmienna `VITE_API_URL=https://api-porto.pmakarewicz.com`. Trasy aplikacji Pages
 kieruje do `index.html` samo; `public/assets/404.html` pilnuje, żeby brakujący plik z builda dostał

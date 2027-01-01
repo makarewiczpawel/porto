@@ -1,7 +1,7 @@
 import { Component, StrictMode, Suspense, lazy, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import { AppLayout, FullScreenLayout } from "@/components/Layout";
 import { Spinner } from "@/components/ui";
@@ -31,6 +31,7 @@ const ProgressPage = lazy(() =>
   import("@/pages/Progress").then((m) => ({ default: m.ProgressPage })),
 );
 const RegattaPage = lazy(() => import("@/pages/Regatta").then((m) => ({ default: m.RegattaPage })));
+const NewPasswordPage = lazy(() => import("@/pages/NewPassword").then((m) => ({ default: m.NewPasswordPage })));
 const QuizzesPage = lazy(() => import("@/pages/Quiz").then((m) => ({ default: m.QuizzesPage })));
 const QuizAttemptPage = lazy(() =>
   import("@/pages/Quiz").then((m) => ({ default: m.QuizAttemptPage })),
@@ -212,6 +213,7 @@ function dropPoisonedAudioCache() {
 
 function Shell() {
   const { user, ready } = useAuth();
+  const { pathname } = useLocation();
 
   // Dosyłanie zaległych odpowiedzi żyje poza ekranem sesji: użytkownik może
   // zamknąć aplikację w metrze i otworzyć ją następnego dnia w domu.
@@ -226,6 +228,14 @@ function Shell() {
     );
   }
 
+  // Link do nowego hasła działa bez logowania, także gdy zalogowany jest ktoś inny.
+  if (pathname === "/haslo") {
+    return (
+      <Suspense fallback={<Spinner />}>
+        <NewPasswordPage />
+      </Suspense>
+    );
+  }
   if (!user) return <LoginPage />;
 
   return (
