@@ -15,10 +15,26 @@ export interface DailyStat {
   correct_count: number;
   time_spent_s: number;
   goal_met: boolean;
+  /** Trafienia z gier; liczone z `game_rounds`, nie ma ich w tabeli. */
+  game_hits: number;
 }
-const statFromRow = (row: any): DailyStat => ({ ...row, goal_met: bool(row.goal_met) });
+const statFromRow = (row: any) => ({ ...row, goal_met: bool(row.goal_met) });
 
-/** Dopisuje aktywność do dnia jednym poleceniem (upsert). */
+/**
+ * Trafienia z gier danego dnia, pomniejszone o pomyłki w tej samej rundzie —
+ * klikanie na oślep nie przybliża do celu. Argumenty to gotowe wyrażenia SQL.
+ */
+export const gameHitsSql = (userId: string, date: string) =>
+  `coalesce((SELECT sum(max(g.correct - g.wrong, 0)) FROM game_rounds g WHERE g.user_id = ${userId} AND g.date = ${date}), 0)`;
+
+/** Ile z celu dnia jest zrobione: karty i trafienia w grach razem. */
+export const doneOn = (day: Pick<DailyStat, 'reviews_count' | 'game_hits'> | null | undefined) =>
+  day ? day.reviews_count + day.game_hits : 0;
+
+/**
+ * Dopisuje aktywność do dnia jednym poleceniem (upsert). Cel dnia liczy karty
+ * i gry, więc po rundzie gry wystarczy wywołać je z pustymi liczbami.
+ */
 export function recordActivityStmt(
   db: D1Database,
   user: CurrentUser,
@@ -28,13 +44,13 @@ export function recordActivityStmt(
   return db
     .prepare(
       `INSERT INTO daily_stats (user_id, date, reviews_count, new_count, correct_count, time_spent_s, goal_met)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN ?3 >= ?7 THEN 1 ELSE 0 END)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, CASE WHEN ?3 + ${gameHitsSql('?1', '?2')} >= ?7 THEN 1 ELSE 0 END)
        ON CONFLICT (user_id, date) DO UPDATE SET
          reviews_count = reviews_count + excluded.reviews_count,
          new_count = new_count + excluded.new_count,
          correct_count = correct_count + excluded.correct_count,
          time_spent_s = time_spent_s + excluded.time_spent_s,
-         goal_met = CASE WHEN reviews_count + excluded.reviews_count >= ?7 THEN 1 ELSE 0 END`,
+         goal_met = CASE WHEN reviews_count + excluded.reviews_count + ${gameHitsSql('?1', '?2')} >= ?7 THEN 1 ELSE 0 END`,
     )
     .bind(
       user.id,
@@ -68,8 +84,13 @@ export async function streak(db: D1Database, user: CurrentUser, today: string): 
 }
 
 export async function todayStat(db: D1Database, user: CurrentUser, ms: number): Promise<DailyStat | null> {
-  const row = await first(db, 'SELECT * FROM daily_stats WHERE user_id = ? AND date = ?', user.id, localDay(user, ms));
-  return row ? statFromRow(row) : null;
+  const row = await first(
+    db,
+    `SELECT d.*, ${gameHitsSql('d.user_id', 'd.date')} AS game_hits FROM daily_stats d WHERE d.user_id = ? AND d.date = ?`,
+    user.id,
+    localDay(user, ms),
+  );
+  return row ? (statFromRow(row) as DailyStat) : null;
 }
 
 export async function heatmap(db: D1Database, user: CurrentUser, today: string, days = 182) {
@@ -77,7 +98,7 @@ export async function heatmap(db: D1Database, user: CurrentUser, today: string, 
   if (!firstRow?.d) return [];
   const floor = addDays(today, -(days - 1));
   const start = floor > firstRow.d ? floor : firstRow.d;
-  const rows = new Map(
+  const rows = new Map<string, Omit<DailyStat, 'game_hits'>>(
     (await all(db, 'SELECT * FROM daily_stats WHERE user_id = ? AND date >= ?', user.id, start)).map((r: any) => [r.date, statFromRow(r)]),
   );
   const out = [];

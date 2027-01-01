@@ -63,10 +63,11 @@ export function RegattaPage() {
               <li><b className="text-ink">2 km</b> za słowo napisane z pamięci</li>
               <li><b className="text-ink">1 km</b> za dobry wybór: z odpowiedzi, w parach albo ze słuchu</li>
               <li><b className="text-ink">1 km</b> za fiszkę, także po „Znów”, więc oceniaj się szczerze</li>
+              <li><b className="text-ink">1 km</b> za każde 5 trafień w grach, najwyżej 10 km dziennie. Pomyłka odejmuje jedno trafienie.</li>
             </ul>
             <p className="mt-3 text-[15px] text-ink-2">
-              Płynie tylko słowo, które wraca co najmniej pół dnia po poprzedniej odpowiedzi. Nowe słowa dadzą kilometry
-              dopiero przy powtórce, a gry i quizy nie dają ich wcale.
+              W nauce płynie tylko słowo, które wraca co najmniej pół dnia po poprzedniej odpowiedzi. Nowe słowa dadzą
+              kilometry dopiero przy powtórce, a quizy nie dają ich wcale.
             </p>
           </Card>
 

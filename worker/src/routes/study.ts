@@ -64,7 +64,7 @@ study.get('/queue/summary', async (c) => {
   return c.json({
     due: counts.due,
     new_available: counts.new_available,
-    done_today: today ? today.reviews_count : 0,
+    done_today: stats.doneOn(today),
     goal: user.settings.daily_goal,
     goal_met: Boolean(today && today.goal_met),
     streak,
@@ -414,10 +414,10 @@ study.post('/sessions/:id/finish', async (c) => {
     seconds,
     streak,
     goal_met: Boolean(today && today.goal_met),
-    done_today: today ? today.reviews_count : 0,
+    done_today: stats.doneOn(today),
     goal,
     next_due_count: counts.due,
-    xp_gained: motivation.sessionXp(completed, correct, Boolean(today && today.goal_met && today.reviews_count - completed < goal)),
+    xp_gained: motivation.sessionXp(completed, correct, Boolean(today && today.goal_met && stats.doneOn(today) - completed < goal)),
     mistakes,
   });
 });

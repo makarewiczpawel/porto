@@ -163,7 +163,7 @@ export async function overview(db: D1Database, user: CurrentUser, now: number) {
       )
       .bind(user.id, PERFECT_SESSION_MIN),
   ]);
-  const daily = (dailyRes.results ?? []).map((r: any) => ({ ...r, goal_met: bool(r.goal_met) })) as stats.DailyStat[];
+  const daily = (dailyRes.results ?? []).map((r: any) => ({ ...r, goal_met: bool(r.goal_met) })) as Omit<stats.DailyStat, 'game_hits'>[];
   // Punkty spoza fiszek: mówienie, gry i czytanie, zebrane po dniach.
   const extraXp = new Map<string, number>();
   let spoken = 0;

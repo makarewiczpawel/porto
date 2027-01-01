@@ -127,7 +127,7 @@ export function TodayPage() {
               <div className="mt-1.5 text-[15px] text-white/90">
                 {data.goal_met
                   ? "Cel zrobiony. Całe nabrzeże świeci."
-                  : `Jeszcze ${left} ${plural(left, "karta", "karty", "kart")} i zaświeci całe nabrzeże.`}
+                  : `Jeszcze ${left} ${plural(left, "karta", "karty", "kart")} albo trafień w grach i zaświeci całe nabrzeże.`}
               </div>
             </div>
             {data.streak > 0 && (

@@ -113,8 +113,9 @@ export function GameShell({
         })
         .then((response) => {
           setSaved(response);
-          void queryClient.invalidateQueries({ queryKey: ["motivation"] });
-          void queryClient.invalidateQueries({ queryKey: ["games-summary"] });
+          for (const key of ["motivation", "games-summary", "race", "queue-summary", "overview", "heatmap"]) {
+            void queryClient.invalidateQueries({ queryKey: [key] });
+          }
         })
         .catch(() => setFailed(true));
     },
@@ -180,7 +181,24 @@ export function GameShell({
           +{saved.xp_gained} {points(saved.xp_gained)}
         </p>
       )}
-      {failed && <p className="mt-4 text-center text-[14px] text-ink-2">Brak połączenia, więc ta runda nie liczy się do punktów.</p>}
+      {saved?.km && saved.goal !== undefined && (
+        <dl className="mt-4 grid gap-2 rounded-2xl bg-surface px-5 py-4 text-[16px]">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-ink-2">Regaty</dt>
+            <dd className="text-right font-semibold tnum">
+              {saved.km.gained > 0 ? `+${saved.km.gained} km` : saved.km.today >= saved.km.max ? "dzisiejszy limit z gier" : "jeszcze bez kilometra"}
+              <span className="font-normal text-ink-2">{`, dziś z gier ${saved.km.today} z ${saved.km.max}`}</span>
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-ink-2">Cel dnia</dt>
+            <dd className="text-right font-semibold tnum">
+              {saved.goal_met ? "zrobiony, dzień zaliczony" : `${saved.done_today ?? 0} z ${saved.goal}`}
+            </dd>
+          </div>
+        </dl>
+      )}
+      {failed && <p className="mt-4 text-center text-[14px] text-ink-2">Brak połączenia, więc ta runda nie liczy się do punktów, celu dnia ani regat.</p>}
       {outcome.missed.length > 0 && (
         <div className="mt-6">
           <h2 className="text-[16px] font-semibold">Do zapamiętania</h2>

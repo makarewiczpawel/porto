@@ -90,7 +90,7 @@ export function SummaryPage() {
               <>Cel dzienny osiągnięty ({summary.done_today}/{summary.goal}).</>
             ) : (
               <>
-                Do celu dziennego zostało <b>{Math.max(summary.goal - summary.done_today, 0)}</b> kart.
+                Do celu dziennego zostało <b>{Math.max(summary.goal - summary.done_today, 0)}</b> kart albo trafień w grach.
               </>
             )}{" "}
             {summary.next_due_count > 0 ? (
