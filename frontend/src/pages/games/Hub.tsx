@@ -96,7 +96,7 @@ export function GamesPage() {
     <div className="safe-top-lg px-5 lg:px-0">
       <h1 className="display text-[36px] lg:text-[44px]">Gry</h1>
       <p className="mt-1.5 max-w-[46ch] text-[16px] text-ink-2">
-        Na słowach, które już znasz, a najczęściej na tych świeżych i trudnych. Wynik nie zmienia planu powtórek.
+        Na słowach, które już znasz, a najczęściej na tych świeżych i trudnych. Trafienia liczą się do celu dnia i dają kilometry w regatach, a planu powtórek nie zmieniają.
       </p>
       <div className="mt-5 flex gap-1 rounded-2xl bg-surface-2 p-1 sm:max-w-[380px]" role="group" aria-label="Którymi słowami grać">
         {[

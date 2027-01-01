@@ -7,7 +7,8 @@ import { logError } from '../log';
 import { jsonBody, parse } from '../validate';
 import { displayPt, loadItems, shuffle } from '../services/catalog';
 import * as motivation from '../services/motivation';
-import { localDay } from '../services/stats';
+import { roundKm } from '../services/race';
+import { doneOn, localDay, recordActivityStmt, todayStat } from '../services/stats';
 import * as tts from '../services/tts';
 import { audioIndex } from '../services/voiceLibrary';
 
@@ -130,15 +131,26 @@ gamesRoutes.post('/rounds', async (c) => {
     body.game,
     body.id,
   );
-  await c.env.DB.prepare(
-    'INSERT OR IGNORE INTO game_rounds (id, user_id, date, game, score, correct, wrong, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-  )
-    .bind(body.id, user.id, localDay(user, Date.now()), body.game, body.score, body.correct, body.wrong, iso())
-    .run();
+  const now = Date.now();
+  // Runda najpierw, dzień po niej: cel dnia liczy się już z tą rundą.
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      'INSERT OR IGNORE INTO game_rounds (id, user_id, date, game, score, correct, wrong, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(body.id, user.id, localDay(user, now), body.game, body.score, body.correct, body.wrong, iso(now)),
+    recordActivityStmt(c.env.DB, user, now, {}),
+  ]);
+  const [today, km] = await Promise.all([
+    todayStat(c.env.DB, user, now),
+    roundKm(c.env.DB, user.id, Math.max(body.correct - body.wrong, 0), now),
+  ]);
   const best = previous?.best ?? null;
   return c.json({
     xp_gained: motivation.gameXp(body.correct, body.wrong),
     best: Math.max(best ?? 0, body.score),
     record: best !== null && body.score > best,
+    km,
+    done_today: doneOn(today),
+    goal: user.settings.daily_goal,
+    goal_met: Boolean(today?.goal_met),
   });
 });

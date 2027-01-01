@@ -98,6 +98,9 @@ i odznaki nie mogą rozjechać się z tym, co się naprawdę wydarzyło.
 - **Ekran „Dziś”** to nabrzeże Ribeira: okna kamienic dzielą się po równo na
   cel dnia i zapalają się z każdą kartą, a przy pełnym celu świeci cała ulica.
   Z poziomami przybywa na niej życia (`STREET_LIFE` w `scene/Ribeira.tsx`).
+- **Cel dnia i dni z rzędu** liczą karty i trafienia w grach razem (`gameHitsSql` w
+  `services/stats.ts`; pomyłka odejmuje trafienie w swojej rundzie). Dzień z samymi grami też
+  podtrzymuje serię, jeśli trafień jest tyle, ile wynosi cel.
 - **Podsumowanie sesji** mówi, ile punktów przyniosła, i gratuluje nowego
   poziomu albo odznaki. Pamięć „co już widziałeś” leży na urządzeniu — to tylko
   wygoda pokazania gratulacji raz; bez niej po prostu ich nie ma.
@@ -111,8 +114,13 @@ i kilometry.
 
 - **2 km** za słowo napisane z pamięci, **1 km** za dobry wybór, **1 km** za fiszkę bez względu na
   ocenę. Fiszkę ocenia się samemu, więc nagroda za „Dobrze” psułaby terminy powtórek.
-- Liczy się tylko słowo, które wraca co najmniej pół dnia po poprzedniej odpowiedzi. Nowe słowa,
-  gry i quizy nie dają kilometrów.
+- Liczy się tylko słowo, które wraca co najmniej pół dnia po poprzedniej odpowiedzi. Nowe słowa
+  i quizy nie dają kilometrów.
+- **Gry: 1 km za każde 5 trafień, najwyżej 10 km dziennie** (doba w Warszawie). W każdej rundzie
+  pomyłka odejmuje jedno trafienie, więc klikanie na oślep nic nie daje. Gry nie sprawdzają, czy
+  słowo wraca po przerwie, a to dłuższe przerwy pomagają pamiętać później: metaanaliza 48
+  eksperymentów z nauką języka (N = 3411; [Kim i Webb, 2022](https://doi.org/10.1111/lang.12479)).
+  Stąd niższa stawka i sufit; same liczby 5 i 10 to nasz wybór, nie wynik badań.
 
 Dowody są **sporne**. Grywalizacja średnio pomaga w nauce (g = 0,49; 19 badań, 1686 osób; [Sailer
 i Homner, 2020](https://doi.org/10.1007/s10648-019-09498-w)), ale to wynik dla całej grywalizacji,

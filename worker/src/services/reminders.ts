@@ -5,7 +5,7 @@ import { logError } from '../log';
 import { addDays, localDay, safeZone } from '../time';
 import * as push from './push';
 import { firstMeaning } from './speaking';
-import { streakFrom } from './stats';
+import { doneOn, gameHitsSql, streakFrom } from './stats';
 
 /** Ile minut po porze przypomnienie ma jeszcze sens (np. po awarii). */
 const LATE_MINUTES = 120;
@@ -57,9 +57,10 @@ export async function sendDue(env: Env, now = Date.now()): Promise<{ sent: numbe
   let skipped = 0;
   for (const row of due) {
     const today = localDay(now, row.timezone);
-    const days = await all<{ date: string; reviews_count: number; goal_met: number }>(
+    const days = await all<{ date: string; reviews_count: number; game_hits: number; goal_met: number }>(
       db,
-      'SELECT date, reviews_count, goal_met FROM daily_stats WHERE user_id = ? AND date >= ?',
+      `SELECT d.date, d.reviews_count, d.goal_met, ${gameHitsSql('d.user_id', 'd.date')} AS game_hits
+         FROM daily_stats d WHERE d.user_id = ? AND d.date >= ?`,
       row.user_id,
       addDays(today, -400),
     );
@@ -79,7 +80,7 @@ export async function sendDue(env: Env, now = Date.now()): Promise<{ sent: numbe
     );
     const streak = streakFrom(new Set(days.filter((d) => bool(d.goal_met)).map((d) => d.date)), today);
     const notice = compose({
-      left: Math.max(row.daily_goal - (current?.reviews_count ?? 0), 1),
+      left: Math.max(row.daily_goal - doneOn(current), 1),
       streak,
       word: word ? { pt: word.article ? `${word.article} ${word.pt}` : word.pt, pl: firstMeaning(word.pl) } : null,
     });

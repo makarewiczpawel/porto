@@ -610,6 +610,12 @@ export interface GameRoundResult {
   xp_gained: number;
   best: number;
   record: boolean;
+  /** Kilometry w regatach: z tej rundy, z gier dzisiaj i dzienny sufit. */
+  km?: { gained: number; today: number; max: number };
+  /** Cel dnia po tej rundzie: karty i trafienia w grach razem. */
+  done_today?: number;
+  goal?: number;
+  goal_met?: boolean;
 }
 
 // ── czytanki ─────────────────────────────────────────────────────────────

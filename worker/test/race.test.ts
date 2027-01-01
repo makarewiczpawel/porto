@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { RACE_SQL, standings, weekStart } from '../src/services/race';
+import { GAME_HITS_SQL, RACE_SQL, gameKm, gameRows, standings, weekStart } from '../src/services/race';
 
 // Vite nie zna jeszcze `node:sqlite`, więc moduł bierze się prosto z Node.
 const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
@@ -65,6 +65,7 @@ describe('regaty: kilometry z historii', () => {
     const names = Object.keys(row);
     db.prepare(`INSERT INTO ${table} (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`).run(...names.map((n) => row[n]));
   };
+  db.exec(readFileSync(new URL('../migrations/0002_games_reading.sql', import.meta.url), 'utf8'));
   insert('items', { id: 'slowo', type: 'word', pt: 'casa', pl: 'dom' });
   insert('items', { id: 'zdanie', type: 'sentence', pt: 'Olá.', pl: 'Cześć.' });
   let index = 0;
@@ -99,5 +100,30 @@ describe('regaty: kilometry z historii', () => {
     review('obok', '2026-12-29T10:00:00.000Z', 'typing', 1);
     expect(km('inne')).toBe(0);
     expect(km('obok')).toBe(0);
+  });
+  it('gry: pomyłka odejmuje trafienie, a zgadywanie nie schodzi poniżej zera', () => {
+    const round = (id: string, when: string, correct: number, wrong: number) =>
+      insert('game_rounds', { id, user_id: 'gracz', date: when.slice(0, 10), game: 'pary', correct, wrong, created_at: when });
+    round('1', '2026-12-29T10:00:00.000Z', 9, 4);
+    round('2', '2026-12-29T10:10:00.000Z', 3, 20);
+    round('3', '2026-12-20T10:00:00.000Z', 50, 0);
+    expect((db.prepare(GAME_HITS_SQL).all('2026-12-27T23:00:00.000Z') as any[]).map((r) => ({ ...r }))).toEqual([
+      { user_id: 'gracz', hour: '2026-12-29T10', hits: 5 },
+    ]);
+  });
+});
+
+describe('regaty: kilometry z gier', () => {
+  it('1 km za 5 trafień, najwyżej 10 dziennie', () => {
+    expect([0, 4, 5, 49, 50, 400].map(gameKm)).toEqual([0, 0, 1, 9, 10, 10]);
+  });
+  it('sufit działa na dobę w Warszawie, nie na rundę i nie na dobę UTC', () => {
+    const rows = gameRows([
+      { user_id: 'a', hour: '2026-12-29T10', hits: 40 },
+      { user_id: 'a', hour: '2026-12-29T20', hits: 40 },
+      { user_id: 'a', hour: '2026-12-29T23', hits: 7 },
+      { user_id: 'b', hour: '2026-12-29T10', hits: 3 },
+    ]);
+    expect(rows.map((r) => [r.user_id, r.km])).toEqual([['a', 10], ['a', 1], ['b', 0]]);
   });
 });
