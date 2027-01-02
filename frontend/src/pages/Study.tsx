@@ -71,6 +71,12 @@ export function StudyPage() {
 
   const task = current();
 
+  // Po długiej karcie, którą trzeba było przewinąć, następne pytanie ma się
+  // zaczynać od góry.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [position, retry.length]);
+
   async function finish() {
     if (!session || finishing) return;
     setFinishing(true);
@@ -201,6 +207,7 @@ export function StudyPage() {
             links={showLinks ? task?.links : undefined}
             opposites={showLinks ? task?.opposites : undefined}
             heading={feedback.heading}
+            compact={task?.mode === "flashcard"}
             reply={feedback.reply}
             speak={speakOnFeedback}
             breakdown={breakdownOnFeedback}

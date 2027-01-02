@@ -202,8 +202,12 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
         <div className="overflow-hidden rounded-[28px] bg-surface">
           <div
             className={cx(
-              "relative grid content-center justify-items-center gap-4 px-5 text-center text-white",
-              revealed ? "py-7" : "min-h-[320px] py-9",
+              "relative px-5 text-center text-white",
+              // Po odsłonięciu głośnik stoi obok słowa, nie pod nim — odwrót
+              // fiszki razem z oceną ma się zmieścić na ekranie telefonu.
+              revealed
+                ? "flex flex-wrap items-center justify-center gap-x-4 gap-y-2 py-5"
+                : "grid min-h-[320px] content-center justify-items-center gap-4 py-9",
               // Kierunek widać po kolorze: rzeka pyta po portugalsku, zieleń po polsku.
               frontIsPortuguese ? "bg-rio" : "bg-verde",
             )}
@@ -211,8 +215,8 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
             <div
               className={cx(
                 "max-w-full font-semibold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]",
-                // Długie słowo ma zmieścić się w jednym wierszu na telefonie.
-                longestWord > 13 ? "text-[32px]" : "text-[42px]",
+                // Długie słowo ma zmieścić się w jednym wierszu na telefonie, a zwrot nie zająć pół ekranu.
+                longestWord > 13 || front.length > 18 ? "text-[32px]" : "text-[42px]",
                 frontIsPortuguese && "pt",
               )}
             >
@@ -254,7 +258,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
           {revealed && (
             <div className="animate-reveal">
               <div className="azulejo h-6 [background-position:0_12px] [background-repeat:round_repeat] [background-size:24px_24px]" aria-hidden="true" />
-              <div className="grid gap-4 px-5 pb-5 pt-5">
+              <div className="grid gap-3.5 px-5 pb-5 pt-4">
                 <div className="flex items-center justify-center gap-3">
                   <div
                     className={cx(
@@ -291,7 +295,7 @@ function Flashcard({ task, locked, autoPlay, onAnswer }: Props) {
       </div>
 
       {revealed && !locked && (
-        <div className="animate-reveal">
+        <div className="safe-bottom animate-reveal sticky bottom-0 z-10 -mx-5 -mb-4 bg-ground px-5 pt-2 lg:mx-0 lg:mb-0 lg:px-0">
           <div className="mb-2 text-center text-[15px] text-ink-2">
             Jak poszło?
           </div>
@@ -541,6 +545,7 @@ export function Feedback({
   breakdown,
   links,
   opposites,
+  compact = false,
   onNext,
 }: {
   isCorrect: boolean;
@@ -569,6 +574,9 @@ export function Feedback({
   /** Skojarzenia — po pomyłce, gdy most do znanego słowa jest najbardziej potrzebny. */
   links?: WordLink[];
   opposites?: Opposite[];
+  /** Po fiszce odpowiedź, notatka i wymowa stoją już na karcie — zostaje sama
+   *  ocena z terminem, w jednym wierszu. */
+  compact?: boolean;
   onNext: () => void;
 }) {
   // Enter przechodzi dalej — ale dopiero ten Enter, który zaczął się już przy
@@ -618,9 +626,10 @@ export function Feedback({
   return (
     <div
       className={cx(
-        // Na telefonie pasek przyklejony do dołu ekranu; na komputerze osobna
+        // Na telefonie pasek przyklejony do dołu ekranu, więc „Dalej” widać
+        // zawsze, także gdy karta jest dłuższa niż ekran; na komputerze osobna
         // karta — pasek urwany w połowie szerokiego okna wyglądał na zgubiony.
-        "safe-bottom animate-reveal -mx-5 grid gap-2.5 px-5 pb-4 pt-3.5 lg:mx-0 lg:mt-4 lg:rounded-3xl lg:px-6 lg:pt-6",
+        "safe-bottom animate-reveal sticky bottom-0 z-10 -mx-5 -mb-4 grid gap-2.5 px-5 pt-3.5 lg:static lg:mx-0 lg:mb-0 lg:mt-4 lg:rounded-3xl lg:px-6 lg:pt-6",
         isCorrect && !almost && "border-good-line bg-good-soft",
         (almost || (summary && !isCorrect)) && "bg-warm-soft",
         !isCorrect && !summary && "border-bad-line bg-bad-soft",
@@ -636,7 +645,18 @@ export function Feedback({
         )}
       >
         {title}
-        {speak && (
+        {compact && !summary && (
+          <span className="ml-auto text-right font-[family-name:var(--font-ui)] text-[15px] font-normal tracking-normal text-ink-2">
+            {nextDueLabel ? (
+              <>
+                Wraca za <b className="font-semibold text-ink">{nextDueLabel}</b>
+              </>
+            ) : (
+              "Zapisane"
+            )}
+          </span>
+        )}
+        {speak && !compact && (
           <SpeakButton
             text={speak.text}
             url={speak.url}
@@ -648,37 +668,39 @@ export function Feedback({
         )}
       </div>
 
-      <div className="text-[15px] text-ink-2">
-        {summary ? (
-          summary
-        ) : almost ? (
-          <>
-            Poprawnie:{" "}
-            <b className="pt text-[16px] font-normal text-ink">
-              {diff ?? correctAnswer}
-            </b>
-            . {match === "accent" ? "Brakuje akcentu" : "Literówka"} — liczy się
-            jako trudne.
-          </>
-        ) : isCorrect ? (
-          nextDueLabel ? (
+      {(!compact || summary) && (
+        <div className="text-[15px] text-ink-2">
+          {summary ? (
+            summary
+          ) : almost ? (
             <>
-              Wraca za <b className="font-semibold text-ink">{nextDueLabel}</b>.
+              Poprawnie:{" "}
+              <b className="pt text-[16px] font-normal text-ink">
+                {diff ?? correctAnswer}
+              </b>
+              . {match === "accent" ? "Brakuje akcentu" : "Literówka"} — liczy się
+              jako trudne.
             </>
+          ) : isCorrect ? (
+            nextDueLabel ? (
+              <>
+                Wraca za <b className="font-semibold text-ink">{nextDueLabel}</b>.
+              </>
+            ) : (
+              "Zapisane."
+            )
           ) : (
-            "Zapisane."
-          )
-        ) : (
-          <>
-            Poprawnie:{" "}
-            <b className="pt text-[16px] font-normal text-ink">
-              {correctAnswer}
-            </b>
-            .
-          </>
-        )}
-        {note && <div className="mt-1 text-[13.5px] text-ink-3">{note}</div>}
-      </div>
+            <>
+              Poprawnie:{" "}
+              <b className="pt text-[16px] font-normal text-ink">
+                {correctAnswer}
+              </b>
+              .
+            </>
+          )}
+          {note && !compact && <div className="mt-1 text-[13.5px] text-ink-3">{note}</div>}
+        </div>
+      )}
 
       <WordLinks links={links} opposites={opposites} />
 
